@@ -18,14 +18,18 @@ from utterbench.adapters.base import (
 
 
 class AppleSpeechAnalyzerAdapter:
-    """Bridges Python UtterBench to the minimal Apache-2.0 Swift probe binary."""
+    """Bridges Python UtterBench to the Apache-2.0 Swift SpeechAnalyzer probe.
+
+    Supports both bare streaming and native Apple `AnalysisContext.contextualStrings`
+    hotword biasing on Apple Silicon Macs running macOS 26+.
+    """
 
     id = "apple-speechanalyzer"
     capabilities = AdapterCapabilities(
         mode="local",
         transport="local-stdio",
         supports_partials=True,
-        supports_hotwords=False,
+        supports_hotwords=True,
         supports_eot=True,
         supports_translation=False,
         license_tag="Apple-OS-Framework",
@@ -41,6 +45,7 @@ class AppleSpeechAnalyzerAdapter:
             / "release"
             / "apple-speech-probe"
         )
+        self.last_phys_footprint_mb: float | None = None
 
     async def warmup(self, cfg: RunConfig) -> None:
         if not Path(self._probe_bin).exists() and not shutil.which(self._probe_bin):
@@ -53,10 +58,17 @@ class AppleSpeechAnalyzerAdapter:
         self, chunks: AsyncIterator[AudioChunk], cfg: RunConfig
     ) -> AsyncIterator[TranscriptEvent]:
         await self.warmup(cfg)
-        proc = await asyncio.create_subprocess_exec(
+        cmd = [
             self._probe_bin,
+            "--stdin-pcm",
             "--locale",
             cfg.language,
+        ]
+        if cfg.hotwords:
+            cmd.extend(["--hotwords", "|".join(cfg.hotwords)])
+
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
@@ -76,6 +88,10 @@ class AppleSpeechAnalyzerAdapter:
                 if not line:
                     break
                 ev = json.loads(line.decode("utf-8"))
+                if ev.get("phys_footprint_mb") is not None:
+                    fp = float(ev["phys_footprint_mb"])
+                    if self.last_phys_footprint_mb is None or fp > self.last_phys_footprint_mb:
+                        self.last_phys_footprint_mb = fp
                 yield TranscriptEvent(
                     kind=ev.get("kind", "partial"),
                     text=ev.get("text", ""),

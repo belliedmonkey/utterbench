@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "m2pro-apple-speechanalyzer-phonetic-deck30",
+  "timestamp_utc": "2026-12-30T04:10:30Z",
+  "adapter_id": "apple-speechanalyzer+phonetic-deck30",
+  "model_version": "macOS-27-SpeechTranscriber+utterbench-phonetic-v0.1",
+  "mode": "local",
+  "transport": "local-stdio",
+  "license_tag": "Apache-2.0+Apple-OS-Framework",
+  "shipping_status": "commercial-eligible",
+  "provenance": "self-measured",
+  "pass_k": 5,
+  "git_sha": "517f9a5",
+  "manifest_sha256": "1a245c94888aeef828fe6322f5b57b7505a2b97006c474fc51e63279b30f6e09",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "local"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttft_ms": {
+        "count": 5,
+        "min_ms": 129.39,
+        "p50_ms": 151.59,
+        "p95_ms": 227.18,
+        "p99_ms": 240.36,
+        "max_ms": 243.66,
+        "mean_ms": 164.98
+      },
+      "ttfs_ms": {
+        "count": 5,
+        "min_ms": 582.52,
+        "p50_ms": 598.76,
+        "p95_ms": 756.49,
+        "p99_ms": 785.85,
+        "max_ms": 793.19,
+        "mean_ms": 635.75
+      },
+      "eot_ms": {
+        "count": 5,
+        "min_ms": 572.26,
+        "p50_ms": 588.43,
+        "p95_ms": 745.72,
+        "p99_ms": 775.02,
+        "max_ms": 782.34,
+        "mean_ms": 625.33
+      },
+      "added_rerank_ms": {
+        "count": 5,
+        "min_ms": 13.8,
+        "p50_ms": 13.97,
+        "p95_ms": 14.09,
+        "p99_ms": 14.11,
+        "max_ms": 14.12,
+        "mean_ms": 13.97
+      }
+    },
+    "track2_accuracy": {
+      "bare_mer_pct": 44.44,
+      "mer_pct": 22.22,
+      "chrf_pp": 84.34,
+      "layer1_pass_rate_pct": 0.0
+    },
+    "track3_hotwords": {
+      "bare_recall_pct": 33.33,
+      "biased_recall_pct": 88.89,
+      "delta_recall_pct": 55.56,
+      "delta_latency_ms": 14.09,
+      "false_positives": 0,
+      "meets_hypothesis_gate": true,
+      "bare_transcript": "Before finalizing the phase 2, semiglutide intersepetide cohort in EMEA, please reconcile the FHIRHL 7 telemetry and snowflake can trigger the pie Torch FSDP checkpoint via eraser.",
+      "biased_transcript": "Before finalizing the phase 2, Semaglutide and Tirzepatide cohort in EMEA, please reconcile the FHIR HL7 telemetry and Snowflake can trigger the PyTorch FSDP checkpoint via eraser.",
+      "audio_source": "macos-say-samantha-16khz-smoke"
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 1.56,
+      "normalized_edit_churn": 0.87
+    },
+    "track5_hardware": {
+      "audio_duration_sec": 12.23,
+      "phys_footprint_mb": 6.99,
+      "peak_rss_mb": 6.99,
+      "rtfx": 20.73,
+      "cooldown_gate_sec": 1.0
+    },
+    "gsr_non_speech": {
+      "clips": 1,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true
+    }
+  }
+}

@@ -157,6 +157,37 @@ class PhoneticHotwordCorrector:
                 )
             )
         self._max_ngram = max((c.max_words for c in self._compiled), default=1)
+        # Precompute compact lookup for adjacent-hotword gluing (e.g. `FHIRHL 7` -> `FHIR HL7`).
+        self._by_compact: dict[str, str] = {c.compact: c.canonical for c in self._compiled}
+        self._glued_pairs: dict[str, tuple[str, str]] = {}
+        for a in self._compiled:
+            for b in self._compiled:
+                if a.canonical == b.canonical:
+                    continue
+                if len(a.compact) >= 3 and len(b.compact) >= 3:
+                    self._glued_pairs[a.compact + b.compact] = (a.canonical, b.canonical)
+
+    def _match_prefix_coarticulation(self, cand_compact: str) -> tuple[float, str, str] | None:
+        """Recover long domain terms glued to a preceding unstressed function syllable
+        (e.g. spoken `and Tirzepatide` transcribed as `intersepetide`)."""
+        if len(cand_compact) < 9:
+            return None
+        coartic_prefixes = (("in", "and"), ("an", "and"), ("un", "and"), ("en", "and"))
+        best: tuple[float, str, str] | None = None
+        for pfx, restored_word in coartic_prefixes:
+            if not cand_compact.startswith(pfx):
+                continue
+            tail = cand_compact[len(pfx) :]
+            if len(tail) < 7:
+                continue
+            tail_skel = phonetic_skeleton(tail)
+            for hw in self._compiled:
+                if len(hw.compact) < 7:
+                    continue
+                score = self._score_candidate(tail, tail_skel, hw)
+                if score >= 0.78 and (best is None or score > best[0]):
+                    best = (score, f"{restored_word} {hw.canonical}", hw.canonical)
+        return best
 
     def _score_candidate(self, cand_compact: str, cand_skel: str, hw: _CompiledHotword) -> float:
         if cand_compact == hw.compact:
@@ -205,6 +236,13 @@ class PhoneticHotwordCorrector:
                 cand_compact = _compact(raw_slice)
                 if len(cand_compact) < 3:
                     continue
+
+                # 1. Exact adjacent-hotword gluing split (e.g., `FHIRHL 7` -> `FHIR HL7`).
+                if cand_compact in self._glued_pairs:
+                    t1, t2 = self._glued_pairs[cand_compact]
+                    candidates.append((1.05, j - i, i, j, f"{t1} {t2}"))
+                    continue
+
                 cand_skel = phonetic_skeleton(raw_slice)
 
                 best_score = 0.0
@@ -221,6 +259,12 @@ class PhoneticHotwordCorrector:
                     if score >= req and score > best_score:
                         best_score = score
                         best_term = hw.canonical
+
+                # 2. Single-token prefix coarticulation recovery for long technical terms.
+                if best_term is None and (j - i) == 1:
+                    coartic = self._match_prefix_coarticulation(cand_compact)
+                    if coartic is not None:
+                        best_score, best_term, _ = coartic
 
                 if best_term is not None:
                     candidates.append((best_score, j - i, i, j, best_term))
