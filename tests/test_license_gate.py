@@ -57,7 +57,7 @@ class TestLicenseAndIsolationGate(unittest.TestCase):
             rel = path.relative_to(REPO_ROOT)
             if any(part in ignored_dirs for part in rel.parts) or rel.parts[0] == "tests":
                 continue
-            if path.suffix in {".png", ".jpg", ".wav", ".mp4"}:
+            if path.suffix in {".png", ".jpg", ".gif", ".wav", ".mp4"}:
                 continue
             content = path.read_text(encoding="utf-8", errors="ignore")
             for forbidden in BANNED_LEAK_STRINGS:

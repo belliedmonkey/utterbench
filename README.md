@@ -5,6 +5,13 @@
 [![Live Leaderboard](https://img.shields.io/badge/Leaderboard-Live%20GitHub%20Pages-38bdf8)](https://belliedmonkey.github.io/utterbench/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-34d399)](./LICENSE)
 
+<p align="center">
+  <img src="./docs/media/utterbench-v0.1-preview.gif" alt="UtterBench 30-second split-screen M2 Pro benchmark preview" width="860" />
+</p>
+<p align="center">
+  <em>30-second live Apple M2 Pro demo: bare vs. 5.5 ms phonetic hotword biasing &amp; 3s raw silence hallucination probe (<a href="./docs/media/utterbench-v0.1-demo-30s.mp4">1080p MP4 with audio</a> · reproduced by <code>scripts/render_demo_video.py</code>)</em>
+</p>
+
 Static WER leaderboards measure batch transcription on clean files. Real meetings and voice agents break on **tail latency**, **accented code-switching**, **unseen domain acronyms**, **flickering captions**, **non-speech hallucinations**, and **on-device memory/thermal limits**.
 
 UtterBench is an **Apache-2.0**, zero-GPL evaluation harness and reproducible public leaderboard designed so any model lab, inference engine, or voice-agent team can plug in a new adapter in **5 minutes** and submit a verifiable scorecard PR.
