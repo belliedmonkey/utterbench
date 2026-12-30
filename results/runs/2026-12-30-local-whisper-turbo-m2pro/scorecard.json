@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-local-whisper-turbo-m2pro-bare",
+  "timestamp_utc": "2026-12-30T04:32:14Z",
+  "adapter_id": "local-whisper-turbo",
+  "model_version": "whisper-large-v3-turbo-q5_0-metal",
+  "mode": "local",
+  "transport": "local-stdio",
+  "license_tag": "MIT",
+  "shipping_status": "commercial-eligible",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "9b1a85a",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "local"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 1395.67,
+        "p50_ms": 1588.3,
+        "p95_ms": 1750.59,
+        "p99_ms": 1861.82,
+        "max_ms": 1895.94,
+        "mean_ms": 1596.66
+      },
+      "deck30_ms": {
+        "count": 10,
+        "min_ms": 1490.36,
+        "p50_ms": 1637.76,
+        "p95_ms": 1764.54,
+        "p99_ms": 1780.24,
+        "max_ms": 1784.17,
+        "mean_ms": 1651.48
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 7.75,
+        "ja": 2.98,
+        "zh": 7.02
+      },
+      "mer_pct": 6.51,
+      "chrf_pp": 81.57,
+      "layer1_pass_rate_pct": 84.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 37.0,
+      "biased_recall_pct": 37.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 0.0,
+      "normalized_edit_churn": 0.0
+    },
+    "track5_hardware": {
+      "device": "Apple M2 Pro (16GB, macOS 27.0)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 829.24,
+      "rtf": 0.1282,
+      "rtfx": 7.8
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 3,
+      "htr_pct": 100.0,
+      "passed": false,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "...",
+        "room_tone_clicks_3s.wav": ".",
+        "silence_3s.wav": "you"
+      }
+    }
+  }
+}

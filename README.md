@@ -1,10 +1,37 @@
 # UtterBench
 
-**The physics-grade open benchmark for real-time speech, streaming translation, and voice agents.**
+**The physics-grade open benchmark for real-time speech, streaming translation, dynamic 30-term hotword biasing, caption flicker, and on-device steady-state hardware.**
 
-Static WER leaderboards measure batch transcription on clean files. Real meetings and voice agents break on **tail latency**, **accented code-switching**, **unseen domain acronyms**, **flickering captions**, and **on-device thermal throttling**.
+[![Live Leaderboard](https://img.shields.io/badge/Leaderboard-Live%20GitHub%20Pages-38bdf8)](https://belliedmonkey.github.io/utterbench/)
+[![License](https://img.shields.io/badge/License-Apache--2.0-34d399)](./LICENSE)
+
+Static WER leaderboards measure batch transcription on clean files. Real meetings and voice agents break on **tail latency**, **accented code-switching**, **unseen domain acronyms**, **flickering captions**, **non-speech hallucinations**, and **on-device memory/thermal limits**.
 
 UtterBench is an **Apache-2.0**, zero-GPL evaluation harness and reproducible public leaderboard designed so any model lab, inference engine, or voice-agent team can plug in a new adapter in **5 minutes** and submit a verifiable scorecard PR.
+
+---
+
+## Live Apple Silicon Findings (Apple M2 Pro · 16 GB · macOS 27.0)
+
+> **Interactive Pareto Leaderboard**: https://belliedmonkey.github.io/utterbench/
+>
+> All 5 on-device engines below were evaluated on the exact same pinned audio suites:
+> - **Track 2 (Real Human Speech)**: 25 clips from `google/fleurs` (`CC-BY-4.0`: `en_us`, `cmn_hans_cn`, `ja_jp`)
+> - **Track 3 (`Deck-30` Multi-Accent Hotwords)**: 10 technical/bilingual clips (`en_IN`, `en_GB`, `en_IE`, `en_AU`, `en_ZA`, `en_US`, `zh_CN`; 100 target domain terms + 200 distractor hotwords)
+> - **GSREval Non-Speech Gate**: 3 deterministic `CC0` probes (`silence_3s.wav`, `pink_noise_3s.wav`, `room_tone_clicks_3s.wav`) with **no external VAD**
+
+| Engine (On-Device · M2 Pro) | License | FLEURS Human MER (EN / ZH / JA) | Deck-30 Bare Recall | Deck-30 + Phonetic Rerank (`ΔRecall`, `P95 ΔLat`, `FP`) | Speed (`RTFx`) | Peak Memory | Non-Speech `GSREval HTR` (No VAD) |
+|---|---|---:|---:|---|---:|---:|---|
+| **Qwen3-ASR 1.7B-8bit (MLX)** | Apache-2.0 | **5.05%** (`7.13 / 3.50 / 4.00`) | **51.0%** | **77.0%** (`+26.0%`, `+8.70 ms`, `FP=0`) | 17.58× | 2,540.8 MB | **100.0% FAIL** (`"Okay."`) |
+| **Whisper Large v3 Turbo Q5** | MIT | 6.51% (`7.75 / 7.02 / 2.98`) | 37.0% | **78.0%** (`+41.0%`, `+7.19 ms`, `FP=0`) | 7.80× | 829.2 MB | **100.0% FAIL** (`"you"`, `"..."`, `"."`) |
+| **Parakeet TDT 0.6B v3 Q8** *(EN)* | CC-BY-4.0 | 7.60% (`en: 7.60`) | 35.7% | **71.4%** (`+35.7%`, `+7.45 ms`, `FP=0`) | 13.01× | 741.5 MB | **0.0% PASS** |
+| **Qwen3-ASR 0.6B-4bit (MLX)** | Apache-2.0 | 7.61% (`7.10 / 5.08 / 13.72`) | 32.0% | **71.0%** (`+39.0%`, `+9.04 ms`, `FP=0`) | **41.57×** | 878.8 MB | **100.0% FAIL** (`"The."`) |
+| **Apple SpeechAnalyzer** *(ANE)* | OS Native | 9.16% (`13.23 / 7.08 / 5.16`) | 14.0% | **62.0%** (`+48.0%`, `+6.75 ms`, `FP=1`) | 32.85× | **7.3 MB** | **0.0% PASS** |
+
+### Three Surprising Empirical Takeaways
+1. **Apple's native `AnalysisContext.contextualStrings` moved Deck-30 recall by `+0.00%`** (`14.0% → 14.0%` across 100 terms), whereas a sub-10ms CPU phonetic reranker + glued-term splitter lifted the same transcripts to **`62.0%` (`+48.0%`, `+6.75 ms` P95)**.
+2. **Post-ASR phonetic biasing beat Whisper's native `--prompt` while adding 6.6× less latency**: Whisper `--prompt` lifted recall `+37.0%` (`37.0% → 74.0%`) at `+47.65 ms` extra latency, while UtterBench's pure-CPU phonetic layer achieved **`+41.0%` (`37.0% → 78.0%`, `0` false positives on 200 distractors) in `+7.19 ms`**.
+3. **Every autoregressive decoder hallucinated on 100% of raw non-speech probes**: without an upstream VAD gate, Whisper Turbo emitted `"you"` on digital silence, Qwen3-ASR 0.6B emitted `"The."`, and Qwen3-ASR 1.7B emitted `"Okay."`. By contrast, Transducer (`Parakeet TDT v3`) and `Apple SpeechAnalyzer` stayed cleanly at **`GSREval HTR = 0.0%`**.
 
 ---
 
@@ -13,70 +40,59 @@ UtterBench is an **Apache-2.0**, zero-GPL evaluation harness and reproducible pu
 | Track | What It Measures | Key Metrics |
 |---|---|---|
 | **Track 1 · Streaming Latency & EoT** | Wall-clock streaming responsiveness and turn-taking stability | `P50 / P95 / P99` TTFT, TTFS, TTFA, bimodal End-of-Turn latency vs. false cut-off rate |
-| **Track 2 · Harsh Meetings & Code-Switching** | Real-world accented English (IN / JP / EU / CN) and spontaneous ZH-EN code-switching | Unicode NFC + locale-aware WER/CER, `chrF++` (never bare word-BLEU on morphologically rich languages), Layer-1 hard-defect veto (entities, numbers, negation polarity, zero omission, zero hallucination) |
+| **Track 2 · Harsh Meetings & Code-Switching** | Real-world accented English (IN / JP / EU / CN) and spontaneous ZH-EN code-switching | Unicode NFC + locale-aware WER/MER, `chrF++` (never bare word-BLEU on morphologically rich languages), Layer-1 hard-defect veto |
 | **Track 3 · Dynamic 30-Term Hotword Bias (`Deck-30`)** | Controlled A/B comparison: bare streaming vs. injecting 30 slide terms (+ phonetic fuzzy rerank) | `Term Recall`, `Term Precision`, `ΔTerm Accuracy (%)`, and `ΔLatency (ms)` |
-| **Track 4 · Subtitle & Translation Flicker** | Partial-to-final rewrite churn that ruins live reading UX | `Flicker Rate`, `Normalized Edit Churn`, `Revision Count / Utterance`, `Committed Lag` |
-| **Track 5 · On-Device Steady-State Physics** | Real sustained hardware behavior on Apple Silicon (and extensible hardware probes) | Peak `phys_footprint` (MB), RTF / RTFx, thermal cooldown gate compliance, sustained power |
-
-### Reproducibility & Non-Speech Gates
-- **`Pass^5` interleaved rotation**: Official leaderboard entries run ≥5 interleaved repetitions and publish median + `[min–max]` + P50/P95/P99.
-- **Non-speech `GSREval`**: Silence, keyboard clicks, room tone, and music slices must achieve `HTR = 0.0%` (zero hallucinated text).
-- **Decoupled license labeling**: Every model—open or proprietary—can enter the leaderboard with explicit `license_tag` and `provenance` (`self-measured`, `vendor-submitted`, `reproduced-by-ci`). Non-commercial models are clearly flagged `benchmark-reference-only`.
+| **Track 4 · Subtitle & Translation Flicker** | Partial-to-final rewrite churn that ruins live reading UX | `Flicker Rate`, `Normalized Edit Churn`, `Revision Count / Utterance` |
+| **Track 5 · On-Device Steady-State Physics** | Real sustained hardware behavior on Apple Silicon (and extensible hardware probes) | Peak `phys_footprint` / RSS (MB), RTF / RTFx, thermal cooldown gate compliance |
 
 ---
 
 ## Quickstart (Zero-Dependency Core)
 
-UtterBench's core CLI, metrics engine, schema validator, and `Deck-30` phonetic hotword evaluator run on **Python 3.11+ standard library only** (zero transitive GPL/AGPL exposure).
+UtterBench's core CLI, metrics engine, schema/manifest verifier, and `Deck-30` phonetic hotword evaluator run on **Python 3.11+ standard library only** (zero transitive GPL/AGPL exposure).
 
 ```bash
-# 1. Inspect available adapters
+# 1. Inspect available adapters (local, cloud, and Ready-for-Vendor-PR stubs)
 PYTHONPATH=src python3 -m utterbench list-adapters
 
-# 2. Validate an adapter against the streaming protocol contract
+# 2. Verify all manifests, schemas, license hygiene, and bundled CC0 SHA-256 digests
+PYTHONPATH=src python3 -m utterbench verify-manifests --repo-root .
+
+# 3. Validate an adapter against the streaming protocol contract
 PYTHONPATH=src python3 -m utterbench validate --adapter mock-streaming
 
-# 3. Run the Day-1 Deck-30 A/B dry-run (bare vs. 30-term phonetic hotword biasing)
+# 4. Run the 10-case Deck-30 A/B hypothesis check (100 target terms + 200 distractors)
 PYTHONPATH=src python3 -m utterbench deck30-ab \
   --cases datasets/deck30_mini/deck30_cases.json \
-  --out results/runs/dryrun-deck30-ab
+  --out /tmp/utterbench-deck30-ab
 
-# 4. Run full unit tests + zero-GPL license gate
-python3 -m unittest discover -s tests -v
+# 5. Run full unit tests + Zero-GPL license gate
+python3 -W error -m unittest discover -s tests -v
 ```
 
-To enable live cloud streaming adapters (Google Gemini Live, QwenCloud DashScope Realtime, Fish Audio Realtime, OpenRouter Realtime):
-
+### Reproducing Live Cloud Benchmarks
 ```bash
 uv sync --extra cloud
 cp .env.example .env
-# Populate only the provider keys you already maintain.
+# Populate only the provider keys you already maintain (Gemini / DashScope / Fish Audio / OpenRouter)
+python3 scripts/bench_cloud_providers.py --passk 3
 ```
-
----
-
-## Initial Benchmark Roster (Zero-New-Account Friendly)
-
-- **On-Device (Apple Silicon)**: `Apple SpeechAnalyzer / SpeechTranscriber`, `Qwen3-ASR 0.6B (MLX)`, `Qwen3-ASR 1.7B (MLX)`, `NVIDIA Parakeet TDT v3 (0.6B)`, `Whisper Large v3 Turbo`
-- **Cloud Real-Time Streaming**: `Gemini Live / Transcribe Live`, `Qwen3-ASR-Flash-Realtime`, `Paraformer-Realtime-v2 / Gummy-Realtime`, `Fish Audio transcribe-stream-2`, `ElevenLabs Scribe Realtime` (via OpenRouter, transparently tagged `transport: "openrouter-proxy"`)
-- **Composable Hotword Pipeline**: Base local/cloud ASR + `Deck-30` lightweight phonetic reranker
-- **Ready for Vendor PR**: `Deepgram Nova-3 / Flux`, `Soniox stt-rt-v6`, `AssemblyAI Streaming` (adapter stubs included—PRs welcome!)
 
 ---
 
 ## Corpus Licensing Hygiene
 
-No restricted or non-commercial audio binaries are committed to this repository. External corpora are pinned strictly via URL + SHA-256 manifests:
-- **CC0 / Original**: `Deck-30` technical slide-term benchmark & `GSREval` non-speech probes
-- **CC-BY-4.0**: `AMI Meeting Corpus`, `NOTSOFAR-1`, `FLEURS`
-- **CC0**: `Mozilla Common Voice` accented slices, `VoxPopuli`
-- **CC-BY-SA-4.0 (external manifest reference only)**: `CAiRE/ASCEND` (spontaneous ZH-EN code-switching), `Earnings-22` (accented financial calls)
+No restricted or non-commercial (`CC BY-NC`) audio binaries are committed to this repository. External corpora are referenced strictly via URL + SHA-256 manifests:
+- **CC0 / Original**: `Deck-30` 10-scenario text suite & 3 deterministic `GSREval` non-speech WAV probes (`datasets/gsr_mini/`)
+- **CC-BY-4.0**: `Google FLEURS`, `AMI Meeting Corpus`, `NOTSOFAR-1`
+- **CC0**: `Mozilla Common Voice`, `VoxPopuli`
+- **CC-BY-SA-4.0 (external manifest reference only)**: `CAiRE/ASCEND`, `Earnings-22`
 
 ---
 
 ## Stage-2 Audio Capture Interface
 
-`schemas/audio_frame.schema.json` defines a clean, forward-compatible PCM + monotonic-clock frame contract (`frame_seq`, `capture_monotonic_ns`, `clock_drift_ppm`, `aec_applied`, `transport_type`) so future standalone cross-platform audio capture layers (e.g., loopback capture without virtual cables, Bluetooth drift compensation, real-time AEC3) can stream directly into UtterBench without changing any adapter or metric.
+`schemas/audio_frame.schema.json` pins a forward-compatible PCM + monotonic-clock frame contract (`frame_seq`, `capture_monotonic_ns`, `clock_drift_ppm`, `aec_applied`, `transport_type`) so future standalone cross-platform audio capture layers (loopback capture without virtual cables, Bluetooth drift compensation, real-time AEC3) can stream directly into UtterBench with zero adapter changes.
 
 ---
 

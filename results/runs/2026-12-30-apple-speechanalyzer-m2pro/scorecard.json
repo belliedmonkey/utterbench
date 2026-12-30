@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-apple-speechanalyzer-m2pro-bare",
+  "timestamp_utc": "2026-12-30T04:30:53Z",
+  "adapter_id": "apple-speechanalyzer",
+  "model_version": "macOS-27-SpeechTranscriber",
+  "mode": "local",
+  "transport": "local-stdio",
+  "license_tag": "Apple-OS-Framework",
+  "shipping_status": "commercial-eligible",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "9b1a85a",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "local"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 247.6,
+        "p50_ms": 360.84,
+        "p95_ms": 590.64,
+        "p99_ms": 603.24,
+        "max_ms": 605.25,
+        "mean_ms": 379.04
+      },
+      "deck30_ms": {
+        "count": 10,
+        "min_ms": 337.27,
+        "p50_ms": 612.31,
+        "p95_ms": 765.3,
+        "p99_ms": 796.1,
+        "max_ms": 803.8,
+        "mean_ms": 588.52
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 13.23,
+        "ja": 5.16,
+        "zh": 7.08
+      },
+      "mer_pct": 9.16,
+      "chrf_pp": 81.66,
+      "layer1_pass_rate_pct": 92.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 14.0,
+      "biased_recall_pct": 14.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 2.38,
+      "normalized_edit_churn": 0.45
+    },
+    "track5_hardware": {
+      "device": "Apple M2 Pro (16GB, macOS 27.0)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 7.34,
+      "rtf": 0.0304,
+      "rtfx": 32.85
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}

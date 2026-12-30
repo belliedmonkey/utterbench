@@ -1,17 +1,17 @@
 {
   "schema_version": "0.1.0",
-  "run_id": "m2pro-apple-speechanalyzer-phonetic-deck30",
-  "timestamp_utc": "2026-12-30T04:10:30Z",
+  "run_id": "2026-12-30-apple-speechanalyzer-phonetic-m2pro",
+  "timestamp_utc": "2026-12-30T04:30:53Z",
   "adapter_id": "apple-speechanalyzer+phonetic-deck30",
   "model_version": "macOS-27-SpeechTranscriber+utterbench-phonetic-v0.1",
   "mode": "local",
   "transport": "local-stdio",
-  "license_tag": "Apache-2.0+Apple-OS-Framework",
+  "license_tag": "Apple-OS-Framework+Apache-2.0",
   "shipping_status": "commercial-eligible",
   "provenance": "self-measured",
-  "pass_k": 5,
-  "git_sha": "517f9a5",
-  "manifest_sha256": "1a245c94888aeef828fe6322f5b57b7505a2b97006c474fc51e63279b30f6e09",
+  "pass_k": 1,
+  "git_sha": "9b1a85a",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
   "hardware_profile": {
     "os": "Darwin 27.0.0",
     "arch": "arm64",
@@ -20,76 +20,178 @@
   },
   "tracks": {
     "track1_latency": {
-      "ttft_ms": {
-        "count": 5,
-        "min_ms": 129.39,
-        "p50_ms": 151.59,
-        "p95_ms": 227.18,
-        "p99_ms": 240.36,
-        "max_ms": 243.66,
-        "mean_ms": 164.98
-      },
       "ttfs_ms": {
-        "count": 5,
-        "min_ms": 582.52,
-        "p50_ms": 598.76,
-        "p95_ms": 756.49,
-        "p99_ms": 785.85,
-        "max_ms": 793.19,
-        "mean_ms": 635.75
-      },
-      "eot_ms": {
-        "count": 5,
-        "min_ms": 572.26,
-        "p50_ms": 588.43,
-        "p95_ms": 745.72,
-        "p99_ms": 775.02,
-        "max_ms": 782.34,
-        "mean_ms": 625.33
+        "count": 25,
+        "min_ms": 252.48,
+        "p50_ms": 365.72,
+        "p95_ms": 595.52,
+        "p99_ms": 608.12,
+        "max_ms": 610.13,
+        "mean_ms": 383.92
       },
       "added_rerank_ms": {
-        "count": 5,
-        "min_ms": 13.8,
-        "p50_ms": 13.97,
-        "p95_ms": 14.09,
-        "p99_ms": 14.11,
-        "max_ms": 14.12,
-        "mean_ms": 13.97
+        "count": 10,
+        "min_ms": 0.74,
+        "p50_ms": 4.88,
+        "p95_ms": 6.75,
+        "p99_ms": 7.11,
+        "max_ms": 7.2,
+        "mean_ms": 4.04
       }
     },
     "track2_accuracy": {
-      "bare_mer_pct": 44.44,
-      "mer_pct": 22.22,
-      "chrf_pp": 84.34,
-      "layer1_pass_rate_pct": 0.0
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 13.23,
+        "ja": 5.16,
+        "zh": 7.08
+      },
+      "mer_pct": 9.16,
+      "chrf_pp": 81.66,
+      "layer1_pass_rate_pct": 92.0
     },
     "track3_hotwords": {
-      "bare_recall_pct": 33.33,
-      "biased_recall_pct": 88.89,
-      "delta_recall_pct": 55.56,
-      "delta_latency_ms": 14.09,
-      "false_positives": 0,
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_hits": 14,
+      "biased_hits": 62,
+      "bare_recall_pct": 14.0,
+      "biased_recall_pct": 62.0,
+      "delta_recall_pct": 48.0,
+      "delta_latency_ms": 6.75,
+      "false_positives": 1,
       "meets_hypothesis_gate": true,
-      "bare_transcript": "Before finalizing the phase 2, semiglutide intersepetide cohort in EMEA, please reconcile the FHIRHL 7 telemetry and snowflake can trigger the pie Torch FSDP checkpoint via eraser.",
-      "biased_transcript": "Before finalizing the phase 2, Semaglutide and Tirzepatide cohort in EMEA, please reconcile the FHIR HL7 telemetry and Snowflake can trigger the PyTorch FSDP checkpoint via eraser.",
-      "audio_source": "macos-say-samantha-16khz-smoke"
+      "cases": [
+        {
+          "id": "tech_zh_en_01",
+          "language": "zh-en",
+          "voice": "Tingting (zh_CN)",
+          "bare_recall_pct": 0.0,
+          "biased_recall_pct": 30.0,
+          "delta_recall_pct": 30.0,
+          "rerank_ms": 0.7367,
+          "false_positives": 0
+        },
+        {
+          "id": "biotech_accent_02",
+          "language": "en",
+          "voice": "Rishi (en_IN)",
+          "bare_recall_pct": 30.0,
+          "biased_recall_pct": 90.0,
+          "delta_recall_pct": 60.0,
+          "rerank_ms": 5.343,
+          "false_positives": 0
+        },
+        {
+          "id": "systems_review_03",
+          "language": "zh-en",
+          "voice": "Tingting (zh_CN)",
+          "bare_recall_pct": 10.0,
+          "biased_recall_pct": 70.0,
+          "delta_recall_pct": 60.0,
+          "rerank_ms": 0.8611,
+          "false_positives": 0
+        },
+        {
+          "id": "ai_serving_zh_en_04",
+          "language": "zh-en",
+          "voice": "Tingting (zh_CN)",
+          "bare_recall_pct": 10.0,
+          "biased_recall_pct": 70.0,
+          "delta_recall_pct": 60.0,
+          "rerank_ms": 0.8436,
+          "false_positives": 0
+        },
+        {
+          "id": "fintech_trading_05",
+          "language": "en",
+          "voice": "Daniel (en_GB)",
+          "bare_recall_pct": 20.0,
+          "biased_recall_pct": 60.0,
+          "delta_recall_pct": 40.0,
+          "rerank_ms": 7.1964,
+          "false_positives": 0
+        },
+        {
+          "id": "cloud_security_06",
+          "language": "en",
+          "voice": "Aman (en_IN)",
+          "bare_recall_pct": 0.0,
+          "biased_recall_pct": 20.0,
+          "delta_recall_pct": 20.0,
+          "rerank_ms": 3.4721,
+          "false_positives": 0
+        },
+        {
+          "id": "semiconductor_eda_07",
+          "language": "en",
+          "voice": "Moira (en_IE)",
+          "bare_recall_pct": 10.0,
+          "biased_recall_pct": 70.0,
+          "delta_recall_pct": 60.0,
+          "rerank_ms": 4.9671,
+          "false_positives": 0
+        },
+        {
+          "id": "robotics_ros2_08",
+          "language": "en",
+          "voice": "Karen (en_AU)",
+          "bare_recall_pct": 20.0,
+          "biased_recall_pct": 60.0,
+          "delta_recall_pct": 40.0,
+          "rerank_ms": 4.7977,
+          "false_positives": 0
+        },
+        {
+          "id": "k8s_observability_09",
+          "language": "en",
+          "voice": "Tessa (en_ZA)",
+          "bare_recall_pct": 20.0,
+          "biased_recall_pct": 90.0,
+          "delta_recall_pct": 70.0,
+          "rerank_ms": 5.9921,
+          "false_positives": 0
+        },
+        {
+          "id": "healthcare_fhir_10",
+          "language": "en",
+          "voice": "Samantha (en_US)",
+          "bare_recall_pct": 20.0,
+          "biased_recall_pct": 60.0,
+          "delta_recall_pct": 40.0,
+          "rerank_ms": 6.2003,
+          "false_positives": 1
+        }
+      ]
     },
     "track4_flicker": {
-      "flicker_rate_pct": 1.56,
-      "normalized_edit_churn": 0.87
+      "flicker_rate_pct": 2.38,
+      "normalized_edit_churn": 0.45
     },
     "track5_hardware": {
-      "audio_duration_sec": 12.23,
-      "phys_footprint_mb": 6.99,
-      "peak_rss_mb": 6.99,
-      "rtfx": 20.73,
-      "cooldown_gate_sec": 1.0
+      "device": "Apple M2 Pro (16GB, macOS 27.0)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 7.34,
+      "rtf": 0.0304,
+      "rtfx": 32.85
     },
     "gsr_non_speech": {
-      "clips": 1,
+      "clips": 3,
       "hallucinated_clips": 0,
       "htr_pct": 0.0,
-      "passed": true
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
     }
   }
 }

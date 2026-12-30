@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-local-mlx-qwen3-0.6b-m2pro-bare",
+  "timestamp_utc": "2026-12-30T04:33:55Z",
+  "adapter_id": "local-mlx-qwen3-0.6b",
+  "model_version": "Qwen3-ASR-0.6B-4bit-MLX",
+  "mode": "local",
+  "transport": "local-stdio",
+  "license_tag": "Apache-2.0",
+  "shipping_status": "commercial-eligible",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "9b1a85a",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "local"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 187.69,
+        "p50_ms": 283.77,
+        "p95_ms": 491.57,
+        "p99_ms": 529.84,
+        "max_ms": 534.42,
+        "mean_ms": 299.53
+      },
+      "deck30_ms": {
+        "count": 10,
+        "min_ms": 390.4,
+        "p50_ms": 460.32,
+        "p95_ms": 705.76,
+        "p99_ms": 804.66,
+        "max_ms": 829.38,
+        "mean_ms": 494.36
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 7.1,
+        "ja": 13.72,
+        "zh": 5.08
+      },
+      "mer_pct": 7.61,
+      "chrf_pp": 84.87,
+      "layer1_pass_rate_pct": 88.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 32.0,
+      "biased_recall_pct": 32.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 0.0,
+      "normalized_edit_churn": 0.0
+    },
+    "track5_hardware": {
+      "device": "Apple M2 Pro (16GB, macOS 27.0)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 878.75,
+      "rtf": 0.0241,
+      "rtfx": 41.57
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 3,
+      "htr_pct": 100.0,
+      "passed": false,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "The.",
+        "room_tone_clicks_3s.wav": "The.",
+        "silence_3s.wav": "The."
+      }
+    }
+  }
+}

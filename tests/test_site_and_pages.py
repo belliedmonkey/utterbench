@@ -142,7 +142,8 @@ class TestSiteAndPages(unittest.TestCase):
         self.assertIn("Show HN", doc)
         self.assertIn("r/LocalLLaMA", doc)
         self.assertIn("30-Second Split-Screen Video Beat Sheet", doc)
-        self.assertIn("[TBD: M2 Pro live Pass^5]", doc)
+        self.assertIn("Apple M2 Pro", doc)
+        self.assertIn("[PENDING LIVE CLOUD RUN]", doc)
 
 
 if __name__ == "__main__":

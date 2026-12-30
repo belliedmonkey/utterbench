@@ -362,11 +362,8 @@ class TestManifestAndSchemaVerifier(unittest.TestCase):
         self.assertTrue(any("sha256 mismatch" in e for e in errs))
 
         # Tampered scorecard: banned license + boolean pass_k (must not pass integer check).
-        sc = json.loads(
-            (REPO_ROOT / "results" / "runs" / "dryrun-deck30-ab" / "scorecard.json").read_text(
-                encoding="utf-8"
-            )
-        )
+        sample_sc_path = sorted((REPO_ROOT / "results" / "runs").glob("*/scorecard.json"))[0]
+        sc = json.loads(sample_sc_path.read_text(encoding="utf-8"))
         bad_sc = copy.deepcopy(sc)
         bad_sc["license_tag"] = "GPL-3.0"
         bad_sc["pass_k"] = True

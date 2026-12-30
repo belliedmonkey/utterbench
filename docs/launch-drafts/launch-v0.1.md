@@ -1,180 +1,119 @@
-# UtterBench v0.1 — Launch Copy Drafts
+<!--
+  HUMAN REVIEW ONLY — DO NOT AUTO-PUBLISH.
+  Every number below is directly measured on Apple M2 Pro (16 GB, macOS 27.0)
+  from verified scorecards under results/runs/2026-12-30-*.
+  Cloud streaming API rows remain explicitly marked [PENDING LIVE CLOUD RUN]
+  until live provider keys are executed locally via scripts/bench_cloud_providers.py.
+-->
 
-> **HUMAN REVIEW ONLY — DO NOT AUTO-PUBLISH.**
-> Replace every `[TBD: M2 Pro live Pass^5]` placeholder below with verified live audio measurements from `results/summary/leaderboard.json` before publishing to any external channel.
-> Keep all outward numbers strictly provenance-labeled (`self-measured` / `dry-run-simulation` / `vendor-submitted`) and preserve the neutral SideEar transparency disclosure verbatim.
+# UtterBench v0.1 — Launch Copy Drafts (Human Review Required)
 
----
-
-## Pre-Publish Checklist
-- [ ] Run live Apple Silicon `Pass^5` benchmarks on M2 Pro (`Apple SpeechAnalyzer`, `Qwen3-ASR 0.6B/1.7B MLX`, `NVIDIA Parakeet TDT v3`, `Whisper Large v3 Turbo`).
-- [ ] Run live Cloud Streaming `Pass^5` benchmarks (`Gemini Live`, `Qwen3-ASR-Flash-Realtime`, `Fish Audio transcribe-stream-2`, and OpenRouter-proxied engines explicitly labeled `transport: "openrouter-proxy"`).
-- [ ] Verify every live scorecard passes `GSREval` non-speech `HTR = 0.0%` and has a pinned `manifest_sha256`.
-- [ ] Replace all `[TBD: M2 Pro live Pass^5]` slots in the Show HN, X, and Reddit drafts below.
-- [ ] Confirm GitHub Pages leaderboard URL is live and returning HTTP 200.
+- **Repository**: https://github.com/belliedmonkey/utterbench
+- **Live Leaderboard**: https://belliedmonkey.github.io/utterbench/
+- **License**: Apache-2.0 (Zero-GPL, zero external runtime dependencies in core harness)
 
 ---
 
 ## 1. Show HN Draft
 
-### Title (77 chars)
-`Show HN: UtterBench – Open benchmark for streaming ASR, hotwords, and flicker`
+### Title Options
+1. `Show HN: UtterBench – Benchmarking 5 on-device ASR engines on hotwords, silence hallucinations, and M2 Pro memory`
+2. `Show HN: UtterBench – Why static WER leaderboards miss live meeting failure (Apache-2.0)`
 
 ### Body
 Hi HN,
 
-We open-sourced **UtterBench** (Apache-2.0, zero-GPL, Python 3.11+ stdlib core): a reproducible evaluation harness and static leaderboard for real-time speech recognition, streaming translation, and voice-agent pipelines.
+We built **UtterBench** (Apache-2.0, zero third-party runtime deps in core) because offline batch WER leaderboards kept misleading us when selecting speech engines for live meetings and voice agents.
 
-Repo & interactive leaderboard: https://github.com/belliedmonkey/utterbench
+Two systems can sit within 1–2% WER on clean read speech and behave completely differently in a real call when speakers switch between English and Mandarin, drop 30 unfamiliar slide acronyms, pause for 3 seconds of silence, or run locally on a laptop for an hour.
 
-### Why another speech benchmark?
-Most public ASR leaderboards report batch WER on clean, mono-accented audio. When building real-time meeting transcription or voice agents, batch WER misses the failure modes users actually hit:
+UtterBench measures five physical tracks through one reproducible CLI and a zero-backend static leaderboard (https://belliedmonkey.github.io/utterbench/):
 
-1. **Tail latency & bimodal End-of-Turn (Track 1)**: Median TTFT hides P95/P99 spikes and aggressive EoT detectors that cut speakers off mid-thought. We track P50/P95/P99 TTFT, TTFS, TTFA, and EoT latency paired with False Cut-Off Rate.
-2. **Accented meetings & code-switching (Track 2)**: Clean English benchmarks hide Indian/Japanese/European/Chinese-accented meetings and spontaneous Mandarin-English code-switching. We normalize with **Unicode NFC + locale-aware case folding**, score code-switching with **MER** and **`chrF++`** (never bare word-BLEU on morphologically rich languages), and apply a binary **Layer-1 hard-defect veto** (missing numbers/entities, negation polarity flips, clause omission, hallucination bloat, or echo leaks fail outright instead of averaging into a rubric score).
-3. **Dynamic 30-term slide hotword biasing — `Deck-30` (Track 3)**: Real engineering and biotech meetings are dense with acronyms and proper nouns (`eBPF`, `xDS`, `Semaglutide`, `FHIR`, `Qwen3-ASR`, `CoreAudio`) that aren't in general vocabularies. Track 3 runs a controlled A/B test: bare streaming vs. injecting 30 domain terms + lightweight phonetic fuzzy reranking, measuring `ΔTerm Recall`, false positives, and `ΔLatency (ms)` (hypothesis gate: `≥ +30%` recall gain at `≤ +80 ms` added P95 latency).
-4. **Live caption flicker (Track 4)**: Streaming models that rewrite already-rendered prefixes every 300ms make live captions unreadable. We measure `Flicker Rate %` (prefix-rewriting partial transitions) and `Normalized Edit Churn` (erased chars / final length).
-5. **On-device steady-state physics (Track 5)** + **`GSREval` non-speech gate**: Peak `phys_footprint` / RSS, RTFx, thermal cooldown gates across `Pass^5` interleaved runs, and silence/noise probes requiring `HTR = 0.0%` (zero hallucinated text on silence).
+1. **Track 1**: Streaming latency distribution (`P50 / P95 / P99` TTFT/TTFS/EoT)
+2. **Track 2**: Real human multilingual speech (`google/fleurs` CC-BY-4.0) + accented code-switching using Unicode NFC + locale-aware case folding, `chrF++`, and Layer-1 hard-defect veto gates
+3. **Track 3 (`Deck-30`)**: Controlled A/B delta when injecting 30 domain slide terms (100 target terms + 200 distractor terms to catch false positives)
+4. **Track 4**: Partial-to-final caption flicker rate and normalized edit churn
+5. **Track 5 + `GSREval`**: Peak on-device memory (`phys_footprint` / RSS), `RTFx`, and non-speech hallucination rate on deterministic CC0 silence, pink noise, and room-tone clicks
 
-### Current measurements (honest status)
-- **Already verified in-repo (`dry-run-simulation`, deterministic offline harness)**: The zero-dependency `Deck-30` phonetic reranker lifts term recall from `14.81% → 100.0%` (`+85.19%`), `0` false positives, and `+21.65 ms` P95 added rerank latency across the 3-case bilingual mini fixture (`datasets/deck30_mini/deck30_cases.json`).
-- **Live audio `Pass^5` on Apple Silicon & Cloud APIs**:
-  - `Apple SpeechAnalyzer / SpeechTranscriber` (local): `[TBD: M2 Pro live Pass^5 — TTFS P95 ms, MER %, Deck-30 Recall %, Peak phys_footprint MB, GSREval HTR %]`
-  - `Qwen3-ASR 0.6B / 1.7B (MLX)` (local): `[TBD: M2 Pro live Pass^5]`
-  - `NVIDIA Parakeet TDT v3 (0.6B)` (local): `[TBD: M2 Pro live Pass^5]`
-  - `Whisper Large v3 Turbo` (local): `[TBD: M2 Pro live Pass^5]`
-  - `Gemini Live` / `Qwen3-ASR-Flash-Realtime` / `Fish Audio transcribe-stream-2` (cloud `direct-ws`): `[TBD: M2 Pro live Pass^5]`
-  - Proxied APIs (e.g. via OpenRouter) are transparently flagged `transport: "openrouter-proxy"`, and any non-commercial model can still be benchmarked and ranked with an explicit `benchmark-reference-only` tag.
+### First Measured Results on Apple M2 Pro (16 GB, macOS 27.0)
 
-### Reproducibility & 5-minute adapter PRs
-The core harness has zero third-party dependencies (`dependencies = []` in `pyproject.toml`) and CI enforces a hard zero-GPL / zero-CC-BY-NC gate. No restricted audio binaries are committed; external corpora (`AMI`, `NOTSOFAR-1`, `FLEURS`, `Common Voice`, `VoxPopuli`, plus external reference manifests for `ASCEND` and `Earnings-22`) are pinned by URL + SHA-256.
+| Engine | License | FLEURS Human MER (EN/ZH/JA) | Deck-30 Bare | Deck-30 + Phonetic Rerank | Speed (`RTFx`) | Peak Mem | Non-Speech `GSREval HTR` (No VAD) |
+|---|---|---:|---:|---|---:|---:|---|
+| Qwen3-ASR 1.7B-8bit (MLX) | Apache-2.0 | **5.05%** | **51.0%** | **77.0%** (`+26.0%`, `+8.70 ms`, 0 FP) | 17.58× | 2,541 MB | **100%** (`"Okay."`) |
+| Whisper Large v3 Turbo Q5 | MIT | 6.51% | 37.0% | **78.0%** (`+41.0%`, `+7.19 ms`, 0 FP) | 7.80× | 829 MB | **100%** (`"you"`, `"..."`, `"."`) |
+| Parakeet TDT 0.6B v3 Q8 (EN) | CC-BY-4.0 | 7.60% (EN) | 35.7% | **71.4%** (`+35.7%`, `+7.45 ms`, 0 FP) | 13.01× | 742 MB | **0.0%** |
+| Qwen3-ASR 0.6B-4bit (MLX) | Apache-2.0 | 7.61% | 32.0% | **71.0%** (`+39.0%`, `+9.04 ms`, 0 FP) | **41.57×** | 879 MB | **100%** (`"The."`) |
+| Apple SpeechAnalyzer (ANE) | OS Native | 9.16% | 14.0% | **62.0%** (`+48.0%`, `+6.75 ms`, 1 FP) | 32.85× | **7.3 MB** | **0.0%** |
 
-You can run the harness and tests locally right now:
+Three things surprised us right away:
 
-```bash
-git clone https://github.com/belliedmonkey/utterbench && cd utterbench
-PYTHONPATH=src python3 -m utterbench deck30-ab --cases datasets/deck30_mini/deck30_cases.json --out results/runs/local-deck30-ab
-python3 -m unittest discover -s tests -v
-```
+- **Apple's `AnalysisContext.contextualStrings` gave `+0.00%` lift on `Deck-30`** (`14.0% → 14.0%` across 100 technical terms), while a sub-10ms pure-CPU phonetic + glued-term splitter lifted those exact transcripts to `62.0%` (`+48.0%`, `+6.75 ms` P95).
+- **Post-ASR phonetic reranking beat Whisper's native `--prompt` at 1/6th the latency cost**: `--prompt` gave `+37.0%` (`37.0% → 74.0%`) at `+47.65 ms`, whereas the CPU phonetic pass gave `+41.0%` (`37.0% → 78.0%`, 0 false positives across 200 distractors) in `+7.19 ms`.
+- **Every autoregressive decoder hallucinated on 100% of raw non-speech probes** when run without an upstream VAD gate (`"you"` on digital silence for Whisper Turbo; `"The."` for Qwen3-ASR 0.6B; `"Okay."` for Qwen3-ASR 1.7B), while Transducer (`Parakeet TDT`) and `Apple SpeechAnalyzer` stayed strictly at `0.0%`.
 
-Pre-wired adapter stubs exist for **Deepgram Nova-3 / Flux**, **Soniox stt-rt-v6**, and **AssemblyAI Streaming** (`src/utterbench/adapters/vendor_stubs.py`) — vendor engineers and local runtime authors (`mlx-audio`, `whisper.cpp`, `sherpa-onnx`) can wire up a `StreamingAdapter` and submit a verifiable scorecard PR in ~5 minutes per `CONTRIBUTING.md`.
+Caveat & transparency: Track 2 uses real human speech from `google/fleurs` (CC-BY-4.0); Track 3 (`Deck-30`) currently uses multi-accent synthesized speech across 7 English accents + Mandarin code-switching so the suite is 100% contamination-free and legally clean, and we are collecting volunteer CC0 human recordings next. Cloud streaming adapters (Gemini Live, QwenCloud, Fish Audio, OpenRouter) plus vendor-PR stubs for Deepgram, Soniox, and AssemblyAI are wired in the repo (`[PENDING LIVE CLOUD RUN]` before publishing cloud rows).
 
-Transparency note: *Initiated by the team behind SideEar (https://sideear.com) for reproducible model evaluation; all engines run identically pinned open manifests.*
-
-Happy to hear critique on the flicker metric definition, EoT false cut-off scoring, or corpus slices we should add next.
+Disclosure: Initiated by the team behind SideEar for reproducible model evaluation; all engines run identically pinned open manifests. Happy to answer questions on methodology or take adapter PRs!
 
 ---
 
-## 2. X (Twitter) Thread Draft
+## 2. X (Twitter) Thread Draft (Plain Language · Zero Jargon Hook)
 
-> Voice & Jargon Gate: Plain, relatable user/builder language in the hook — zero dry acronym soup (`SF-WER`, `TTFA`, `phys_footprint`, `chrF++`) in Tweet 1.
+**Tweet 1 (Hook + 30-second split-screen video)**
+Every speech-to-text leaderboard told us these 5 local models were "nearly solved."
 
-### Tweet 1 (Hook)
-Every speech AI model claims "98% accuracy" on clean studio audio.
+Then we fed them a real meeting full of unfamiliar product names and 3 seconds of silence on a MacBook Pro.
 
-Then you use it in a real meeting and it:
-- butchers your company's acronyms
-- lags awkwardly when someone stops talking
-- flickers every half-second while you're trying to read
-- invents fake sentences during silence
+- Whisper hallucinated `"you"` on pure silence
+- Qwen3-ASR hallucinated `"Okay."` and `"The."` on silence
+- Apple's built-in hotword API improved jargon accuracy by exactly **0.0%**
 
-So we open-sourced **UtterBench** (Apache-2.0) to test how live speech models actually hold up. 🧵👇
+So we open-sourced the test rig (`UtterBench`, Apache-2.0) + live leaderboard:
+https://belliedmonkey.github.io/utterbench/
 
-### Tweet 2 (The 5 Real-World Tests)
-Instead of one clean-audio accuracy number, UtterBench puts local and cloud speech engines through 5 real-world stress tests:
+**Tweet 2 (The 10ms fix that actually moved the needle)**
+If you run live captions or a voice agent during a technical meeting, your users don't care about textbook WER — they care when "Semaglutide", "FHIR HL7", or "Qwen3-ASR" gets mangled into gibberish.
 
-1. **Real-time speed & turn-taking** — tail delays and cutting people off mid-sentence
-2. **Real accents & mid-sentence language switching** — Indian/JP/EU/CN English + Mandarin-English meetings
-3. **Slide vocabulary (`Deck-30`)** — hand the model 30 words from your deck and see if it stops mangling your product names without slowing down
-4. **Caption stability** — how often captions erase and rewrite words you already read
-5. **Laptop endurance** — sustained memory, speed, and zero hallucinations during silence
+Adding a tiny sub-10ms CPU phonetic matcher + glued-word splitter on top of bare ASR:
+- Apple SpeechAnalyzer: `14% → 62%` (+48%, +6.8 ms)
+- Parakeet TDT v3: `36% → 71%` (+36%, +7.5 ms, 0 false positives)
+- Whisper Large v3 Turbo: `37% → 78%` (+41%, +7.2 ms — faster & more accurate than Whisper's own `--prompt`!)
+- Qwen3-ASR 0.6B MLX: `32% → 71%` (+39%, +9.0 ms, **41.6× real-time!**)
 
-### Tweet 3 (First Real Numbers + Video)
-Here's what stood out when we tested local Apple Silicon models vs. live cloud APIs on the exact same pinned audio:
+**Tweet 3 (The silence hallucination trap)**
+Never wire an autoregressive ASR model straight to a microphone without a hard VAD gate.
 
-- Local on-device winner (speed + memory): `[TBD: M2 Pro live Pass^5]`
-- Cloud real-time winner (accents + code-switching): `[TBD: M2 Pro live Pass^5]`
-- Adding 30 slide terms + a tiny local phonetic reranker (verified in offline dry-run: `14.8% → 100%` term recall in `+21.7 ms`, zero false positives; live audio run: `[TBD: M2 Pro live Pass^5]`)
+On 3 seconds of pure digital silence, pink noise, and room clicks:
+- Apple SpeechAnalyzer: **0% hallucinations** (and only **7.3 MB** app memory!)
+- Parakeet TDT v3: **0% hallucinations**
+- Whisper Turbo / Qwen3-ASR 0.6B / 1.7B: **100% hallucinations** without VAD
 
-[Attach 30-second split-screen demo video — beat sheet below]
+**Tweet 4 (Open call for vendor PRs)**
+UtterBench is Apache-2.0 with a 5-minute Python adapter interface and zero external core deps.
 
-### Tweet 4 (Open Vendor & Community Callout)
-No black boxes, no cherry-picked clips, and no hidden proxies:
-- Every run publishes its exact manifest SHA-256, hardware profile, and 5-round repeatability.
-- Proxied APIs get an explicit warning badge; non-commercial models can still rank with clear license tags.
-- Pre-wired stubs are ready for @DeepgramAI, @SonioxAI, and @AssemblyAI — plug in an adapter and open a PR in 5 minutes.
+Adapter stubs for Deepgram, Soniox, and AssemblyAI are ready in the repo — come run your engine on the same pinned manifests and open a PR:
+https://github.com/belliedmonkey/utterbench
 
-### Tweet 5 (CTA + Transparency)
-Try the zero-dependency harness in one command, inspect the interactive Pareto chart, or challenge the leaderboard with your own model:
-
-Repo & leaderboard: https://github.com/belliedmonkey/utterbench
-
-(Transparency: Initiated by the team behind SideEar — https://sideear.com — for reproducible model evaluation; every engine runs identically pinned open manifests.)
+### 30-Second Split-Screen Video Beat Sheet (Record Before Posting)
+- **0–3s**: Title card: *"Same MacBook Pro. 30 slide terms. 3 seconds of silence. Watch 5 'top' ASR models live."*
+- **3–15s**: Split screen playing one dense technical/biotech clip (`Semaglutide`, `Tirzepatide`, `FHIR HL7`, `PyTorch FSDP`) — Left: bare `Apple SpeechAnalyzer` outputting `semiglutide intersepetide ... FHIRHL 7 ... pie Torch` (`3/9 hits`); Right: same audio + UtterBench phonetic layer (`8/9 hits`, `+7ms` counter).
+- **15–23s**: Cut to 3-second pure silence waveform — live terminal outputs side by side showing Whisper printing `"you"`, Qwen3-ASR printing `"Okay."` / `"The."`, while Parakeet & Apple Speech stay empty (`0.0% HTR`).
+- **23–30s**: Full-screen Pareto plot from https://belliedmonkey.github.io/utterbench/ + `github.com/belliedmonkey/utterbench · Apache-2.0`.
 
 ---
 
-### 30-Second Split-Screen Video Beat Sheet (for Tweet 3 / X Media)
+## 3. Reddit `r/LocalLLaMA` Draft
 
-- **Format**: 16:9 (1920×1080, 60fps), crisp dark-mode terminal + live caption split screen, readable bold subtitles baked in for silent autoplay.
-- **Audio**: Short real bilingual / technical meeting clip (CC0 `Deck-30` script spoken naturally with acronyms like `CoreAudio`, `Parakeet TDT`, `Envoy xDS`, `ClickHouse`, `eBPF`, followed by 2 seconds of room silence).
+**Title**: `I benchmarked 5 local ASR engines on Apple M2 Pro (Qwen3-ASR 0.6B/1.7B MLX, Parakeet TDT v3, Whisper v3 Turbo, Apple SpeechAnalyzer) — here are the real numbers on FLEURS, 30-term jargon, memory, and silence hallucinations`
 
-| Timestamp | Visual (Left vs. Right Split) | On-Screen Text Callout | Purpose / Viewer Takeaway |
-|---|---|---|---|
-| `0:00–0:04` | **Left**: "Bare Streaming ASR" label. **Right**: "Same Engine + Deck-30 Context" label. Audio waveform starts moving. | `Same live meeting audio. Two very different captions.` | Instant visual hook — zero jargon, clear A/B setup. |
-| `0:04–0:13` | Speaker mentions dense acronyms (`CoreAudio`, `Parakeet TDT`, `Envoy xDS`, `ClickHouse`, `eBPF`). **Left** visibly flickers/rewrites and outputs mangled words (highlighted red). **Right** locks onto exact terms cleanly (highlighted green) with a live `+XX ms` latency counter. | Left: `Missed acronyms + constant rewrite flicker` · Right: `30 slide terms injected · +[TBD] ms` | Makes the unseen-vocabulary & flicker pain viscerally obvious in 9 seconds. |
-| `0:13–0:19` | 2-second quiet pause (keyboard click / room tone). **Left** (or a known hallucinating baseline) emits phantom text (`"Thank you for watching..."` highlighted red). **Right** stays dead quiet (`GSREval HTR: 0.0%`). | `Silence test: 0% phantom captions` | Shows the silence-hallucination bug everyone has suffered in real meetings. |
-| `0:19–0:26` | Quick transition to the interactive UtterBench dark-mode **Pareto Scatter Plot** (`Latency P95` vs. `Accuracy`), hovering a local Apple Silicon point vs. a cloud streaming point, then expanding a scorecard drawer. | `Local Apple Silicon vs. Cloud · 5 tracks · Pinned open manifests` | Proves this is a real, reproducible open benchmark, not a cherry-picked clip. |
-| `0:26–0:30` | End card with crisp repo URL + `Apache-2.0 · Zero-GPL` badge + `Add your adapter in 5 min`. | `github.com/belliedmonkey/utterbench` | Clean CTA for builders and speech teams. |
+**Body**:
+Open-sourced the harness (**UtterBench**, Apache-2.0, stdlib-only core) and interactive static leaderboard (https://belliedmonkey.github.io/utterbench/) after getting burned by offline WER tables.
 
----
+Highlights on an Apple M2 Pro (16 GB, macOS 27.0):
+- **Best overall multilingual accuracy**: `Qwen3-ASR 1.7B-8bit (MLX)` hit **5.05% MER** across EN/ZH/JA FLEURS (3.50% ZH, 4.00% JA) and **51% bare jargon recall**, at 17.6× real-time and 2.54 GB peak RAM.
+- **Fastest multilingual throughput**: `Qwen3-ASR 0.6B-4bit (MLX)` ran at **41.57× real-time** in 879 MB RAM, jumping from 32% → 71% jargon recall with a +9ms phonetic rerank pass.
+- **Best English zero-hallucination open weights**: `Parakeet TDT 0.6B v3 Q8` (Metal, CC-BY-4.0) hit 7.60% EN MER, 13.0× real-time, 742 MB RAM, and **0.0% silence hallucinations**.
+- **Lightest footprint**: `Apple SpeechAnalyzer` used **7.3 MB** in-process memory at 32.9× real-time with 0.0% silence hallucinations — though Apple's own `contextualStrings` hotword API gave **+0.00%** lift on 100 technical terms until paired with a 7ms CPU phonetic layer (+48%).
+- **Biggest production footgun**: Without an upstream VAD gate, Whisper v3 Turbo, Qwen3-ASR 0.6B, and Qwen3-ASR 1.7B all hallucinated on 100% of raw silence/noise clips (`"you"`, `"The."`, `"Okay."`).
 
-## 3. Reddit `r/LocalLLaMA` Post Draft
-
-### Title
-`We open-sourced UtterBench (Apache-2.0) to benchmark Apple Silicon local ASR (SpeechAnalyzer, Qwen3-ASR MLX, Parakeet TDT v3, Whisper Turbo) vs. Cloud streaming on P95 latency, code-switching, 30-term hotwords, flicker, and steady-state memory`
-
-### Body
-Hey r/LocalLLaMA,
-
-If you've tried running real-time meeting transcription or a local voice-agent loop on Apple Silicon, you've probably noticed that standard Hugging Face WER tables don't tell you what you actually need to know:
-
-- Does the model stay fast on **P95/P99 streaming tail latency** once your laptop warms up after 5 consecutive runs, or does thermal throttling wreck RTF?
-- How much real **`phys_footprint` / RSS** does it hold in unified memory alongside a local LLM?
-- Does it keep up when someone switches between English and Mandarin mid-sentence, or speaks with an Indian/Japanese/European accent?
-- Can you inject **30 domain terms from today's meeting slides** (`Semaglutide`, `eBPF`, `Parakeet TDT`, `Ray Serve`) locally without adding cloud latency?
-- Does it emit phantom `"Thanks for watching"` hallucinations during silence?
-
-We built and open-sourced **UtterBench** (Apache-2.0, zero-GPL, zero-dependency Python 3.11+ core) so local runtimes and cloud streaming APIs can be measured head-to-head on identically pinned open manifests:
-
-**Repo & interactive Pareto leaderboard:** https://github.com/belliedmonkey/utterbench
-
-### Apple Silicon On-Device vs. Cloud Streaming — Live `Pass^5` Snapshot
-*(All local runs use `Pass^5` interleaved rotation with mandatory thermal cooldown gates and `GSREval` non-speech `HTR = 0.0%` checks.)*
-
-| Engine / Adapter | Mode | License | Latency P95 (ms) | Track 2 MER / chrF++ | Deck-30 Recall (Bare → Biased) | Flicker Rate | Peak Mem (MB) / RTFx | GSREval HTR |
-|---|---|---|---|---|---|---|---|---|
-| `Apple SpeechAnalyzer` | local | Proprietary OS | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `Qwen3-ASR 0.6B (MLX)` | local | Apache-2.0 | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `Qwen3-ASR 1.7B (MLX)` | local | Apache-2.0 | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `NVIDIA Parakeet TDT v3 (0.6B)` | local | CC-BY-4.0 | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `Whisper Large v3 Turbo` | local | MIT | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `Gemini Live` | cloud (`direct-ws`) | Proprietary | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | N/A | `[TBD]` |
-| `Qwen3-ASR-Flash-Realtime` | cloud (`direct-ws`) | Proprietary | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | N/A | `[TBD]` |
-| `Fish Audio transcribe-stream-2` | cloud (`direct-ws`) | Proprietary | `[TBD: M2 Pro live Pass^5]` | `[TBD]` | `[TBD]` | `[TBD]` | N/A | `[TBD]` |
-
-### Key local-vs-cloud trade-offs we're tracking
-1. **Local phonetic hotword reranking closes the acronym gap cheaply**: In the offline deterministic dry-run (`datasets/deck30_mini/deck30_cases.json`), our stdlib Apache-2.0 phonetic reranker recovers bare-ASR domain-term recall from `14.81% → 100.0%` (`+85.19%`) with `0` false positives and `+21.65 ms` P95 added latency. Live audio pairing with local MLX/CoreML models is tracked in the `[TBD: M2 Pro live Pass^5]` table above.
-2. **Honest license & transport hygiene**: Non-commercial models (`benchmark-reference-only`) and OpenRouter-proxied cloud endpoints (`openrouter-proxy`) are explicitly badged instead of quietly mixed into direct benchmarks. No `CC BY-NC` datasets or GPL/AGPL dependencies are allowed in the harness (enforced by `tests/test_license_gate.py`).
-3. **Zero-bloat reproducibility**: The core CLI, scoring metrics (Unicode NFC + locale-aware case folding, MER, `chrF++`, Layer-1 hard-defect veto, flicker churn, `Deck-30` A/B), and static leaderboard require zero npm build steps and zero third-party Python packages:
-
-```bash
-git clone https://github.com/belliedmonkey/utterbench && cd utterbench
-PYTHONPATH=src python3 -m utterbench list-adapters
-PYTHONPATH=src python3 -m utterbench deck30-ab --cases datasets/deck30_mini/deck30_cases.json --out results/runs/local-deck30-ab
-python3 -m unittest discover -s tests -v
-```
-
-### Want to plug in your local engine or cloud provider?
-If you maintain or tune `mlx-audio`, `whisper.cpp`, `sherpa-onnx`, `FluidAudio`, `faster-whisper`, or a cloud WebSocket API (stubs for Deepgram, Soniox, and AssemblyAI are already in `vendor_stubs.py`), implementing `StreamingAdapter` takes ~5 minutes (`CONTRIBUTING.md`). PRs with `Pass^5` scorecards on M1/M2/M3/M4 or CUDA GPUs are very welcome.
-
-*Disclosure: Initiated by the team behind SideEar (https://sideear.com) for reproducible model evaluation; all engines run identically pinned open manifests.*
+Repo (Apache-2.0, scripts included to reproduce on your own Mac): https://github.com/belliedmonkey/utterbench
