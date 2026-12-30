@@ -1,21 +1,45 @@
 # UtterBench
 
-> Physics-grade open benchmark (Apache-2.0) for real-time speech recognition, streaming translation, dynamic 30-term hotword biasing (`Deck-30`), caption flicker stability, and on-device Apple Silicon steady-state hardware.
+> Physics-grade open benchmark (Apache-2.0, zero-GPL) for real-time speech recognition (streaming ASR), live translation, dynamic 30-term hotword biasing (`Deck-30`), caption flicker stability, and on-device steady-state hardware.
 
-## Why UtterBench Exists
-Traditional ASR leaderboards report batch WER on clean audio. UtterBench measures five physical streaming failure modes:
-1. Track 1: P50/P95/P99 TTFT, TTFS, TTFA, and bimodal End-of-Turn (EoT) cut-off trade-offs.
-2. Track 2: Real accented meetings (IN/JP/EU/CN) and spontaneous Mandarin-English code-switching using Unicode NFC + locale-aware case folding, `chrF++`, and Layer-1 hard-defect veto gates.
-3. Track 3 (`Deck-30`): Controlled A/B accuracy gain and millisecond latency delta when injecting 30 presentation domain terms + phonetic fuzzy reranking.
-4. Track 4: Partial-to-final subtitle/translation flicker rate and normalized edit churn.
-5. Track 5: On-device peak memory (`phys_footprint` / RSS), RTFx, and thermal cooldown compliance.
+## Canonical URLs
+- Repository: https://github.com/belliedmonkey/utterbench
+- Live Leaderboard JSON (repo): https://github.com/belliedmonkey/utterbench/blob/main/results/summary/leaderboard.json
+- Live Leaderboard JSON (GitHub Pages): ./data/leaderboard.json
+- 5-Minute Adapter PR Guide: https://github.com/belliedmonkey/utterbench/blob/main/CONTRIBUTING.md
+- License (Apache-2.0): https://github.com/belliedmonkey/utterbench/blob/main/LICENSE
+- Scorecard Schema: https://github.com/belliedmonkey/utterbench/blob/main/schemas/scorecard.schema.json
+- Audio Frame Contract (Stage-2): https://github.com/belliedmonkey/utterbench/blob/main/schemas/audio_frame.schema.json
+- Vendor PR Stubs: https://github.com/belliedmonkey/utterbench/blob/main/src/utterbench/adapters/vendor_stubs.py
 
-## Key Files
-- `schemas/audio_frame.schema.json`: Forward-compatible real-time PCM frame contract.
-- `schemas/scorecard.schema.json`: Standardized JSON report format for PR submissions.
-- `results/summary/leaderboard.json`: Machine-readable aggregated leaderboard.
-- `CONTRIBUTING.md`: 5-minute StreamingAdapter plug-in guide.
+## What UtterBench Measures (Five Physical Evaluation Tracks)
+Traditional ASR leaderboards report batch WER on clean studio audio. UtterBench measures five streaming failure modes that break live meetings and voice agents:
 
-## Governance & Disclosure
-- License: Apache-2.0 (zero GPL/AGPL dependencies).
+- **Track 1 · Streaming Latency & End-of-Turn (EoT)**: Wall-clock `P50 / P95 / P99` TTFT (Time-to-First-Token), TTFS (Time-to-First-Stable-Word), TTFA (Time-to-First-Audio), added reranking latency, and bimodal End-of-Turn latency vs. False Cut-Off Rate (`FCR %`).
+- **Track 2 · Harsh Meetings & Code-Switching**: Accented English (IN / JP / EU / CN) and spontaneous Mandarin-English code-switching scored with **Unicode NFC + locale-aware case folding**, Mixed Error Rate (`MER %`, CJK characters + Latin words), **`chrF++`** (character 1–6g + word 1–2g, `beta=2`; never bare word-BLEU on morphologically rich languages), and a deterministic **Layer-1 binary hard-defect veto** (entities, numbers, negation polarity, zero clause omission, zero hallucination bloat, `echo_leak = 0`).
+- **Track 3 · Dynamic 30-Term Hotword Bias (`Deck-30`)**: Controlled A/B comparison of bare streaming ASR vs. injecting 30 domain slide terms (+ lightweight phonetic fuzzy reranking). Reports `Term Recall %`, `Term Precision %`, `Term F1 %`, `ΔTerm Recall %`, false positives, and `ΔLatency (ms)`. Default hypothesis gate: `≥ +30.0%` recall gain at `≤ +80.0 ms` P95 added latency.
+- **Track 4 · Subtitle & Translation Flicker**: Measures live reading instability via `Flicker Rate %` (fraction of partial updates rewriting already-displayed prefixes), `Normalized Edit Churn` (total erased characters divided by final length), and `Revision Count` per utterance.
+- **Track 5 · On-Device Steady-State Physics**: Measures sustained hardware behavior on Apple Silicon and extensible local probes: peak `phys_footprint` / RSS (`MB`), `RTF` / `RTFx`, thermal state, and mandatory thermal cooldown gate compliance.
+
+## Reproducibility, Non-Speech & Provenance Gates
+- **`Pass^5 Interleaved`**: Official runs execute `≥ 5` interleaved repetitions and publish median, `[min–max]`, and `P50 / P95 / P99`.
+- **`GSREval HTR = 0.0%`**: Silence, room tone, keyboard clicks, and pink-noise probes (`manifests/non-speech-gsr-v1.json`) must emit zero hallucinated transcripts (`htr_pct == 0.0`).
+- **Decoupled License & Transport Tagging**: Every rankable model can enter the leaderboard regardless of license, labeled with exact `license_tag`, `shipping_status` (`commercial-eligible`, `proprietary-api`, or `benchmark-reference-only`), `transport` (`in-process`, `local-stdio`, `direct-ws`, or `openrouter-proxy` when routed through a proxy), and `provenance` (`self-measured`, `vendor-submitted`, `reproduced-by-ci`, or `dry-run-simulation`).
+- **Corpus Licensing Hygiene**: Zero restricted audio binaries are committed. External corpora are pinned via URL + SHA-256 manifests (`manifests/meetings-ccby-v1.json`: AMI, NOTSOFAR-1, FLEURS under CC-BY-4.0; Common Voice, VoxPopuli under CC0-1.0; CAiRE/ASCEND & Earnings-22 as external CC-BY-SA-4.0 manifest references only). Non-commercial (`CC BY-NC`) datasets and GPL/AGPL dependencies are rejected by CI.
+
+## Initial Roster & Ready-for-Vendor-PR Stubs
+- **On-Device (Apple Silicon)**: `Apple SpeechAnalyzer / SpeechTranscriber`, `Qwen3-ASR 0.6B (MLX)`, `Qwen3-ASR 1.7B (MLX)`, `NVIDIA Parakeet TDT v3 (0.6B)`, `Whisper Large v3 Turbo`
+- **Cloud Real-Time**: `Gemini Live`, `Qwen3-ASR-Flash-Realtime`, `Paraformer-Realtime-v2 / Gummy-Realtime`, `Fish Audio transcribe-stream-2`, `ElevenLabs Scribe Realtime` (tagged `transport: "openrouter-proxy"` when run via OpenRouter)
+- **Ready for Vendor / Community PR**: `Deepgram Nova-3 / Flux` (`vendor-deepgram`), `Soniox stt-rt-v6` (`vendor-soniox`), `AssemblyAI Streaming` (`vendor-assemblyai`)
+
+## Zero-Dependency Quickstart
+```bash
+git clone https://github.com/belliedmonkey/utterbench && cd utterbench
+PYTHONPATH=src python3 -m utterbench list-adapters
+PYTHONPATH=src python3 -m utterbench deck30-ab --cases datasets/deck30_mini/deck30_cases.json --out results/runs/local-deck30-ab
+python3 -m unittest discover -s tests -v
+```
+
+## Governance & Transparency Disclosure
+- License: Apache-2.0 (zero GPL/AGPL runtime dependencies).
 - Initiated by the team behind SideEar (https://sideear.com) for reproducible model evaluation; all engines run identically pinned open manifests.
