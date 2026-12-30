@@ -1,0 +1,1228 @@
+/**
+ * UtterBench Zero-Backend Interactive Leaderboard (Vanilla ES Module)
+ * Reads `./data/leaderboard.json` (GitHub Pages) with automatic fallback to
+ * `../results/summary/leaderboard.json` (repo-root local server).
+ */
+
+const DATA_SOURCES = [
+  { url: "./data/leaderboard.json", label: "site/data/leaderboard.json" },
+  { url: "../results/summary/leaderboard.json", label: "results/summary/leaderboard.json" },
+  { url: "./leaderboard.json", label: "leaderboard.json" },
+];
+
+const MODE_COLORS = {
+  local: "#34d399",
+  cloud: "#38bdf8",
+  hybrid: "#a78bfa",
+};
+
+const TRACK_DESCRIPTIONS = {
+  overview:
+    "<strong>All-Track View:</strong> End-to-end physics summary across streaming latency (P95), accented code-switching accuracy (MER / chrF++), Deck-30 hotword gain, caption flicker, and GSREval non-speech HTR. Click any row to open the full 5-track audit drawer.",
+  track1:
+    "<strong>Track 1 · Streaming Latency &amp; EoT:</strong> Wall-clock TTFT, TTFS, added rerank P50/P95/P99 latency, and bimodal End-of-Turn latency vs. false cut-off rate across Pass^5 interleaved runs.",
+  track2:
+    "<strong>Track 2 · Harsh Meetings &amp; Code-Switching:</strong> Evaluated with Unicode NFC + locale-aware case folding, Mixed Error Rate (MER), chrF++ (never bare word-BLEU on morphologically rich languages), and deterministic Layer-1 hard-defect veto.",
+  track3:
+    "<strong>Track 3 · Dynamic 30-Term Hotword Bias (Deck-30):</strong> Controlled A/B comparison (bare streaming vs. 30 injected domain slide terms). Hypothesis gate: ≥ +30.0% term recall gain at ≤ +80.0 ms added P95 latency.",
+  track4:
+    "<strong>Track 4 · Subtitle &amp; Translation Flicker:</strong> Measures partial-to-final prefix rewrites (<code>Flicker Rate %</code>), erased-character churn (<code>Normalized Edit Churn</code>), and revision count per utterance.",
+  track5:
+    "<strong>Track 5 · On-Device Steady-State Physics:</strong> Sustained local hardware efficiency: peak <code>phys_footprint</code> / RSS (MB), RTF / RTFx speed ratio, and thermal cooldown gate compliance.",
+};
+
+const VENDOR_STUB_DETAILS = {
+  "vendor-deepgram": {
+    name: "Deepgram Nova-3 / Flux",
+    envKey: "DEEPGRAM_API_KEY",
+    transport: "direct-ws",
+    caps: ["partials", "hotwords", "EoT"],
+    note: "Keyterm prompting + Flux end-of-turn detection over streaming WebSocket.",
+  },
+  "vendor-soniox": {
+    name: "Soniox stt-rt-v6",
+    envKey: "SONIOX_API_KEY",
+    transport: "direct-ws",
+    caps: ["partials", "hotwords", "EoT", "translation"],
+    note: "Multilingual real-time speech & streaming translation with custom context terms.",
+  },
+  "vendor-assemblyai": {
+    name: "AssemblyAI Streaming",
+    envKey: "ASSEMBLYAI_API_KEY",
+    transport: "direct-ws",
+    caps: ["partials", "hotwords", "EoT"],
+    note: "Low-latency streaming WebSocket with custom vocabulary boosting and turn detection.",
+  },
+};
+
+const state = {
+  data: null,
+  sourceLabel: "",
+  activeTrack: "overview",
+  activeMode: "all",
+  paretoY: "deck30",
+  sortKey: "primary_score",
+  sortDir: "desc",
+  expandedRunId: null,
+  searchQuery: "",
+};
+
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function fmtNum(val, suffix = "", digits = 2) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  const num = Number(val);
+  const formatted = Number.isInteger(num) && digits === 0 ? String(num) : num.toFixed(digits).replace(/\.00$/, ".0");
+  return `${formatted}${suffix}`;
+}
+
+function fmtPct(val) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  return `${Number(val).toFixed(2).replace(/\.00$/, ".0")}%`;
+}
+
+function fmtMs(val) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  return `${Number(val).toFixed(2).replace(/\.00$/, ".0")} ms`;
+}
+
+function extractLatency(entry) {
+  const t1 = entry?.tracks?.track1_latency || {};
+  const t3 = entry?.tracks?.track3_hotwords || {};
+  const candidates = [
+    ["TTFS", t1.ttfs_ms],
+    ["TTFT", t1.ttft_ms],
+    ["Added Rerank", t1.added_rerank_ms],
+  ];
+  for (const [label, obj] of candidates) {
+    if (obj && typeof obj === "object" && obj.p95_ms !== undefined) {
+      return {
+        label,
+        p50: Number(obj.p50_ms),
+        p95: Number(obj.p95_ms),
+        p99: Number(obj.p99_ms),
+        min: Number(obj.min_ms),
+        max: Number(obj.max_ms),
+        mean: Number(obj.mean_ms),
+        count: obj.count ?? null,
+        eot: t1.eot || t1.eot_decisions || null,
+      };
+    }
+  }
+  if (t3.delta_latency_ms !== undefined && t3.delta_latency_ms !== null) {
+    const p95 = Number(t3.delta_latency_ms);
+    return {
+      label: "ΔLatency",
+      p50: p95,
+      p95,
+      p99: null,
+      min: null,
+      max: null,
+      mean: null,
+      count: null,
+      eot: t1.eot || null,
+    };
+  }
+  return {
+    label: "Latency",
+    p50: null,
+    p95: null,
+    p99: null,
+    min: null,
+    max: null,
+    mean: null,
+    count: null,
+    eot: t1.eot || null,
+  };
+}
+
+function extractYMetric(entry, metricMode) {
+  const t2 = entry?.tracks?.track2_accuracy || {};
+  const t3 = entry?.tracks?.track3_hotwords || {};
+  if (metricMode === "track2") {
+    if (t2.chrf_pp !== undefined && t2.chrf_pp !== null) {
+      return { value: Number(t2.chrf_pp), label: "Track 2 chrF++", unit: "" };
+    }
+    if (t2.mer_pct !== undefined && t2.mer_pct !== null) {
+      return { value: Math.max(0, 100 - Number(t2.mer_pct)), label: "Track 2 (100 − MER)", unit: "%" };
+    }
+    return { value: null, label: "Track 2 Score", unit: "" };
+  }
+  if (t3.biased_recall_pct !== undefined && t3.biased_recall_pct !== null) {
+    return { value: Number(t3.biased_recall_pct), label: "Deck-30 Term Recall", unit: "%" };
+  }
+  if (t2.chrf_pp !== undefined && t2.chrf_pp !== null) {
+    return { value: Number(t2.chrf_pp), label: "Track 2 chrF++", unit: "" };
+  }
+  return { value: null, label: "Deck-30 Term Recall", unit: "%" };
+}
+
+function computeGateStatus(entry) {
+  const t3 = entry?.tracks?.track3_hotwords;
+  const gsr = entry?.tracks?.gsr_non_speech;
+  const t2 = entry?.tracks?.track2_accuracy;
+
+  if (gsr && gsr.passed === false) {
+    return { label: "GSR FAIL", cls: "pill-fail", rank: 0 };
+  }
+  if (t3 && t3.meets_hypothesis_gate === true) {
+    return { label: "GATE PASS", cls: "pill-pass", rank: 3 };
+  }
+  if (t3 && t3.meets_hypothesis_gate === false) {
+    return { label: "GATE MISS", cls: "pill-warn", rank: 1 };
+  }
+  if (t2 && t2.layer1_pass_rate_pct === 100) {
+    return { label: "L1 PASS", cls: "pill-pass", rank: 2 };
+  }
+  return { label: "RECORDED", cls: "pill-muted", rank: 1 };
+}
+
+function renderModeBadge(mode) {
+  const safe = escapeHtml(mode || "unknown");
+  const cls = mode === "local" ? "pill-local" : mode === "cloud" ? "pill-cloud" : mode === "hybrid" ? "pill-hybrid" : "pill-muted";
+  return `<span class="pill ${cls}">${safe}</span>`;
+}
+
+function renderTransportBadge(transport) {
+  const safe = escapeHtml(transport || "n/a");
+  if (transport === "openrouter-proxy") {
+    return `<span class="pill pill-warn" title="Traffic routed through OpenRouter proxy; network overhead included">⚠ openrouter-proxy</span>`;
+  }
+  return `<span class="pill pill-muted">${safe}</span>`;
+}
+
+function renderLicenseAndShippingBadges(entry) {
+  const parts = [];
+  const lic = escapeHtml(entry.license_tag || "unknown");
+  const licCls = /apache|mit|bsd|cc0|cc-by-4/i.test(entry.license_tag || "") ? "pill-pass" : "pill-muted";
+  parts.push(`<span class="pill ${licCls}">${lic}</span>`);
+
+  if (entry.shipping_status === "benchmark-reference-only") {
+    parts.push(
+      `<span class="pill pill-warn" title="Included for leaderboard transparency; license blocks commercial shipping">⚠ benchmark-reference-only</span>`
+    );
+  } else if (entry.shipping_status === "proprietary-api") {
+    parts.push(`<span class="pill pill-muted">proprietary-api</span>`);
+  }
+  return parts.join("");
+}
+
+function renderProvenanceBadge(prov) {
+  const safe = escapeHtml(prov || "unknown");
+  if (prov === "dry-run-simulation") {
+    return `<span class="pill pill-warn" title="Deterministic offline harness verification; live audio Pass^5 runs tracked separately">dry-run-simulation</span>`;
+  }
+  if (prov === "reproduced-by-ci" || prov === "self-measured") {
+    return `<span class="pill pill-pass">${safe}</span>`;
+  }
+  return `<span class="pill">${safe}</span>`;
+}
+
+function getFilteredEntries() {
+  const entries = state.data?.entries || [];
+  const q = state.searchQuery.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (state.activeMode !== "all" && entry.mode !== state.activeMode) {
+      return false;
+    }
+    if (q) {
+      const hay = [
+        entry.adapter_id,
+        entry.model_version,
+        entry.run_id,
+        entry.mode,
+        entry.transport,
+        entry.license_tag,
+        entry.shipping_status,
+        entry.provenance,
+        entry.hardware_profile?.chip,
+        entry.hardware_profile?.os,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function getSortValue(entry, key) {
+  const lat = extractLatency(entry);
+  const t2 = entry?.tracks?.track2_accuracy || {};
+  const t3 = entry?.tracks?.track3_hotwords || {};
+  const t4 = entry?.tracks?.track4_flicker || {};
+  const t5 = entry?.tracks?.track5_hardware || {};
+  const gsr = entry?.tracks?.gsr_non_speech || {};
+
+  switch (key) {
+    case "adapter":
+      return (entry.adapter_id || "").toLowerCase();
+    case "mode":
+      return `${entry.mode || ""}-${entry.transport || ""}`.toLowerCase();
+    case "license":
+      return (entry.license_tag || "").toLowerCase();
+    case "provenance":
+      return (entry.provenance || "").toLowerCase();
+    case "p50_ms":
+      return lat.p50 ?? Number.POSITIVE_INFINITY;
+    case "p95_ms":
+      return lat.p95 ?? Number.POSITIVE_INFINITY;
+    case "p99_ms":
+      return lat.p99 ?? Number.POSITIVE_INFINITY;
+    case "mer_pct":
+      return t2.mer_pct ?? Number.POSITIVE_INFINITY;
+    case "bare_mer_pct":
+      return t2.bare_mer_pct ?? Number.POSITIVE_INFINITY;
+    case "chrf_pp":
+      return t2.chrf_pp ?? -1;
+    case "layer1":
+      return t2.layer1_pass_rate_pct ?? -1;
+    case "deck30_recall":
+      return t3.biased_recall_pct ?? -1;
+    case "deck30_delta":
+      return t3.delta_recall_pct ?? -999;
+    case "flicker_rate":
+      return t4.flicker_rate_pct ?? Number.POSITIVE_INFINITY;
+    case "edit_churn":
+      return t4.normalized_edit_churn ?? Number.POSITIVE_INFINITY;
+    case "peak_mem":
+      return t5.phys_footprint_mb ?? t5.peak_rss_mb ?? Number.POSITIVE_INFINITY;
+    case "rtfx":
+      return t5.rtfx ?? -1;
+    case "gsr_htr":
+      return gsr.htr_pct ?? Number.POSITIVE_INFINITY;
+    case "gate":
+      return computeGateStatus(entry).rank;
+    case "primary_score":
+    default:
+      return t3.biased_recall_pct ?? t2.chrf_pp ?? -1;
+  }
+}
+
+function sortEntries(entries) {
+  const dir = state.sortDir === "asc" ? 1 : -1;
+  return [...entries].sort((a, b) => {
+    const va = getSortValue(a, state.sortKey);
+    const vb = getSortValue(b, state.sortKey);
+    if (typeof va === "string" || typeof vb === "string") {
+      return String(va).localeCompare(String(vb)) * dir;
+    }
+    if (va === vb) return (a.adapter_id || "").localeCompare(b.adapter_id || "");
+    return (va < vb ? -1 : 1) * dir;
+  });
+}
+
+function getColumnsForTrack(track) {
+  const baseAdapter = { key: "adapter", label: "Adapter / Engine" };
+  const baseMode = { key: "mode", label: "Mode & Transport" };
+  const baseLic = { key: "license", label: "License & Status" };
+  const baseGate = { key: "gate", label: "Gate" };
+
+  if (track === "track1") {
+    return [
+      baseAdapter,
+      baseMode,
+      { key: "p50_ms", label: "P50 (ms)" },
+      { key: "p95_ms", label: "P95 (ms)" },
+      { key: "p99_ms", label: "P99 (ms)" },
+      { key: "provenance", label: "Provenance" },
+      baseGate,
+    ];
+  }
+  if (track === "track2") {
+    return [
+      baseAdapter,
+      baseMode,
+      { key: "bare_mer_pct", label: "Bare MER" },
+      { key: "mer_pct", label: "MER" },
+      { key: "chrf_pp", label: "chrF++" },
+      { key: "layer1", label: "Layer-1 Pass" },
+      { key: "gsr_htr", label: "GSREval HTR" },
+    ];
+  }
+  if (track === "track3") {
+    return [
+      baseAdapter,
+      baseMode,
+      { key: "deck30_recall", label: "Bare → Biased Recall" },
+      { key: "deck30_delta", label: "Δ Recall" },
+      { key: "p95_ms", label: "Δ Latency (P95)" },
+      baseLic,
+      baseGate,
+    ];
+  }
+  if (track === "track4") {
+    return [
+      baseAdapter,
+      baseMode,
+      { key: "flicker_rate", label: "Flicker Rate" },
+      { key: "edit_churn", label: "Edit Churn" },
+      { key: "provenance", label: "Provenance" },
+      baseGate,
+    ];
+  }
+  if (track === "track5") {
+    return [
+      baseAdapter,
+      baseMode,
+      { key: "peak_mem", label: "Peak Mem (MB)" },
+      { key: "rtfx", label: "RTFx" },
+      { key: "provenance", label: "Hardware" },
+      baseLic,
+    ];
+  }
+  return [
+    baseAdapter,
+    baseMode,
+    baseLic,
+    { key: "provenance", label: "Provenance" },
+    { key: "mer_pct", label: "Track 2 MER / chrF++" },
+    { key: "deck30_recall", label: "Track 3 Deck-30" },
+    { key: "p95_ms", label: "Latency P95" },
+    baseGate,
+  ];
+}
+
+function renderCellValue(entry, colKey) {
+  const lat = extractLatency(entry);
+  const t2 = entry?.tracks?.track2_accuracy || {};
+  const t3 = entry?.tracks?.track3_hotwords || {};
+  const t4 = entry?.tracks?.track4_flicker || {};
+  const t5 = entry?.tracks?.track5_hardware || {};
+  const gsr = entry?.tracks?.gsr_non_speech || {};
+  const hw = entry.hardware_profile || {};
+  const gate = computeGateStatus(entry);
+
+  switch (colKey) {
+    case "adapter":
+      return `
+        <div class="adapter-cell">
+          <span class="expand-chevron" aria-hidden="true">▸</span>
+          <div>
+            <span class="adapter-name">${escapeHtml(entry.adapter_id)}</span>
+            <span class="adapter-model">${escapeHtml(entry.model_version || entry.run_id)}</span>
+          </div>
+        </div>
+      `;
+    case "mode":
+      return `<div class="badge-stack">${renderModeBadge(entry.mode)}${renderTransportBadge(entry.transport)}</div>`;
+    case "license":
+      return `<div class="badge-stack">${renderLicenseAndShippingBadges(entry)}</div>`;
+    case "provenance":
+      if (state.activeTrack === "track5") {
+        const hwStr = [hw.chip || hw.arch, hw.os].filter(Boolean).join(" · ") || "—";
+        return `<span class="mono" style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(hwStr)}</span>`;
+      }
+      return `<div class="badge-stack">${renderProvenanceBadge(entry.provenance)}<span class="pill pill-muted">Pass^${escapeHtml(entry.pass_k ?? "?")}</span></div>`;
+    case "p50_ms":
+      return `<span class="num">${fmtMs(lat.p50)}</span>`;
+    case "p95_ms":
+      if (lat.p95 === null) return `<span class="num" style="color:var(--muted);">—</span>`;
+      return `<span class="num">${fmtMs(lat.p95)}</span><span class="adapter-model">${escapeHtml(lat.label)}</span>`;
+    case "p99_ms":
+      return `<span class="num">${fmtMs(lat.p99)}</span>`;
+    case "bare_mer_pct":
+      return `<span class="num">${fmtPct(t2.bare_mer_pct)}</span>`;
+    case "mer_pct":
+      if (state.activeTrack === "overview") {
+        const merText = fmtPct(t2.mer_pct);
+        const chrfText = t2.chrf_pp !== undefined ? fmtNum(t2.chrf_pp, "", 1) : "—";
+        return `<span class="num">${merText}</span> <span style="color:var(--muted);">/</span> <span class="num" style="color:var(--local);">${chrfText}</span>`;
+      }
+      return `<span class="num">${fmtPct(t2.mer_pct)}</span>`;
+    case "chrf_pp":
+      return `<span class="num" style="color:var(--local);">${fmtNum(t2.chrf_pp, "", 2)}</span>`;
+    case "layer1":
+      return `<span class="num">${fmtPct(t2.layer1_pass_rate_pct)}</span>`;
+    case "gsr_htr": {
+      const htr = gsr.htr_pct !== undefined ? fmtPct(gsr.htr_pct) : "—";
+      const cls = gsr.passed === false ? "pill-fail" : "pill-pass";
+      return `<span class="pill ${cls}">${htr}</span>`;
+    }
+    case "deck30_recall":
+      if (t3.biased_recall_pct === undefined) return `<span style="color:var(--muted);">—</span>`;
+      return `<span class="num" style="color:var(--muted);">${fmtPct(t3.bare_recall_pct)}</span> → <strong class="num" style="color:var(--local);">${fmtPct(t3.biased_recall_pct)}</strong>`;
+    case "deck30_delta":
+      if (t3.delta_recall_pct === undefined) return `<span style="color:var(--muted);">—</span>`;
+      return `<span class="pill pill-pass num">+${fmtNum(t3.delta_recall_pct, "%", 2)}</span>`;
+    case "flicker_rate":
+      return t4.flicker_rate_pct !== undefined
+        ? `<span class="num">${fmtPct(t4.flicker_rate_pct)}</span>`
+        : `<span style="color:var(--muted);">Pending audio run</span>`;
+    case "edit_churn":
+      return t4.normalized_edit_churn !== undefined
+        ? `<span class="num">${fmtNum(t4.normalized_edit_churn, "", 3)}</span>`
+        : `<span style="color:var(--muted);">—</span>`;
+    case "peak_mem": {
+      const mem = t5.phys_footprint_mb ?? t5.peak_rss_mb;
+      return mem !== undefined
+        ? `<span class="num">${fmtNum(mem, " MB", 1)}</span>`
+        : `<span style="color:var(--muted);">Pending probe</span>`;
+    }
+    case "rtfx":
+      return t5.rtfx !== undefined
+        ? `<span class="num">${fmtNum(t5.rtfx, "×", 2)}</span>`
+        : `<span style="color:var(--muted);">—</span>`;
+    case "gate":
+      return `<span class="pill ${gate.cls}">${escapeHtml(gate.label)}</span>`;
+    default:
+      return "—";
+  }
+}
+
+function renderDetailDrawer(entry, colSpan) {
+  const lat = extractLatency(entry);
+  const t2 = entry?.tracks?.track2_accuracy || {};
+  const t3 = entry?.tracks?.track3_hotwords || {};
+  const t4 = entry?.tracks?.track4_flicker || {};
+  const t5 = entry?.tracks?.track5_hardware || {};
+  const gsr = entry?.tracks?.gsr_non_speech || {};
+  const hw = entry.hardware_profile || {};
+
+  const alerts = [];
+  if (entry.transport === "openrouter-proxy") {
+    alerts.push(
+      `<div class="drawer-alert"><strong>Transport Notice:</strong> Routed via <code>openrouter-proxy</code>. Reported latency includes proxy hop overhead in addition to provider inference.</div>`
+    );
+  }
+  if (entry.shipping_status === "benchmark-reference-only") {
+    alerts.push(
+      `<div class="drawer-alert"><strong>License Reference Gate:</strong> Tagged <code>benchmark-reference-only</code>. Ranked transparently for evaluation; upstream license restricts commercial redistribution.</div>`
+    );
+  }
+  if (entry.provenance === "dry-run-simulation") {
+    alerts.push(
+      `<div class="drawer-alert"><strong>Provenance:</strong> Deterministic Day-1 harness dry-run (<code>dry-run-simulation</code>) validating Track 3 phonetic biasing &amp; scoring contracts offline. Live audio <code>Pass^5</code> entries carry <code>self-measured</code> or <code>vendor-submitted</code> provenance.</div>`
+    );
+  }
+
+  const shaFull = entry.manifest_sha256 || "—";
+  const shaShort = shaFull.length > 20 ? `${shaFull.slice(0, 16)}…${shaFull.slice(-6)}` : shaFull;
+
+  const hwParts = [
+    hw.chip ? `Chip: ${hw.chip}` : null,
+    hw.arch ? `Arch: ${hw.arch}` : null,
+    hw.os ? `OS: ${hw.os}` : null,
+    hw.ram_gb ? `RAM: ${hw.ram_gb} GB` : null,
+    hw.network_region ? `Region: ${hw.network_region}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const casesHtml =
+    Array.isArray(t3.cases) && t3.cases.length > 0
+      ? `
+        <div class="cases-wrap">
+          <h4>Per-Case Deck-30 Hotword Breakdown (${t3.cases.length} cases)</h4>
+          ${t3.cases
+            .map((c) => {
+              const ab = c.hotword_ab || {};
+              const bare = ab.bare || {};
+              const biased = ab.biased || {};
+              const bareMissed = bare.missed_terms || [];
+              const stillMissed = new Set(biased.missed_terms || []);
+              const chips = bareMissed
+                .map((term) => {
+                  if (stillMissed.has(term)) {
+                    return `<span class="term-chip-missed" title="Still missed after biasing">✕ ${escapeHtml(term)}</span>`;
+                  }
+                  return `<span class="term-chip-recovered" title="Missed by bare ASR, recovered with Deck-30 biasing">✓ ${escapeHtml(term)}</span>`;
+                })
+                .join("");
+
+              return `
+                <div class="case-card">
+                  <div class="case-head">
+                    <div class="badge-stack">
+                      <code style="color:var(--text);font-weight:600;">${escapeHtml(c.id)}</code>
+                      <span class="pill pill-muted">${escapeHtml(c.language || "—")}</span>
+                      <span class="pill ${c.layer1_passed ? "pill-pass" : "pill-fail"}">${c.layer1_passed ? "L1 PASS" : "L1 FAIL"}</span>
+                      <span class="pill ${ab.meets_hypothesis_gate ? "pill-pass" : "pill-warn"}">${ab.meets_hypothesis_gate ? "GATE PASS" : "GATE MISS"}</span>
+                    </div>
+                    <div class="case-stats">
+                      <span>MER ${fmtPct(c.bare_mer_pct)} → <strong style="color:var(--local);">${fmtPct(c.biased_mer_pct)}</strong></span>
+                      <span>chrF++ ${fmtNum(c.biased_chrf_pp, "", 1)}</span>
+                      <span>Recall ${fmtPct(bare.term_recall_pct)} → <strong style="color:var(--local);">${fmtPct(biased.term_recall_pct)}</strong> (+${fmtNum(ab.delta_recall_pct, "%", 1)})</span>
+                      <span>ΔLat +${fmtMs(ab.delta_latency_ms)}</span>
+                    </div>
+                  </div>
+                  ${
+                    chips
+                      ? `<div class="term-chips"><span style="color:var(--muted);">Bare-ASR misses recovered:</span>${chips}</div>`
+                      : ""
+                  }
+                  ${
+                    c.biased_hypothesis
+                      ? `<p class="case-hyp">${escapeHtml(c.biased_hypothesis)}</p>`
+                      : ""
+                  }
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `
+      : "";
+
+  return `
+    <tr class="detail-row" data-detail-for="${escapeHtml(entry.run_id)}">
+      <td colspan="${colSpan}">
+        <div class="drawer-inner">
+          ${alerts.length ? `<div class="drawer-alerts">${alerts.join("")}</div>` : ""}
+
+          <div class="drawer-meta-grid">
+            <div>
+              <div class="meta-item-k">Run ID · Timestamp (UTC)</div>
+              <div class="meta-item-v">${escapeHtml(entry.run_id)} · ${escapeHtml(entry.timestamp_utc || "—")}</div>
+            </div>
+            <div>
+              <div class="meta-item-k">Hardware &amp; Network Profile</div>
+              <div class="meta-item-v">${escapeHtml(hwParts || "—")}</div>
+            </div>
+            <div>
+              <div class="meta-item-k">Manifest SHA-256</div>
+              <div class="meta-item-v sha-row">
+                <span title="${escapeHtml(shaFull)}">${escapeHtml(shaShort)}</span>
+                <button type="button" class="mini-copy" data-copy-text="${escapeHtml(shaFull)}">Copy SHA</button>
+              </div>
+            </div>
+            <div>
+              <div class="meta-item-k">Reproducibility · Git SHA</div>
+              <div class="meta-item-v">Pass^${escapeHtml(entry.pass_k ?? "—")} · git:${escapeHtml(entry.git_sha || "—")} · schema ${escapeHtml(entry.schema_version || "0.1.0")}</div>
+            </div>
+          </div>
+
+          <div class="tracks-grid">
+            <div class="track-box">
+              <h4>Track 1 · Latency &amp; EoT <span class="pill pill-muted">${escapeHtml(lat.label)}</span></h4>
+              <div class="kv-list">
+                <span class="kv-k">P50 / P95 / P99</span>
+                <span class="kv-v">${fmtMs(lat.p50)} / ${fmtMs(lat.p95)} / ${fmtMs(lat.p99)}</span>
+                <span class="kv-k">Min – Max (Mean)</span>
+                <span class="kv-v">${lat.min !== null ? `${fmtNum(lat.min, "", 2)}–${fmtNum(lat.max, " ms", 2)} (${fmtNum(lat.mean, "", 2)})` : "—"}</span>
+                <span class="kv-k">Samples</span>
+                <span class="kv-v">${lat.count ?? "—"}</span>
+                <span class="kv-k">EoT False Cut-Off</span>
+                <span class="kv-v">${lat.eot?.false_cutoff_rate_pct !== undefined ? fmtPct(lat.eot.false_cutoff_rate_pct) : "—"}</span>
+              </div>
+            </div>
+
+            <div class="track-box">
+              <h4>Track 2 · Accents &amp; Code-Switching</h4>
+              <div class="kv-list">
+                <span class="kv-k">Bare MER</span>
+                <span class="kv-v">${fmtPct(t2.bare_mer_pct)}</span>
+                <span class="kv-k">Final MER</span>
+                <span class="kv-v">${fmtPct(t2.mer_pct)}</span>
+                <span class="kv-k">chrF++</span>
+                <span class="kv-v">${fmtNum(t2.chrf_pp, "", 2)}</span>
+                <span class="kv-k">Layer-1 Hard-Defect Pass</span>
+                <span class="kv-v">${fmtPct(t2.layer1_pass_rate_pct)}</span>
+              </div>
+            </div>
+
+            <div class="track-box">
+              <h4>Track 3 · Deck-30 Hotwords</h4>
+              <div class="kv-list">
+                <span class="kv-k">Hits (Bare → Biased)</span>
+                <span class="kv-v">${t3.bare_hits ?? "—"} / ${t3.target_total ?? "—"} → ${t3.biased_hits ?? "—"} / ${t3.target_total ?? "—"}</span>
+                <span class="kv-k">Recall (Bare → Biased)</span>
+                <span class="kv-v">${fmtPct(t3.bare_recall_pct)} → ${fmtPct(t3.biased_recall_pct)}</span>
+                <span class="kv-k">Δ Recall / False Positives</span>
+                <span class="kv-v">+${fmtNum(t3.delta_recall_pct, "%", 2)} / ${t3.biased_false_positives ?? "—"}</span>
+                <span class="kv-k">Δ Latency (P95)</span>
+                <span class="kv-v">+${fmtMs(t3.delta_latency_ms)}</span>
+              </div>
+            </div>
+
+            <div class="track-box">
+              <h4>Track 4 · Caption Flicker</h4>
+              <div class="kv-list">
+                <span class="kv-k">Flicker Rate</span>
+                <span class="kv-v">${fmtPct(t4.flicker_rate_pct)}</span>
+                <span class="kv-k">Normalized Edit Churn</span>
+                <span class="kv-v">${fmtNum(t4.normalized_edit_churn, "", 3)}</span>
+                <span class="kv-k">Revisions / Transitions</span>
+                <span class="kv-v">${t4.revision_count ?? "—"} / ${t4.transitions ?? "—"}</span>
+              </div>
+            </div>
+
+            <div class="track-box">
+              <h4>Track 5 · On-Device Physics</h4>
+              <div class="kv-list">
+                <span class="kv-k">Peak phys_footprint / RSS</span>
+                <span class="kv-v">${fmtNum(t5.phys_footprint_mb ?? t5.peak_rss_mb, " MB", 1)}</span>
+                <span class="kv-k">RTF / RTFx</span>
+                <span class="kv-v">${t5.rtf !== undefined ? `${fmtNum(t5.rtf, "", 4)} / ${fmtNum(t5.rtfx, "×", 2)}` : "—"}</span>
+                <span class="kv-k">Thermal State / Cooldown</span>
+                <span class="kv-v">${escapeHtml(t5.thermal_state || "—")}${t5.cooldown_gate_sec ? ` (${t5.cooldown_gate_sec}s)` : ""}</span>
+              </div>
+            </div>
+
+            <div class="track-box">
+              <h4>GSREval · Non-Speech Gate</h4>
+              <div class="kv-list">
+                <span class="kv-k">Hallucination Text Rate</span>
+                <span class="kv-v">${fmtPct(gsr.htr_pct)}</span>
+                <span class="kv-k">Hallucinated / Total Clips</span>
+                <span class="kv-v">${gsr.hallucinated_clips ?? "—"} / ${gsr.clips ?? "—"}</span>
+                <span class="kv-k">Zero-Hallucination Gate</span>
+                <span class="kv-v">${gsr.passed === true ? "PASS" : gsr.passed === false ? "FAIL" : "—"}</span>
+              </div>
+            </div>
+          </div>
+
+          ${casesHtml}
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function renderParetoPlot(entries) {
+  const svg = document.getElementById("pareto-svg");
+  const tooltip = document.getElementById("plot-tooltip");
+  const wrap = document.getElementById("pareto-wrap");
+  if (!svg || !tooltip || !wrap) return;
+
+  const width = 840;
+  const height = 340;
+  const pad = { top: 28, right: 34, bottom: 52, left: 66 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  const points = entries
+    .map((entry) => {
+      const lat = extractLatency(entry);
+      const yMetric = extractYMetric(entry, state.paretoY);
+      if (lat.p95 === null || yMetric.value === null) return null;
+      return {
+        entry,
+        xVal: lat.p95,
+        yVal: yMetric.value,
+        latLabel: lat.label,
+        yLabel: yMetric.label,
+        yUnit: yMetric.unit,
+      };
+    })
+    .filter(Boolean);
+
+  const yTitle = state.paretoY === "track2" ? "Track 2 Accuracy Score (chrF++ · higher is better)" : "Deck-30 Term Recall (% · higher is better)";
+
+  if (points.length === 0) {
+    svg.innerHTML = `
+      <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="6" fill="rgba(15,20,28,0.65)" stroke="#1e293b" />
+      <text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="#7687a0" font-family="ui-monospace, monospace" font-size="13">
+        No matching entries with both Latency P95 and ${escapeHtml(state.paretoY === "track2" ? "Track 2" : "Deck-30")} metrics for current filter.
+      </text>
+    `;
+    return;
+  }
+
+  const maxDataX = Math.max(...points.map((p) => p.xVal), 10);
+  const xMax = Math.ceil(Math.max(100, maxDataX * 1.25) / 20) * 20;
+  const xMin = 0;
+
+  const minDataY = Math.min(...points.map((p) => p.yVal));
+  const yTickMin = minDataY >= 55 ? 50 : 0;
+  const yTickMax = 100;
+  const yMin = yTickMin;
+  const yMax = 105;
+
+  const scaleX = (x) => pad.left + ((x - xMin) / Math.max(xMax - xMin, 1)) * plotW;
+  const scaleY = (y) => pad.top + plotH - ((y - yMin) / Math.max(yMax - yMin, 1)) * plotH;
+
+  // Compute Pareto frontier (non-dominated: lower x, higher y)
+  const frontier = points
+    .filter((p) => !points.some((q) => q !== p && q.xVal <= p.xVal && q.yVal >= p.yVal && (q.xVal < p.xVal || q.yVal > p.yVal)))
+    .sort((a, b) => a.xVal - b.xVal);
+
+  const xTicks = 5;
+  const yTicks = 5;
+  let gridSvg = "";
+
+  for (let i = 0; i <= xTicks; i++) {
+    const val = xMin + ((xMax - xMin) / xTicks) * i;
+    const cx = scaleX(val);
+    gridSvg += `
+      <line x1="${cx}" y1="${pad.top}" x2="${cx}" y2="${pad.top + plotH}" stroke="#182232" stroke-dasharray="3 4" />
+      <text x="${cx}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${Math.round(val)} ms</text>
+    `;
+  }
+
+  for (let i = 0; i <= yTicks; i++) {
+    const val = yTickMin + ((yTickMax - yTickMin) / yTicks) * i;
+    const cy = scaleY(val);
+    gridSvg += `
+      <line x1="${pad.left}" y1="${cy}" x2="${pad.left + plotW}" y2="${cy}" stroke="#182232" stroke-dasharray="3 4" />
+      <text x="${pad.left - 10}" y="${cy + 4}" text-anchor="end" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${Math.round(val)}${state.paretoY === "deck30" ? "%" : ""}</text>
+    `;
+  }
+
+  // Hypothesis gate reference line at 80ms when Deck-30 mode is active
+  let gateLineSvg = "";
+  if (state.paretoY === "deck30" && 80 <= xMax) {
+    const gx = scaleX(80);
+    const gateAnchor = gx > pad.left + plotW - 180 ? "end" : "start";
+    const gateDx = gateAnchor === "end" ? -7 : 7;
+    gateLineSvg = `
+      <line x1="${gx}" y1="${pad.top}" x2="${gx}" y2="${pad.top + plotH}" stroke="rgba(251,191,36,0.42)" stroke-width="1.2" stroke-dasharray="5 4" />
+      <text x="${gx + gateDx}" y="${pad.top + plotH - 10}" text-anchor="${gateAnchor}" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
+    `;
+  }
+
+  // Ideal corner shading (top-left) with caption above the frame so 100% points never collide
+  const idealSvg = `
+    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.34, 96)}" fill="rgba(52, 211, 153, 0.05)" rx="4" />
+    <text x="${pad.left}" y="${pad.top - 9}" fill="rgba(52, 211, 153, 0.88)" font-family="ui-monospace, monospace" font-size="10.5">↖ PARETO IDEAL (FAST + ACCURATE)</text>
+  `;
+
+  // Pareto frontier polyline
+  let frontierSvg = "";
+  if (frontier.length >= 2) {
+    const polyPts = frontier.map((p) => `${scaleX(p.xVal).toFixed(1)},${scaleY(p.yVal).toFixed(1)}`).join(" ");
+    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="rgba(52, 211, 153, 0.65)" stroke-width="1.8" stroke-dasharray="6 4" />`;
+  }
+
+  // Plot points
+  const pointsSvg = points
+    .map((pt, idx) => {
+      const cx = scaleX(pt.xVal);
+      const cy = scaleY(pt.yVal);
+      const color = MODE_COLORS[pt.entry.mode] || "#94a3b8";
+      const isProxy = pt.entry.transport === "openrouter-proxy";
+      const isRefOnly = pt.entry.shipping_status === "benchmark-reference-only";
+      const isExpanded = state.expandedRunId === pt.entry.run_id;
+      const labelAnchor = cx > width - 210 ? "end" : "start";
+      const labelDx = cx > width - 210 ? -12 : 12;
+      const labelDy = cy < pad.top + 24 ? 16 : 4;
+
+      return `
+        <g class="plot-point" tabindex="0" role="button" data-point-idx="${idx}"
+           aria-label="${escapeHtml(pt.entry.adapter_id)}: latency ${pt.xVal} ms, ${escapeHtml(pt.yLabel)} ${pt.yVal}${pt.yUnit}">
+          <circle cx="${cx}" cy="${cy}" r="${isExpanded ? 14 : 11}" fill="${color}" fill-opacity="${isExpanded ? 0.25 : 0.14}" />
+          ${
+            isProxy
+              ? `<circle cx="${cx}" cy="${cy}" r="11.5" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" />`
+              : ""
+          }
+          ${
+            isRefOnly
+              ? `<rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" transform="rotate(45 ${cx} ${cy})" fill="none" stroke="#fbbf24" stroke-width="1.3" />`
+              : ""
+          }
+          <circle cx="${cx}" cy="${cy}" r="6" fill="${color}" stroke="#090c10" stroke-width="2" />
+          <text x="${cx + labelDx}" y="${cy + labelDy}" text-anchor="${labelAnchor}" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600">
+            ${escapeHtml(pt.entry.adapter_id)}
+          </text>
+        </g>
+      `;
+    })
+    .join("");
+
+  svg.innerHTML = `
+    <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#090d14" stroke="#1e293b" />
+    ${idealSvg}
+    ${gridSvg}
+    ${gateLineSvg}
+    ${frontierSvg}
+    <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="#334155" />
+    <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" />
+    <text x="${pad.left + plotW / 2}" y="${height - 10}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5">
+      Latency P95 (ms) ← lower is faster
+    </text>
+    <text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5" transform="rotate(-90 18 ${pad.top + plotH / 2})">
+      ${escapeHtml(yTitle)}
+    </text>
+    ${pointsSvg}
+  `;
+
+  function showTooltip(pt, clientX, clientY) {
+    const e = pt.entry;
+    const t2 = e?.tracks?.track2_accuracy || {};
+    const t3 = e?.tracks?.track3_hotwords || {};
+    const gsr = e?.tracks?.gsr_non_speech || {};
+    const lat = extractLatency(e);
+
+    const badges = [
+      renderModeBadge(e.mode),
+      renderTransportBadge(e.transport),
+      renderLicenseAndShippingBadges(e),
+    ].join("");
+
+    tooltip.innerHTML = `
+      <div class="tt-head">${escapeHtml(e.adapter_id)}</div>
+      <div class="tt-sub">${escapeHtml(e.model_version || e.run_id)} · ${escapeHtml(e.provenance)}</div>
+      <div class="tt-grid">
+        <span class="tt-k">${escapeHtml(lat.label)} P95</span>
+        <span class="tt-v">${fmtMs(lat.p95)}</span>
+        <span class="tt-k">Deck-30 Recall</span>
+        <span class="tt-v">${fmtPct(t3.bare_recall_pct)} → ${fmtPct(t3.biased_recall_pct)}</span>
+        <span class="tt-k">Track 2 MER / chrF++</span>
+        <span class="tt-v">${fmtPct(t2.mer_pct)} / ${fmtNum(t2.chrf_pp, "", 1)}</span>
+        <span class="tt-k">GSREval HTR</span>
+        <span class="tt-v">${fmtPct(gsr.htr_pct)}</span>
+      </div>
+      <div class="tt-badges">${badges}</div>
+    `;
+
+    const rect = wrap.getBoundingClientRect();
+    let left = clientX - rect.left + 14;
+    let top = clientY - rect.top - 14;
+    if (left + 290 > rect.width) left = Math.max(8, clientX - rect.left - 290);
+    if (top + 170 > rect.height) top = Math.max(8, rect.height - 180);
+    if (top < 8) top = 8;
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+    tooltip.classList.add("visible");
+  }
+
+  function hideTooltip() {
+    tooltip.classList.remove("visible");
+  }
+
+  svg.querySelectorAll(".plot-point").forEach((node) => {
+    const idx = Number(node.getAttribute("data-point-idx"));
+    const pt = points[idx];
+    if (!pt) return;
+
+    node.addEventListener("mouseenter", (ev) => showTooltip(pt, ev.clientX, ev.clientY));
+    node.addEventListener("mousemove", (ev) => showTooltip(pt, ev.clientX, ev.clientY));
+    node.addEventListener("mouseleave", hideTooltip);
+    node.addEventListener("focus", () => {
+      const box = node.getBoundingClientRect();
+      showTooltip(pt, box.left + box.width / 2, box.top + box.height / 2);
+    });
+    node.addEventListener("blur", hideTooltip);
+    node.addEventListener("click", () => {
+      state.expandedRunId = state.expandedRunId === pt.entry.run_id ? null : pt.entry.run_id;
+      renderAll();
+      const row = document.querySelector(`tr.entry-row[data-run-id="${CSS.escape(pt.entry.run_id)}"]`);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    node.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        node.dispatchEvent(new MouseEvent("click"));
+      }
+    });
+  });
+}
+
+function renderTable(entries) {
+  const thead = document.getElementById("lb-head");
+  const tbody = document.getElementById("lb-body");
+  const callout = document.getElementById("track-callout");
+  if (!thead || !tbody) return;
+
+  if (callout) {
+    callout.innerHTML = TRACK_DESCRIPTIONS[state.activeTrack] || TRACK_DESCRIPTIONS.overview;
+  }
+
+  const columns = getColumnsForTrack(state.activeTrack);
+  thead.innerHTML = `
+    <tr>
+      ${columns
+        .map((col) => {
+          const active = state.sortKey === col.key;
+          const ariaSort = active ? (state.sortDir === "asc" ? "ascending" : "descending") : "none";
+          const ind = active ? (state.sortDir === "asc" ? "▲" : "▼") : "⇅";
+          return `
+            <th aria-sort="${ariaSort}">
+              <button type="button" class="sort-btn" data-sort-key="${escapeHtml(col.key)}">
+                <span>${escapeHtml(col.label)}</span>
+                <span class="sort-ind" aria-hidden="true">${ind}</span>
+              </button>
+            </th>
+          `;
+        })
+        .join("")}
+    </tr>
+  `;
+
+  thead.querySelectorAll(".sort-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-sort-key");
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortKey = key;
+        state.sortDir = ["p50_ms", "p95_ms", "p99_ms", "mer_pct", "bare_mer_pct", "flicker_rate", "edit_churn", "peak_mem", "gsr_htr", "adapter"].includes(key)
+          ? "asc"
+          : "desc";
+      }
+      renderTable(entries);
+    });
+  });
+
+  if (entries.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="${columns.length}" class="empty-state">
+          No scorecards match the active mode/search filter. Switch to <strong>All</strong> modes or clear search.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  const sorted = sortEntries(entries);
+  tbody.innerHTML = sorted
+    .map((entry) => {
+      const isExpanded = state.expandedRunId === entry.run_id;
+      const cells = columns.map((c) => `<td>${renderCellValue(entry, c.key)}</td>`).join("");
+      const rowHtml = `
+        <tr class="entry-row ${isExpanded ? "expanded" : ""}" data-run-id="${escapeHtml(entry.run_id)}" tabindex="0" aria-expanded="${isExpanded}">
+          ${cells}
+        </tr>
+      `;
+      return isExpanded ? rowHtml + renderDetailDrawer(entry, columns.length) : rowHtml;
+    })
+    .join("");
+
+  tbody.querySelectorAll("tr.entry-row").forEach((row) => {
+    const runId = row.getAttribute("data-run-id");
+    const toggle = () => {
+      state.expandedRunId = state.expandedRunId === runId ? null : runId;
+      renderAll();
+    };
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  tbody.querySelectorAll(".mini-copy").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const text = btn.getAttribute("data-copy-text") || "";
+      copyToClipboard(text, btn, "Copied");
+    });
+  });
+}
+
+function renderVendorPRs(data) {
+  const container = document.getElementById("vendor-pr-grid");
+  if (!container) return;
+
+  const list = Array.isArray(data?.vendor_pr_ready) && data.vendor_pr_ready.length > 0
+    ? data.vendor_pr_ready
+    : Object.entries(VENDOR_STUB_DETAILS).map(([adapter_id, info]) => ({ adapter_id, name: info.name }));
+
+  container.innerHTML = list
+    .map((item) => {
+      const meta = VENDOR_STUB_DETAILS[item.adapter_id] || {
+        envKey: "PROVIDER_API_KEY",
+        transport: "direct-ws",
+        caps: ["partials", "hotwords"],
+        note: "Pre-wired streaming stub ready for vendor or community PR.",
+      };
+      const capsHtml = meta.caps.map((c) => `<span class="pill pill-muted">${escapeHtml(c)}</span>`).join("");
+      return `
+        <article class="vendor-card">
+          <div class="vendor-card-head">
+            <span class="vendor-name">${escapeHtml(item.name)}</span>
+            <span class="pill pill-warn">PR Ready</span>
+          </div>
+          <div class="vendor-meta">
+            <code>${escapeHtml(item.adapter_id)}</code> · <code>${escapeHtml(meta.transport)}</code> · <code>${escapeHtml(meta.envKey)}</code>
+          </div>
+          <div class="vendor-meta">${escapeHtml(meta.note)}</div>
+          <div class="vendor-caps">${capsHtml}</div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderKPIs(data) {
+  const entries = data?.entries || [];
+  const countEl = document.getElementById("kpi-runs");
+  const updatedEl = document.getElementById("kpi-updated");
+  const sourceEl = document.getElementById("kpi-source");
+  const prCountEl = document.getElementById("kpi-vendor-prs");
+
+  if (countEl) countEl.textContent = String(entries.length);
+  if (updatedEl) {
+    const rawTs = data?.generated_at_utc || "—";
+    updatedEl.textContent = rawTs.replace("T", " ").replace("Z", " UTC");
+  }
+  if (sourceEl) sourceEl.textContent = state.sourceLabel || "loaded";
+  if (prCountEl) prCountEl.textContent = String((data?.vendor_pr_ready || []).length || 3);
+
+  // Update mode filter counts
+  const counts = {
+    all: entries.length,
+    local: entries.filter((e) => e.mode === "local").length,
+    cloud: entries.filter((e) => e.mode === "cloud").length,
+    hybrid: entries.filter((e) => e.mode === "hybrid").length,
+  };
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    const mode = btn.getAttribute("data-mode");
+    const countSpan = btn.querySelector(".mode-count");
+    if (countSpan && mode in counts) {
+      countSpan.textContent = `(${counts[mode]})`;
+    }
+  });
+}
+
+function renderAll() {
+  if (!state.data) return;
+  const filtered = getFilteredEntries();
+  renderKPIs(state.data);
+  renderParetoPlot(filtered);
+  renderTable(filtered);
+}
+
+async function copyToClipboard(text, btn, copiedLabel = "Copied ✓") {
+  const original = btn.textContent;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    btn.textContent = copiedLabel;
+    btn.classList.add("copied");
+    window.setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove("copied");
+    }, 1800);
+  } catch {
+    btn.textContent = "Copy failed";
+    window.setTimeout(() => {
+      btn.textContent = original;
+    }, 1800);
+  }
+}
+
+function bindControls() {
+  // Quickstart copy
+  const copyQuickBtn = document.getElementById("copy-quickstart-btn");
+  const quickCmd = document.getElementById("quickstart-cmd");
+  if (copyQuickBtn && quickCmd) {
+    copyQuickBtn.addEventListener("click", () => {
+      copyToClipboard(quickCmd.textContent.trim(), copyQuickBtn);
+    });
+  }
+
+  // Track 1-5 filter tabs
+  document.querySelectorAll(".track-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const track = tab.getAttribute("data-track") || "overview";
+      state.activeTrack = track;
+      document.querySelectorAll(".track-tab").forEach((t) => {
+        t.setAttribute("aria-selected", String(t === tab));
+      });
+      if (track === "track2") {
+        state.paretoY = "track2";
+        syncParetoButtons();
+      } else if (track === "track3") {
+        state.paretoY = "deck30";
+        syncParetoButtons();
+      }
+      renderAll();
+    });
+  });
+
+  // Mode filters
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeMode = btn.getAttribute("data-mode") || "all";
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      renderAll();
+    });
+  });
+
+  // Pareto Y-axis toggle
+  document.querySelectorAll("[data-pareto-y]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.paretoY = btn.getAttribute("data-pareto-y") || "deck30";
+      syncParetoButtons();
+      renderAll();
+    });
+  });
+
+  // Search box
+  const searchInput = document.getElementById("lb-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      state.searchQuery = searchInput.value;
+      renderAll();
+    });
+  }
+}
+
+function syncParetoButtons() {
+  document.querySelectorAll("[data-pareto-y]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-pareto-y") === state.paretoY));
+  });
+}
+
+async function fetchLeaderboardWithFallback() {
+  const errors = [];
+  for (const src of DATA_SOURCES) {
+    try {
+      const res = await fetch(src.url, { cache: "no-store" });
+      if (!res.ok) {
+        errors.push(`${src.url}: HTTP ${res.status}`);
+        continue;
+      }
+      const data = await res.json();
+      if (!data || !Array.isArray(data.entries)) {
+        errors.push(`${src.url}: invalid JSON schema`);
+        continue;
+      }
+      return { data, sourceLabel: src.label };
+    } catch (err) {
+      errors.push(`${src.url}: ${err.message}`);
+    }
+  }
+  throw new Error(errors.join(" | "));
+}
+
+async function init() {
+  bindControls();
+  const tbody = document.getElementById("lb-body");
+  try {
+    const { data, sourceLabel } = await fetchLeaderboardWithFallback();
+    state.data = data;
+    state.sourceLabel = sourceLabel;
+    renderVendorPRs(data);
+    renderAll();
+  } catch (err) {
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="empty-state">
+            Could not fetch <code>leaderboard.json</code> automatically (${escapeHtml(err.message)}).<br />
+            Serve the repository root locally via <code>python3 -m http.server 8000</code> and open <code>/site/</code>, or deploy via GitHub Pages.
+          </td>
+        </tr>
+      `;
+    }
+  }
+}
+
+init();
