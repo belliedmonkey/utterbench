@@ -1,0 +1,21 @@
+# UtterBench
+
+> Physics-grade open benchmark (Apache-2.0) for real-time speech recognition, streaming translation, dynamic 30-term hotword biasing (`Deck-30`), caption flicker stability, and on-device Apple Silicon steady-state hardware.
+
+## Why UtterBench Exists
+Traditional ASR leaderboards report batch WER on clean audio. UtterBench measures five physical streaming failure modes:
+1. Track 1: P50/P95/P99 TTFT, TTFS, TTFA, and bimodal End-of-Turn (EoT) cut-off trade-offs.
+2. Track 2: Real accented meetings (IN/JP/EU/CN) and spontaneous Mandarin-English code-switching using Unicode NFC + locale-aware case folding, `chrF++`, and Layer-1 hard-defect veto gates.
+3. Track 3 (`Deck-30`): Controlled A/B accuracy gain and millisecond latency delta when injecting 30 presentation domain terms + phonetic fuzzy reranking.
+4. Track 4: Partial-to-final subtitle/translation flicker rate and normalized edit churn.
+5. Track 5: On-device peak memory (`phys_footprint` / RSS), RTFx, and thermal cooldown compliance.
+
+## Key Files
+- `schemas/audio_frame.schema.json`: Forward-compatible real-time PCM frame contract.
+- `schemas/scorecard.schema.json`: Standardized JSON report format for PR submissions.
+- `results/summary/leaderboard.json`: Machine-readable aggregated leaderboard.
+- `CONTRIBUTING.md`: 5-minute StreamingAdapter plug-in guide.
+
+## Governance & Disclosure
+- License: Apache-2.0 (zero GPL/AGPL dependencies).
+- Initiated by the team behind SideEar (https://sideear.com) for reproducible model evaluation; all engines run identically pinned open manifests.

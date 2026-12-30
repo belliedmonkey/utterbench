@@ -1,0 +1,218 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at_utc": "2026-12-30T02:04:41Z",
+  "entry_count": 1,
+  "vendor_pr_ready": [
+    {
+      "adapter_id": "vendor-deepgram",
+      "name": "Deepgram Nova-3 / Flux"
+    },
+    {
+      "adapter_id": "vendor-soniox",
+      "name": "Soniox stt-rt-v6"
+    },
+    {
+      "adapter_id": "vendor-assemblyai",
+      "name": "AssemblyAI Streaming"
+    }
+  ],
+  "entries": [
+    {
+      "schema_version": "0.1.0",
+      "run_id": "dryrun-deck30-phonetic-ab",
+      "timestamp_utc": "2026-12-30T02:04:41Z",
+      "adapter_id": "phonetic-deck30-corrector",
+      "model_version": "utterbench-phonetic-v0.1",
+      "mode": "local",
+      "transport": "in-process",
+      "license_tag": "Apache-2.0",
+      "shipping_status": "commercial-eligible",
+      "provenance": "dry-run-simulation",
+      "pass_k": 5,
+      "git_sha": "uncommitted",
+      "manifest_sha256": "1a245c94888aeef828fe6322f5b57b7505a2b97006c474fc51e63279b30f6e09",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "added_rerank_ms": {
+            "count": 15,
+            "min_ms": 3.72,
+            "p50_ms": 4.71,
+            "p95_ms": 21.65,
+            "p99_ms": 21.74,
+            "max_ms": 21.76,
+            "mean_ms": 9.95
+          }
+        },
+        "track2_accuracy": {
+          "bare_mer_pct": 49.65,
+          "mer_pct": 0.0,
+          "chrf_pp": 100.0,
+          "layer1_pass_rate_pct": 100.0
+        },
+        "track3_hotwords": {
+          "target_total": 27,
+          "bare_hits": 4,
+          "biased_hits": 27,
+          "bare_false_positives": 0,
+          "biased_false_positives": 0,
+          "bare_recall_pct": 14.81,
+          "biased_recall_pct": 100.0,
+          "delta_recall_pct": 85.19,
+          "delta_latency_ms": 21.65,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "bare_mer_pct": 45.0,
+              "biased_mer_pct": 0.0,
+              "biased_chrf_pp": 100.0,
+              "layer1_passed": true,
+              "hotword_ab": {
+                "bare": {
+                  "target_total": 10,
+                  "target_hits": 2,
+                  "false_positives": 0,
+                  "term_recall_pct": 20.0,
+                  "term_precision_pct": 100.0,
+                  "term_f1_pct": 33.33,
+                  "missed_terms": [
+                    "SideEar",
+                    "CoreAudio",
+                    "Parakeet TDT",
+                    "Qwen3-ASR",
+                    "TTFT",
+                    "xDS",
+                    "ClickHouse",
+                    "eBPF"
+                  ]
+                },
+                "biased": {
+                  "target_total": 10,
+                  "target_hits": 10,
+                  "false_positives": 0,
+                  "term_recall_pct": 100.0,
+                  "term_precision_pct": 100.0,
+                  "term_f1_pct": 100.0,
+                  "missed_terms": []
+                },
+                "delta_recall_pct": 80.0,
+                "delta_f1_pct": 66.67,
+                "delta_latency_ms": 4.71,
+                "meets_hypothesis_gate": true,
+                "gate_spec": {
+                  "min_term_accuracy_gain_pct": 30.0,
+                  "max_added_latency_ms": 80.0
+                }
+              },
+              "biased_hypothesis": "我们今天把 SideEar 的 CoreAudio 捕音链路迁到了 Parakeet TDT 和 Qwen3-ASR，并用 Speculative Decoding 把 TTFT 压到 80ms，同时切了 Envoy xDS 和 ClickHouse 的 eBPF 埋点。"
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "bare_mer_pct": 55.56,
+              "biased_mer_pct": 0.0,
+              "biased_chrf_pp": 100.0,
+              "layer1_passed": true,
+              "hotword_ab": {
+                "bare": {
+                  "target_total": 9,
+                  "target_hits": 1,
+                  "false_positives": 0,
+                  "term_recall_pct": 11.11,
+                  "term_precision_pct": 100.0,
+                  "term_f1_pct": 20.0,
+                  "missed_terms": [
+                    "Semaglutide",
+                    "Tirzepatide",
+                    "EMEA",
+                    "FHIR",
+                    "HL7",
+                    "Snowflake",
+                    "PyTorch",
+                    "Ray Serve"
+                  ]
+                },
+                "biased": {
+                  "target_total": 9,
+                  "target_hits": 9,
+                  "false_positives": 0,
+                  "term_recall_pct": 100.0,
+                  "term_precision_pct": 100.0,
+                  "term_f1_pct": 100.0,
+                  "missed_terms": []
+                },
+                "delta_recall_pct": 88.89,
+                "delta_f1_pct": 80.0,
+                "delta_latency_ms": 21.39,
+                "meets_hypothesis_gate": true,
+                "gate_spec": {
+                  "min_term_accuracy_gain_pct": 30.0,
+                  "max_added_latency_ms": 80.0
+                }
+              },
+              "biased_hypothesis": "Before finalizing the Phase-2 Semaglutide and Tirzepatide cohort in EMEA, please reconcile the FHIR HL7 telemetry in Snowflake and trigger the PyTorch FSDP checkpoint via Ray Serve."
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "bare_mer_pct": 48.39,
+              "biased_mer_pct": 0.0,
+              "biased_chrf_pp": 100.0,
+              "layer1_passed": true,
+              "hotword_ab": {
+                "bare": {
+                  "target_total": 8,
+                  "target_hits": 1,
+                  "false_positives": 0,
+                  "term_recall_pct": 12.5,
+                  "term_precision_pct": 100.0,
+                  "term_f1_pct": 22.22,
+                  "missed_terms": [
+                    "SpeechAnalyzer",
+                    "AEC3",
+                    "MessagePack",
+                    "UtterBench",
+                    "PostgreSQL",
+                    "DuckDB",
+                    "P99"
+                  ]
+                },
+                "biased": {
+                  "target_total": 8,
+                  "target_hits": 8,
+                  "false_positives": 0,
+                  "term_recall_pct": 100.0,
+                  "term_precision_pct": 100.0,
+                  "term_f1_pct": 100.0,
+                  "missed_terms": []
+                },
+                "delta_recall_pct": 87.5,
+                "delta_f1_pct": 77.78,
+                "delta_latency_ms": 3.77,
+                "meets_hypothesis_gate": true,
+                "gate_spec": {
+                  "min_term_accuracy_gain_pct": 30.0,
+                  "max_added_latency_ms": 80.0
+                }
+              },
+              "biased_hypothesis": "这版 SpeechAnalyzer 在 M4 上跑通了 Silero VAD 和 AEC3，把 MessagePack 帧喂给 UtterBench 后，PostgreSQL 和 DuckDB 的 P99 延迟稳定在 42ms。"
+            }
+          ]
+        },
+        "gsr_non_speech": {
+          "clips": 0,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

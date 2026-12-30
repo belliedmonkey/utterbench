@@ -1,0 +1,65 @@
+{
+  "suite_id": "deck30-mini-day1",
+  "version": "0.1.0",
+  "license": "CC0-1.0",
+  "hypothesis_gate": {
+    "min_term_accuracy_gain_pct": 30.0,
+    "max_added_latency_ms": 80.0
+  },
+  "cases": [
+    {
+      "id": "tech_zh_en_01",
+      "language": "zh-en",
+      "reference_text": "我们今天把 SideEar 的 CoreAudio 捕音链路迁到了 Parakeet TDT 和 Qwen3-ASR，并用 Speculative Decoding 把 TTFT 压到 80ms，同时切了 Envoy xDS 和 ClickHouse 的 eBPF 埋点。",
+      "bare_asr_hypothesis": "我们今天把 side ear 的 core audio 捕音链路迁到了 para kit tdt 和 q win 3 asr，并用 speculative decoding 把 ttf t 压到 80ms，同时切了 envoy x ds 和 click house 的 e bpf 埋点。",
+      "hotwords": [
+        "SideEar", "CoreAudio", "Parakeet TDT", "Qwen3-ASR", "Speculative Decoding",
+        "TTFT", "Envoy", "xDS", "ClickHouse", "eBPF",
+        "SpeechAnalyzer", "WebRTC", "AEC3", "MessagePack", "DashScope",
+        "OpenRouter", "P99", "MLX", "CoreML", "ANE",
+        "WhisperKit", "Silero VAD", "BLEU", "chrF++", "GSREval",
+        "PostgreSQL", "Cloudflare Workers", "Zero-GPL", "Apache-2.0", "UtterBench"
+      ],
+      "target_terms": [
+        "SideEar", "CoreAudio", "Parakeet TDT", "Qwen3-ASR", "Speculative Decoding",
+        "TTFT", "Envoy", "xDS", "ClickHouse", "eBPF"
+      ]
+    },
+    {
+      "id": "biotech_accent_02",
+      "language": "en",
+      "reference_text": "Before finalizing the Phase-2 Semaglutide and Tirzepatide cohort in EMEA, please reconcile the FHIR HL7 telemetry in Snowflake and trigger the PyTorch FSDP checkpoint via Ray Serve.",
+      "bare_asr_hypothesis": "Before finalizing the Phase-2 sema glue tide and tear zeppa tide cohort in emia, please reconcile the fire hl 7 telemetry in snow flake and trigger the pie torch fsdp checkpoint via ray surf.",
+      "hotwords": [
+        "Semaglutide", "Tirzepatide", "EMEA", "FHIR", "HL7",
+        "Snowflake", "PyTorch", "FSDP", "Ray Serve", "Kubernetes",
+        "Grafana", "Prometheus", "DuckDB", "Parquet", "Iceberg",
+        "gRPC", "Protobuf", "OAuth2", "PKCE", "HIPAA",
+        "SOC2", "ISO-27001", "ONNX", "TensorRT", "vLLM",
+        "SGLang", "DeepSeek", "Soniox", "Deepgram", "AssemblyAI"
+      ],
+      "target_terms": [
+        "Semaglutide", "Tirzepatide", "EMEA", "FHIR", "HL7",
+        "Snowflake", "PyTorch", "FSDP", "Ray Serve"
+      ]
+    },
+    {
+      "id": "systems_review_03",
+      "language": "zh-en",
+      "reference_text": "这版 SpeechAnalyzer 在 M4 上跑通了 Silero VAD 和 AEC3，把 MessagePack 帧喂给 UtterBench 后，PostgreSQL 和 DuckDB 的 P99 延迟稳定在 42ms。",
+      "bare_asr_hypothesis": "这版 speech analyzer 在 M4 上跑通了 silero vad 和 aec 3，把 message pack 帧喂给 utter bench 后，post gres sql 和 duck db 的 p 99 延迟稳定在 42ms。",
+      "hotwords": [
+        "SpeechAnalyzer", "Silero VAD", "AEC3", "MessagePack", "UtterBench",
+        "PostgreSQL", "DuckDB", "P99", "SideEar", "CoreAudio",
+        "Parakeet TDT", "Qwen3-ASR", "Speculative Decoding", "TTFT", "Envoy",
+        "xDS", "ClickHouse", "eBPF", "WebRTC", "DashScope",
+        "OpenRouter", "MLX", "CoreML", "ANE", "WhisperKit",
+        "chrF++", "GSREval", "Cloudflare Workers", "Zero-GPL", "Apache-2.0"
+      ],
+      "target_terms": [
+        "SpeechAnalyzer", "Silero VAD", "AEC3", "MessagePack", "UtterBench",
+        "PostgreSQL", "DuckDB", "P99"
+      ]
+    }
+  ]
+}

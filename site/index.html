@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UtterBench — Real-Time Speech, Hotword Bias &amp; Voice Agent Leaderboard</title>
+  <meta name="description" content="Open Apache-2.0 physics-grade leaderboard comparing streaming ASR &amp; voice agent engines across P95/P99 latency, code-switching, 30-term hotword biasing, caption flicker, and Apple Silicon steady-state hardware." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "UtterBench Real-Time Speech & Hotword Bias Leaderboard",
+    "description": "Reproducible open benchmark measuring streaming TTFT/TTFS/P99 latency, accented code-switching accuracy, dynamic 30-term slide hotword biasing (Deck-30), subtitle flicker, and on-device thermal steady state.",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://github.com/belliedmonkey/utterbench"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --border: #252e3f;
+      --text: #e6edf7;
+      --muted: #90a0b7;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); max-width: 780px; margin: 0 0 24px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .badge {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      border: 1px solid var(--border);
+    }
+    .pill-pass { color: var(--good); border-color: rgba(52,211,153,0.35); }
+    .pill-pr { color: var(--warn); border-color: rgba(251,191,36,0.35); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.84rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>UtterBench</h1>
+    <p class="subtitle">
+      Physics-grade open benchmark for real-time speech, streaming translation, dynamic 30-term hotword biasing (<code>Deck-30</code>), caption flicker, and on-device steady-state hardware.
+    </p>
+    <div class="badges">
+      <span class="badge">Apache-2.0 · Zero-GPL</span>
+      <span class="badge">Pass^5 Rotation</span>
+      <span class="badge">Unicode NFC + Locale Fold</span>
+      <span class="badge">GSREval Non-Speech HTR = 0.0%</span>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.1rem;">Verified Scorecards</h2>
+      <table id="lb-table">
+        <thead>
+          <tr>
+            <th>Adapter / Engine</th>
+            <th>Mode / Transport</th>
+            <th>License</th>
+            <th>Provenance</th>
+            <th>Track 2 MER / chrF++</th>
+            <th>Track 3 Deck-30 Recall</th>
+            <th>Δ Latency (P95)</th>
+            <th>Gate</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body">
+          <tr><td colspan="8" style="color:var(--muted);">Loading <code>../results/summary/leaderboard.json</code>…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.1rem;">Ready for Vendor / Community PR</h2>
+      <p style="color:var(--muted);margin-top:0;">
+        Adapter stubs are pre-wired in <code>src/utterbench/adapters/vendor_stubs.py</code>. Model providers can submit reproducible scorecards in ~5 minutes via PR.
+      </p>
+      <div id="vendor-pr-list"></div>
+    </section>
+
+    <footer>
+      <p>
+        Licensed under Apache-2.0. Machine-readable guide: <a href="./llms.txt">llms.txt</a>.
+        Initiated by the team behind <a href="https://sideear.com" rel="noopener">SideEar</a> for reproducible model evaluation; all engines run identically pinned open manifests.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    async function loadLeaderboard() {
+      const tbody = document.getElementById("lb-body");
+      const prBox = document.getElementById("vendor-pr-list");
+      try {
+        const res = await fetch("../results/summary/leaderboard.json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        tbody.innerHTML = "";
+        for (const e of data.entries || []) {
+          const t2 = (e.tracks && e.tracks.track2_accuracy) || {};
+          const t3 = (e.tracks && e.tracks.track3_hotwords) || {};
+          const tr = document.createElement("tr");
+          const gate = t3.meets_hypothesis_gate;
+          tr.innerHTML = `
+            <td><code>${e.adapter_id}</code><br><span style="color:var(--muted);font-size:0.78rem;">${e.model_version || ""}</span></td>
+            <td>${e.mode} / <code>${e.transport}</code></td>
+            <td>${e.license_tag}</td>
+            <td>${e.provenance}</td>
+            <td>${t2.mer_pct ?? "—"}% / ${t2.chrf_pp ?? "—"}</td>
+            <td>${t3.bare_recall_pct ?? "—"}% → <strong>${t3.biased_recall_pct ?? "—"}%</strong> (+${t3.delta_recall_pct ?? "—"}%)</td>
+            <td>+${t3.delta_latency_ms ?? "—"} ms</td>
+            <td><span class="pill ${gate ? "pill-pass" : ""}">${gate ? "PASS" : "RECORDED"}</span></td>
+          `;
+          tbody.appendChild(tr);
+        }
+        prBox.innerHTML = (data.vendor_pr_ready || [])
+          .map(v => `<span class="pill pill-pr" style="margin-right:8px;">${v.name} (<code>${v.adapter_id}</code>)</span>`)
+          .join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted);">Serve repository root locally (e.g. <code>python3 -m http.server</code>) to view live JSON data (${err.message}).</td></tr>`;
+      }
+    }
+    loadLeaderboard();
+  </script>
+</body>
+</html>

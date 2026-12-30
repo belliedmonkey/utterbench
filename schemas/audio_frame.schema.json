@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utterbench.dev/schemas/audio_frame.schema.json",
+  "title": "UtterBench Audio Frame Contract (Stage-2 Compatible)",
+  "description": "Canonical real-time audio frame metadata exchanged between audio capture producers (file replay or future Stage-2 loopback/AEC3 capture rigs) and UtterBench streaming adapters.",
+  "type": "object",
+  "required": [
+    "frame_seq",
+    "sample_rate_hz",
+    "channels",
+    "encoding",
+    "capture_monotonic_ns",
+    "audio_cursor_ms",
+    "is_final"
+  ],
+  "properties": {
+    "frame_seq": { "type": "integer", "minimum": 0 },
+    "sample_rate_hz": { "type": "integer", "enum": [8000, 16000, 24000, 48000] },
+    "channels": { "type": "integer", "minimum": 1, "maximum": 2 },
+    "encoding": { "type": "string", "enum": ["pcm16le", "f32le"] },
+    "capture_monotonic_ns": { "type": "integer", "minimum": 0 },
+    "sent_monotonic_ns": { "type": "integer", "minimum": 0 },
+    "audio_cursor_ms": { "type": "integer", "minimum": 0 },
+    "duration_ms": { "type": "integer", "minimum": 1 },
+    "clock_drift_ppm": { "type": "number" },
+    "aec_applied": { "type": "boolean", "default": false },
+    "transport_type": {
+      "type": "string",
+      "enum": ["file-replay", "system-loopback", "microphone", "bluetooth-hfp", "bluetooth-a2dp", "virtual-device"]
+    },
+    "is_final": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utterbench.dev/schemas/event_stream.schema.json",
+  "title": "UtterBench Transcript Event Stream",
+  "description": "NDJSON event contract emitted by every StreamingAdapter and probe.",
+  "type": "object",
+  "required": ["kind", "text", "recv_monotonic_ns", "audio_cursor_ms"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["partial", "final", "eot", "translation", "meta"] },
+    "utterance_id": { "type": "string" },
+    "text": { "type": "string" },
+    "recv_monotonic_ns": { "type": "integer", "minimum": 0 },
+    "audio_cursor_ms": { "type": "integer", "minimum": 0 },
+    "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "language": { "type": ["string", "null"] },
+    "hotword_matches": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

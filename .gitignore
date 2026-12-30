@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets & runtime scratch
+.env
+.env.*
+!.env.example
+.cache/
+data_cache/
+out/
+tmp/
+
+# Swift / macOS
+.DS_Store
+probes/apple-speech-probe/.build/
+probes/apple-speech-probe/.swiftpm/
+
+# Leaderboard build outputs
+site/dist/
+site/node_modules/

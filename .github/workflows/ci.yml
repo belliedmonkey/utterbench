@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests and Zero-GPL license gate
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate mock-streaming adapter contract
+        run: PYTHONPATH=src python3 -m utterbench validate --adapter mock-streaming
+      - name: Run Deck-30 Day-1 A/B hypothesis check
+        run: |
+          PYTHONPATH=src python3 -m utterbench deck30-ab \
+            --cases datasets/deck30_mini/deck30_cases.json \
+            --out /tmp/utterbench-ci-deck30

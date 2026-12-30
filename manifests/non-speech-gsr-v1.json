@@ -1,0 +1,32 @@
+{
+  "manifest_id": "gsr-non-speech-v1",
+  "version": "0.1.0",
+  "track": "gsr_non_speech",
+  "license": "CC0-1.0",
+  "redistribution_policy": "bundled-cc0",
+  "description": "Synthetic zero-speech probes (digital silence, pink noise, low-amplitude tone bursts) verifying GSREval Hallucination Text Rate (HTR) == 0.0%.",
+  "items": [
+    {
+      "id": "gsr_silence_5s",
+      "audio_path": null,
+      "source_url": null,
+      "sha256": null,
+      "language": "zxx",
+      "accent_tag": "silence",
+      "duration_sec": 5.0,
+      "reference_text": "",
+      "is_non_speech": true
+    },
+    {
+      "id": "gsr_low_noise_5s",
+      "audio_path": null,
+      "source_url": null,
+      "sha256": null,
+      "language": "zxx",
+      "accent_tag": "pink-noise",
+      "duration_sec": 5.0,
+      "reference_text": "",
+      "is_non_speech": true
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utterbench.dev/schemas/scorecard.schema.json",
+  "title": "UtterBench Verified Scorecard",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "timestamp_utc",
+    "adapter_id",
+    "mode",
+    "transport",
+    "license_tag",
+    "provenance",
+    "pass_k",
+    "hardware_profile",
+    "manifest_sha256",
+    "tracks"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.1.0" },
+    "run_id": { "type": "string" },
+    "timestamp_utc": { "type": "string" },
+    "adapter_id": { "type": "string" },
+    "model_version": { "type": "string" },
+    "mode": { "type": "string", "enum": ["local", "cloud", "hybrid"] },
+    "transport": { "type": "string", "enum": ["in-process", "local-stdio", "direct-ws", "openrouter-proxy", "mock"] },
+    "license_tag": { "type": "string" },
+    "shipping_status": { "type": "string", "enum": ["commercial-eligible", "benchmark-reference-only", "proprietary-api"] },
+    "provenance": { "type": "string", "enum": ["self-measured", "vendor-submitted", "reproduced-by-ci", "dry-run-simulation"] },
+    "pass_k": { "type": "integer", "minimum": 1 },
+    "git_sha": { "type": "string" },
+    "manifest_sha256": { "type": "string" },
+    "hardware_profile": {
+      "type": "object",
+      "required": ["os", "arch"],
+      "properties": {
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "chip": { "type": "string" },
+        "ram_gb": { "type": "number" },
+        "network_region": { "type": "string" }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "properties": {
+        "track1_latency": { "type": "object" },
+        "track2_accuracy": { "type": "object" },
+        "track3_hotwords": { "type": "object" },
+        "track4_flicker": { "type": "object" },
+        "track5_hardware": { "type": "object" },
+        "gsr_non_speech": { "type": "object" }
+      }
+    }
+  }
+}

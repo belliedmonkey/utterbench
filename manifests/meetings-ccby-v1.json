@@ -1,0 +1,53 @@
+{
+  "manifest_id": "meetings-open-v1",
+  "version": "0.1.0",
+  "track": "track2_accents_cs",
+  "license": "Upstream-Pinned (CC-BY-4.0 / CC0 / CC-BY-SA-4.0 reference)",
+  "redistribution_policy": "external-manifest-only",
+  "notes": "No third-party audio is bundled in UtterBench git history. Users download pinned slices directly from upstream repositories under upstream terms. Non-commercial datasets (CC BY-NC) are strictly excluded.",
+  "upstream_sources": [
+    {
+      "corpus": "AMI Meeting Corpus",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+      "role": "Multi-speaker meeting audio with overlap & European/global accents"
+    },
+    {
+      "corpus": "NOTSOFAR-1",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/microsoft/NOTSOFAR",
+      "role": "Far-field real conference room meeting audio"
+    },
+    {
+      "corpus": "FLEURS",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/google/fleurs",
+      "role": "Parallel multilingual speech for streaming ASR & translation (chrF++)"
+    },
+    {
+      "corpus": "Mozilla Common Voice",
+      "license": "CC0-1.0",
+      "url": "https://commonvoice.mozilla.org/",
+      "role": "Filtered Indian, Japanese, European, and Chinese-accented English slices"
+    },
+    {
+      "corpus": "VoxPopuli",
+      "license": "CC0-1.0",
+      "url": "https://huggingface.co/datasets/facebook/voxpopuli",
+      "role": "Accented European parliamentary speech"
+    },
+    {
+      "corpus": "CAiRE/ASCEND",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/CAiRE/ASCEND",
+      "role": "Spontaneous Mandarin-English code-switching dialogue (external reference only)"
+    },
+    {
+      "corpus": "Earnings-22",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/revdotcom/earnings22",
+      "role": "Global executive earnings calls with dense financial terminology (external reference only)"
+    }
+  ],
+  "items": []
+}

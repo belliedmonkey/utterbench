@@ -1,0 +1,85 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "utterbench"
+version = "0.1.0"
+description = "Physics-grade open benchmark for real-time speech, translation, dynamic hotword biasing, flicker, and on-device thermal stability."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+  { name = "UtterBench Contributors" },
+]
+keywords = [
+  "speech",
+  "asr",
+  "streaming",
+  "voice-agent",
+  "benchmark",
+  "hotwords",
+  "translation",
+  "latency",
+  "flicker",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Core harness intentionally has ZERO third-party runtime dependencies so any
+# developer or CI runner can execute offline replay, scoring, and license checks
+# cleanly with zero transitive GPL/AGPL exposure.
+dependencies = []
+
+[project.optional-dependencies]
+cloud = [
+  "websockets>=14.0",
+  "msgpack>=1.1.0",
+]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/belliedmonkey/utterbench"
+Repository = "https://github.com/belliedmonkey/utterbench"
+Issues = "https://github.com/belliedmonkey/utterbench/issues"
+
+[project.scripts]
+utterbench = "utterbench.cli:main"
+
+[project.entry-points."utterbench.adapters"]
+mock-streaming = "utterbench.adapters.mock_streaming:MockStreamingAdapter"
+gemini-live = "utterbench.adapters.gemini_live:GeminiLiveAdapter"
+qwen-realtime = "utterbench.adapters.qwen_realtime:QwenRealtimeAdapter"
+fish-realtime = "utterbench.adapters.fish_realtime:FishRealtimeAdapter"
+openrouter-realtime = "utterbench.adapters.openrouter_realtime:OpenRouterRealtimeAdapter"
+apple-speechanalyzer = "utterbench.adapters.apple_speechanalyzer:AppleSpeechAnalyzerAdapter"
+local-mlx-qwen3 = "utterbench.adapters.local_cli:Qwen3MLXAdapter"
+local-parakeet-tdt = "utterbench.adapters.local_cli:ParakeetLocalAdapter"
+local-whisper-turbo = "utterbench.adapters.local_cli:WhisperTurboLocalAdapter"
+vendor-deepgram = "utterbench.adapters.vendor_stubs:DeepgramVendorStub"
+vendor-soniox = "utterbench.adapters.vendor_stubs:SonioxVendorStub"
+vendor-assemblyai = "utterbench.adapters.vendor_stubs:AssemblyAIVendorStub"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/utterbench"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

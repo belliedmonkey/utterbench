@@ -1,0 +1,14 @@
+UtterBench
+Copyright 2026 UtterBench Contributors
+
+This product includes software developed by UtterBench Contributors.
+Licensed under the Apache License, Version 2.0 (the "License").
+
+Dataset Notice:
+- Code, schemas, evaluation scripts, and leaderboard tooling in this repository
+  are licensed under Apache-2.0.
+- Original `deck30_mini` benchmark fixtures are dedicated to the public domain
+  under CC0-1.0.
+- External benchmark manifests reference third-party open corpora (e.g., AMI,
+  NOTSOFAR-1, FLEURS, Common Voice, VoxPopuli, ASCEND, Earnings-22) by URL and
+  SHA-256 hash only; their respective upstream licenses govern downloaded audio.
