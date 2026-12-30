@@ -12,6 +12,7 @@ from typing import Any
 from utterbench.adapters.base import RunConfig, StreamingAdapter
 from utterbench.adapters.post_corrector import PhoneticHotwordCorrector
 from utterbench.adapters.registry import create_adapter, discover_adapters
+from utterbench.datasets.manifest_verifier import verify_repository
 from utterbench.metrics.accuracy import (
     chrf_plus_plus,
     evaluate_gsr_non_speech,
@@ -27,6 +28,7 @@ from utterbench.report.scorecard import (
     write_scorecard_bundle,
 )
 from utterbench.runner.streamer import run_single_stream
+from utterbench.runner.suite_runner import SuiteCaseSpec, run_adapter_suite
 
 
 def _cmd_list_adapters() -> int:
@@ -253,6 +255,40 @@ def main(argv: list[str] | None = None) -> int:
     p_lb.add_argument("--runs", type=Path, default=Path("results/runs"))
     p_lb.add_argument("--out", type=Path, default=Path("results/summary/leaderboard.json"))
 
+    p_vm = sub.add_parser(
+        "verify-manifests",
+        help="Validate manifests, schemas, SHA-256 digests, and license hygiene.",
+    )
+    p_vm.add_argument("--repo-root", type=Path, default=Path("."))
+
+    p_run = sub.add_parser(
+        "run",
+        help="Run a Pass^k interleaved benchmark suite across one or more adapters.",
+    )
+    p_run.add_argument(
+        "--adapter",
+        action="append",
+        required=True,
+        help="Adapter ID from `list-adapters` (repeatable).",
+    )
+    p_run.add_argument(
+        "--cases",
+        type=Path,
+        default=Path("datasets/deck30_mini/deck30_cases.json"),
+        help="Path to cases JSON file.",
+    )
+    p_run.add_argument("--out", type=Path, required=True, help="Output directory for run bundles.")
+    p_run.add_argument("--run-id", default="utterbench-suite", help="Run identifier prefix.")
+    p_run.add_argument("--passk", type=int, default=5, help="Pass^k interleaved repetitions.")
+    p_run.add_argument("--cooldown", type=float, default=0.0, help="Cooldown seconds between runs.")
+    p_run.add_argument("--realtime", action="store_true", help="Pace audio chunks in real time.")
+    p_run.add_argument(
+        "--wrap-phonetic-ab",
+        action="store_true",
+        help="Also run PhoneticBiasWrapperAdapter for each adapter.",
+    )
+    p_run.add_argument("--provenance", default="self-measured", help="Scorecard provenance tag.")
+
     args = parser.parse_args(argv)
     if args.command == "list-adapters":
         return _cmd_list_adapters()
@@ -263,5 +299,38 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "build-leaderboard":
         payload = aggregate_leaderboard(args.runs, args.out)
         print(f"Aggregated {payload['entry_count']} scorecard(s) -> {args.out}")
+        return 0
+    if args.command == "verify-manifests":
+        report = verify_repository(args.repo_root.resolve())
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+        return 0 if report.passed else 1
+    if args.command == "run":
+        raw = json.loads(args.cases.read_text(encoding="utf-8"))
+        case_items = raw.get("cases") or raw.get("items") or []
+        specs = []
+        for item in case_items:
+            extra = dict(item.get("extra") or {})
+            if "bare_asr_hypothesis" in item and "mock_transcript" not in extra:
+                extra["mock_transcript"] = item["bare_asr_hypothesis"]
+            merged = dict(item)
+            merged["extra"] = extra
+            specs.append(SuiteCaseSpec.from_mapping(merged))
+        adapters = [create_adapter(aid) for aid in args.adapter]
+        res = asyncio.run(
+            run_adapter_suite(
+                adapters=adapters,
+                cases=specs,
+                out_dir=args.out,
+                run_id=args.run_id,
+                pass_k=args.passk,
+                cooldown_sec=args.cooldown,
+                realtime=args.realtime,
+                wrap_phonetic_ab=args.wrap_phonetic_ab,
+                provenance=args.provenance,
+                manifest_sha256=sha256_file(args.cases),
+                repo_root=Path.cwd(),
+            )
+        )
+        print(f"Completed Pass^{res.pass_k} suite for {len(res.scorecards)} adapter(s) -> {args.out}")
         return 0
     return 1

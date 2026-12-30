@@ -286,11 +286,12 @@ class TestSuiteRunnerEndToEnd(unittest.TestCase):
                 self.assertIn(aid, md_path.read_text(encoding="utf-8"))
 
                 tracks = reloaded["tracks"]
-                # Track 1: 3 speech cases * 5 passes = 15 samples each.
+                expected_speech = sum(1 for c in cases if not c.is_non_speech) * 5
+                # Track 1: speech cases * 5 passes samples each.
                 t1 = tracks["track1_latency"]
                 for metric in ("ttft_ms", "ttfs_ms", "eot_ms"):
                     summary = t1[metric]
-                    self.assertEqual(summary["count"], 15)
+                    self.assertEqual(summary["count"], expected_speech)
                     self.assertLessEqual(summary["min_ms"], summary["p50_ms"])
                     self.assertLessEqual(summary["p50_ms"], summary["p95_ms"])
                     self.assertLessEqual(summary["p95_ms"], summary["p99_ms"])
@@ -314,7 +315,7 @@ class TestSuiteRunnerEndToEnd(unittest.TestCase):
 
                 # Track 4: Flicker metrics.
                 t4 = tracks["track4_flicker"]
-                self.assertEqual(t4["utterances"], 15)
+                self.assertEqual(t4["utterances"], expected_speech)
                 self.assertGreaterEqual(t4["flicker_rate_pct"], 0.0)
                 self.assertGreaterEqual(t4["normalized_edit_churn"], 0.0)
 

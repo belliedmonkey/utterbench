@@ -13,12 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run unit tests and Zero-GPL license gate
-        run: python3 -m unittest discover -s tests -v
+      - name: Run full unit tests and Zero-GPL / isolation license gate
+        run: python3 -W error -m unittest discover -s tests -v
+      - name: Verify manifests, JSON schemas, and bundled CC0 SHA-256 digests
+        run: PYTHONPATH=src python3 -m utterbench verify-manifests --repo-root .
       - name: Validate mock-streaming adapter contract
         run: PYTHONPATH=src python3 -m utterbench validate --adapter mock-streaming
-      - name: Run Deck-30 Day-1 A/B hypothesis check
+      - name: Run Deck-30 10-case A/B hypothesis check
         run: |
           PYTHONPATH=src python3 -m utterbench deck30-ab \
             --cases datasets/deck30_mini/deck30_cases.json \
             --out /tmp/utterbench-ci-deck30
+      - name: Validate static leaderboard ES module syntax
+        run: node --check site/app.js
