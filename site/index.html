@@ -142,9 +142,15 @@
             Hover or focus any point for exact metrics, transport, and license status. Click a point to inspect its full 5-track audit drawer below.
           </p>
         </div>
-        <div class="segmented" role="group" aria-label="Pareto Y-axis metric">
-          <button type="button" class="seg-btn" data-pareto-y="deck30" aria-pressed="true">Deck-30 Recall (%)</button>
-          <button type="button" class="seg-btn" data-pareto-y="track2" aria-pressed="false">Track 2 (chrF++)</button>
+        <div class="pareto-controls">
+          <div class="segmented" role="group" aria-label="Pareto Y-axis metric">
+            <button type="button" class="seg-btn" data-pareto-y="deck30" aria-pressed="true">Deck-30 Recall (%)</button>
+            <button type="button" class="seg-btn" data-pareto-y="track2" aria-pressed="false">Track 2 (chrF++)</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Pareto X-axis scale">
+            <button type="button" class="seg-btn" data-pareto-scale="log" aria-pressed="true">Log X</button>
+            <button type="button" class="seg-btn" data-pareto-scale="linear" aria-pressed="false">Linear X</button>
+          </div>
         </div>
       </div>
 
@@ -152,7 +158,7 @@
         <svg
           id="pareto-svg"
           class="pareto-svg"
-          viewBox="0 0 840 340"
+          viewBox="0 0 920 430"
           role="img"
           aria-label="Interactive Pareto scatter plot of P95 latency versus accuracy"
         ></svg>
@@ -162,8 +168,9 @@
           <div class="legend-items">
             <span class="legend-item"><span class="legend-dot dot-local"></span>Local (On-Device)</span>
             <span class="legend-item"><span class="legend-dot dot-cloud"></span>Cloud Streaming</span>
-            <span class="legend-item"><span class="legend-dot dot-hybrid"></span>Hybrid Pipeline</span>
-            <span class="legend-item"><span class="legend-dot dot-proxy"></span><code>openrouter-proxy</code> / <code>benchmark-reference-only</code></span>
+            <span class="legend-item"><span class="legend-dot dot-hybrid"></span>Hybrid (+Phonetic)</span>
+            <span class="legend-item"><span class="legend-dot dot-proxy"></span><code>openrouter-proxy</code> / ref-only</span>
+            <span class="legend-item"><span class="legend-dot dot-warn"></span><code>FP &gt; 2</code> prompt echo</span>
           </div>
           <span class="mono" style="font-size:0.74rem;color:var(--muted);">Left = lower P95 latency · Up = higher accuracy</span>
         </div>

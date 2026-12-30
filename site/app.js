@@ -61,11 +61,51 @@ const state = {
   activeTrack: "overview",
   activeMode: "all",
   paretoY: "deck30",
+  paretoScale: "log",
   sortKey: "primary_score",
   sortDir: "desc",
   expandedRunId: null,
   searchQuery: "",
 };
+
+const SHORT_LABEL_MAP = {
+  "apple-speechanalyzer": "Apple Speech",
+  "apple-speechanalyzer+native-hotwords": "Apple Speech +Native",
+  "apple-speechanalyzer+phonetic-deck30": "Apple Speech +Ph",
+  "local-mlx-qwen3-0.6b": "Qwen3 0.6B",
+  "local-mlx-qwen3-0.6b+phonetic-deck30": "Qwen3 0.6B +Ph",
+  "local-mlx-qwen3-1.7b": "Qwen3 1.7B",
+  "local-mlx-qwen3-1.7b+phonetic-deck30": "Qwen3 1.7B +Ph",
+  "local-parakeet-tdt": "Parakeet v3 (EN)",
+  "local-parakeet-tdt+phonetic-deck30": "Parakeet v3 +Ph",
+  "local-whisper-turbo": "Whisper Turbo",
+  "local-whisper-turbo+native-hotwords": "Whisper +Prompt",
+  "local-whisper-turbo+phonetic-deck30": "Whisper Turbo +Ph",
+  "qwen-realtime": "Qwen3 RT",
+  "qwen-realtime+native-hotwords": "Qwen3 RT +Corpus ⚠",
+  "qwen-realtime+phonetic-deck30": "Qwen3 RT +Ph",
+  "openrouter-realtime": "Scribe v2",
+  "openrouter-realtime+phonetic-deck30": "Scribe v2 +Ph",
+  "gemini-live": "Gemini Live",
+  "gemini-live+native-hotwords": "Gemini Live +Native",
+  "gemini-live+phonetic-deck30": "Gemini Live +Ph",
+  "fish-realtime": "Fish v2",
+  "fish-realtime+phonetic-deck30": "Fish v2 +Ph",
+};
+
+function shortLabel(entry) {
+  const aid = String(entry?.adapter_id || "");
+  if (SHORT_LABEL_MAP[aid]) return SHORT_LABEL_MAP[aid];
+  return aid
+    .replace(/^local-mlx-/, "")
+    .replace(/^local-/, "")
+    .replace(/\+phonetic-deck30$/, " +Ph")
+    .replace(/\+native-hotwords$/, " +Native");
+}
+
+function baseEngineKey(entry) {
+  return String(entry?.adapter_id || "").split("+")[0];
+}
 
 function escapeHtml(val) {
   return String(val ?? "")
@@ -171,6 +211,10 @@ function computeGateStatus(entry) {
 
   if (gsr && gsr.passed === false) {
     return { label: "GSR FAIL", cls: "pill-fail", rank: 0 };
+  }
+  const fp = t3?.false_positives ?? t3?.biased_false_positives ?? 0;
+  if (fp > 2) {
+    return { label: `FP=${fp} ECHO`, cls: "pill-fail", rank: 0 };
   }
   if (t3 && t3.meets_hypothesis_gate === true) {
     return { label: "GATE PASS", cls: "pill-pass", rank: 3 };
@@ -498,6 +542,11 @@ function renderDetailDrawer(entry, colSpan) {
       `<div class="drawer-alert"><strong>License Reference Gate:</strong> Tagged <code>benchmark-reference-only</code>. Ranked transparently for evaluation; upstream license restricts commercial redistribution.</div>`
     );
   }
+  if (t3.prompt_echo_finding) {
+    alerts.push(
+      `<div class="drawer-alert"><strong>Prompt-Echo False-Positive Warning:</strong> ${escapeHtml(t3.prompt_echo_finding)}</div>`
+    );
+  }
   if (entry.provenance === "dry-run-simulation") {
     alerts.push(
       `<div class="drawer-alert"><strong>Provenance:</strong> Deterministic Day-1 harness dry-run (<code>dry-run-simulation</code>) validating Track 3 phonetic biasing &amp; scoring contracts offline. Live audio <code>Pass^5</code> entries carry <code>self-measured</code> or <code>vendor-submitted</code> provenance.</div>`
@@ -524,11 +573,14 @@ function renderDetailDrawer(entry, colSpan) {
           <h4>Per-Case Deck-30 Hotword Breakdown (${t3.cases.length} cases)</h4>
           ${t3.cases
             .map((c) => {
-              const ab = c.hotword_ab || {};
-              const bare = ab.bare || {};
-              const biased = ab.biased || {};
-              const bareMissed = bare.missed_terms || [];
-              const stillMissed = new Set(biased.missed_terms || []);
+              const ab = c.hotword_ab || null;
+              const bareRecall = ab ? ab.bare?.term_recall_pct : c.bare_recall_pct;
+              const biasedRecall = ab ? ab.biased?.term_recall_pct : c.biased_recall_pct;
+              const deltaRecall = ab ? ab.delta_recall_pct : c.delta_recall_pct;
+              const deltaLat = ab ? ab.delta_latency_ms : c.rerank_ms;
+              const fp = ab ? ab.biased?.false_positives : c.false_positives;
+              const bareMissed = ab?.bare?.missed_terms || [];
+              const stillMissed = new Set(ab?.biased?.missed_terms || []);
               const chips = bareMissed
                 .map((term) => {
                   if (stillMissed.has(term)) {
@@ -544,14 +596,26 @@ function renderDetailDrawer(entry, colSpan) {
                     <div class="badge-stack">
                       <code style="color:var(--text);font-weight:600;">${escapeHtml(c.id)}</code>
                       <span class="pill pill-muted">${escapeHtml(c.language || "—")}</span>
-                      <span class="pill ${c.layer1_passed ? "pill-pass" : "pill-fail"}">${c.layer1_passed ? "L1 PASS" : "L1 FAIL"}</span>
-                      <span class="pill ${ab.meets_hypothesis_gate ? "pill-pass" : "pill-warn"}">${ab.meets_hypothesis_gate ? "GATE PASS" : "GATE MISS"}</span>
+                      ${c.voice ? `<span class="pill pill-muted">${escapeHtml(c.voice)}</span>` : ""}
+                      ${
+                        c.layer1_passed !== undefined
+                          ? `<span class="pill ${c.layer1_passed ? "pill-pass" : "pill-fail"}">${c.layer1_passed ? "L1 PASS" : "L1 FAIL"}</span>`
+                          : ""
+                      }
+                      ${
+                        fp !== undefined
+                          ? `<span class="pill ${fp === 0 ? "pill-pass" : "pill-fail"}">FP=${escapeHtml(fp)}</span>`
+                          : ""
+                      }
                     </div>
                     <div class="case-stats">
-                      <span>MER ${fmtPct(c.bare_mer_pct)} → <strong style="color:var(--local);">${fmtPct(c.biased_mer_pct)}</strong></span>
-                      <span>chrF++ ${fmtNum(c.biased_chrf_pp, "", 1)}</span>
-                      <span>Recall ${fmtPct(bare.term_recall_pct)} → <strong style="color:var(--local);">${fmtPct(biased.term_recall_pct)}</strong> (+${fmtNum(ab.delta_recall_pct, "%", 1)})</span>
-                      <span>ΔLat +${fmtMs(ab.delta_latency_ms)}</span>
+                      ${
+                        c.bare_mer_pct !== undefined
+                          ? `<span>MER ${fmtPct(c.bare_mer_pct)} → <strong style="color:var(--local);">${fmtPct(c.biased_mer_pct)}</strong></span>`
+                          : ""
+                      }
+                      <span>Recall ${fmtPct(bareRecall)} → <strong style="color:var(--local);">${fmtPct(biasedRecall)}</strong> (${deltaRecall >= 0 ? "+" : ""}${fmtNum(deltaRecall, "%", 1)})</span>
+                      ${deltaLat !== undefined ? `<span>ΔLat +${fmtMs(deltaLat)}</span>` : ""}
                     </div>
                   </div>
                   ${
@@ -637,7 +701,7 @@ function renderDetailDrawer(entry, colSpan) {
                 <span class="kv-k">Recall (Bare → Biased)</span>
                 <span class="kv-v">${fmtPct(t3.bare_recall_pct)} → ${fmtPct(t3.biased_recall_pct)}</span>
                 <span class="kv-k">Δ Recall / False Positives</span>
-                <span class="kv-v">+${fmtNum(t3.delta_recall_pct, "%", 2)} / ${t3.biased_false_positives ?? "—"}</span>
+                <span class="kv-v">+${fmtNum(t3.delta_recall_pct, "%", 2)} / ${t3.biased_false_positives ?? t3.false_positives ?? "—"}</span>
                 <span class="kv-k">Δ Latency (P95)</span>
                 <span class="kv-v">+${fmtMs(t3.delta_latency_ms)}</span>
               </div>
@@ -687,35 +751,175 @@ function renderDetailDrawer(entry, colSpan) {
   `;
 }
 
+function fmtAxisMs(val) {
+  if (val >= 1000) {
+    const s = val / 1000;
+    return Number.isInteger(s) ? `${s}s` : `${s.toFixed(1)}s`;
+  }
+  return `${Math.round(val)} ms`;
+}
+
+function rectsOverlap(a, b, pad = 0) {
+  return !(
+    a.x2 + pad <= b.x1 ||
+    a.x1 - pad >= b.x2 ||
+    a.y2 + pad <= b.y1 ||
+    a.y1 - pad >= b.y2
+  );
+}
+
+function placeCollisionFreeLabels(plotItems, bounds) {
+  const { xMin, xMax, yMin, yMax } = bounds;
+  // Every dot's core is a hard obstacle so no label covers any dot.
+  const dotObstacles = plotItems.map((pt) => ({
+    x1: pt.cx - 10,
+    y1: pt.cy - 10,
+    x2: pt.cx + 10,
+    y2: pt.cy + 10,
+  }));
+
+  const placedBoxes = [];
+  const placements = new Map();
+
+  // Sort high-priority labels first: frontier -> FP warning -> +Ph -> bare
+  const ordered = [...plotItems]
+    .filter((pt) => pt.labelText)
+    .sort((a, b) => {
+      if (a.labelPriority !== b.labelPriority) return b.labelPriority - a.labelPriority;
+      return b.yVal - a.yVal;
+    });
+
+  // 48 candidate offsets radiating outward (ring 1 close, ring 2 medium, ring 3 wide)
+  const candidatesSpec = [
+    // Close ring (zero leader line needed)
+    { dx: 13, dy: 0, anchor: "left", cost: 0 },
+    { dx: -13, dy: 0, anchor: "right", cost: 1 },
+    { dx: 0, dy: -16, anchor: "center", cost: 2 },
+    { dx: 0, dy: 17, anchor: "center", cost: 2.5 },
+    { dx: 12, dy: -13, anchor: "left", cost: 3 },
+    { dx: 12, dy: 14, anchor: "left", cost: 3.5 },
+    { dx: -12, dy: -13, anchor: "right", cost: 4 },
+    { dx: -12, dy: 14, anchor: "right", cost: 4.5 },
+    // Medium ring (short crisp leader line)
+    { dx: 18, dy: -22, anchor: "left", cost: 8 },
+    { dx: 18, dy: 23, anchor: "left", cost: 8.5 },
+    { dx: -18, dy: -22, anchor: "right", cost: 9 },
+    { dx: -18, dy: 23, anchor: "right", cost: 9.5 },
+    { dx: 0, dy: -31, anchor: "center", cost: 10 },
+    { dx: 0, dy: 32, anchor: "center", cost: 10.5 },
+    { dx: 26, dy: 0, anchor: "left", cost: 11 },
+    { dx: -26, dy: 0, anchor: "right", cost: 11.5 },
+    { dx: 28, dy: -14, anchor: "left", cost: 12 },
+    { dx: 28, dy: 15, anchor: "left", cost: 12.5 },
+    { dx: -28, dy: -14, anchor: "right", cost: 13 },
+    { dx: -28, dy: 15, anchor: "right", cost: 13.5 },
+    // Wide ring for dense vertical stacks (e.g. Qwen3 RT / Scribe v2 at ~3.4s)
+    { dx: 36, dy: -28, anchor: "left", cost: 18 },
+    { dx: 36, dy: 29, anchor: "left", cost: 18.5 },
+    { dx: -36, dy: -28, anchor: "right", cost: 19 },
+    { dx: -36, dy: 29, anchor: "right", cost: 19.5 },
+    { dx: 0, dy: -46, anchor: "center", cost: 20 },
+    { dx: 0, dy: 47, anchor: "center", cost: 20.5 },
+    { dx: 54, dy: -12, anchor: "left", cost: 22 },
+    { dx: 54, dy: 14, anchor: "left", cost: 22.5 },
+    { dx: -54, dy: -12, anchor: "right", cost: 23 },
+    { dx: -54, dy: 14, anchor: "right", cost: 23.5 },
+    { dx: 48, dy: -40, anchor: "left", cost: 26 },
+    { dx: 48, dy: 41, anchor: "left", cost: 26.5 },
+    { dx: -48, dy: -40, anchor: "right", cost: 27 },
+    { dx: -48, dy: 41, anchor: "right", cost: 27.5 },
+    { dx: 74, dy: -24, anchor: "left", cost: 32 },
+    { dx: 74, dy: 26, anchor: "left", cost: 32.5 },
+    { dx: -74, dy: -24, anchor: "right", cost: 33 },
+    { dx: -74, dy: 26, anchor: "right", cost: 33.5 },
+    { dx: 0, dy: -62, anchor: "center", cost: 35 },
+    { dx: 0, dy: 63, anchor: "center", cost: 35.5 },
+  ];
+
+  const pillH = 18;
+  for (const pt of ordered) {
+    const pillW = Math.ceil(pt.labelText.length * 6.45 + 12);
+    let chosen = null;
+
+    for (const c of candidatesSpec) {
+      let x1;
+      if (c.anchor === "left") x1 = pt.cx + c.dx;
+      else if (c.anchor === "right") x1 = pt.cx + c.dx - pillW;
+      else x1 = pt.cx + c.dx - pillW / 2;
+      const y1 = pt.cy + c.dy - pillH / 2;
+      const box = { x1, y1, x2: x1 + pillW, y2: y1 + pillH };
+
+      if (box.x1 < xMin || box.x2 > xMax || box.y1 < yMin || box.y2 > yMax) continue;
+      if (dotObstacles.some((obs) => rectsOverlap(box, obs, 2))) continue;
+      if (placedBoxes.some((prev) => rectsOverlap(box, prev, 4))) continue;
+
+      chosen = { ...box, cx: (box.x1 + box.x2) / 2, cy: (box.y1 + box.y2) / 2 };
+      break;
+    }
+
+    if (chosen) {
+      placedBoxes.push(chosen);
+      placements.set(pt.key, chosen);
+    }
+  }
+  return placements;
+}
+
 function renderParetoPlot(entries) {
   const svg = document.getElementById("pareto-svg");
   const tooltip = document.getElementById("plot-tooltip");
   const wrap = document.getElementById("pareto-wrap");
   if (!svg || !tooltip || !wrap) return;
 
-  const width = 840;
-  const height = 340;
-  const pad = { top: 28, right: 34, bottom: 52, left: 66 };
+  const width = 920;
+  const height = 430;
+  const pad = { top: 34, right: 36, bottom: 54, left: 66 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const points = entries
+  let rawPoints = entries
     .map((entry) => {
       const lat = extractLatency(entry);
       const yMetric = extractYMetric(entry, state.paretoY);
       if (lat.p95 === null || yMetric.value === null) return null;
+      const t3 = entry?.tracks?.track3_hotwords || {};
+      const fp = t3.false_positives ?? t3.biased_false_positives ?? 0;
       return {
+        key: entry.run_id,
         entry,
+        baseKey: baseEngineKey(entry),
         xVal: lat.p95,
         yVal: yMetric.value,
         latLabel: lat.label,
         yLabel: yMetric.label,
         yUnit: yMetric.unit,
+        fp,
+        isEchoWarning: state.paretoY === "deck30" && fp > 2,
       };
     })
     .filter(Boolean);
 
-  const yTitle = state.paretoY === "track2" ? "Track 2 Accuracy Score (chrF++ · higher is better)" : "Deck-30 Term Recall (% · higher is better)";
+  // On Track 2 (FLEURS chrF++), bare/+native/+phonetic variants of the same engine share
+  // identical Track 2 accuracy; collapse to 1 crisp point per base engine so dots don't stack.
+  let dedupNote = "";
+  if (state.paretoY === "track2") {
+    const byBase = new Map();
+    for (const pt of rawPoints) {
+      const prev = byBase.get(pt.baseKey);
+      const isBare = !String(pt.entry.adapter_id || "").includes("+");
+      if (!prev || isBare) byBase.set(pt.baseKey, pt);
+    }
+    if (byBase.size < rawPoints.length) {
+      dedupNote = `Showing ${byBase.size} unique engines (Track 2 FLEURS is identical across hotword variants)`;
+      rawPoints = [...byBase.values()];
+    }
+  }
+
+  const points = rawPoints;
+  const yTitle =
+    state.paretoY === "track2"
+      ? "Track 2 Accuracy (chrF++ · higher is better)"
+      : "Deck-30 Term Recall (% · higher is better)";
 
   if (points.length === 0) {
     svg.innerHTML = `
@@ -727,101 +931,238 @@ function renderParetoPlot(entries) {
     return;
   }
 
+  const minDataX = Math.min(...points.map((p) => p.xVal));
   const maxDataX = Math.max(...points.map((p) => p.xVal), 10);
-  const xMax = Math.ceil(Math.max(100, maxDataX * 1.25) / 20) * 20;
-  const xMin = 0;
+  const useLogX = state.paretoScale === "log" && minDataX > 0 && maxDataX / Math.max(minDataX, 1) >= 2.2;
+
+  let scaleX;
+  let xTickValues;
+  let xAxisTitle;
+  let xMaxLinear = 0;
+
+  if (useLogX) {
+    const logMin = Math.log10(Math.max(10, minDataX * 0.72));
+    const logMax = Math.log10(maxDataX * 1.28);
+    scaleX = (x) => pad.left + ((Math.log10(Math.max(x, 1)) - logMin) / Math.max(logMax - logMin, 0.1)) * plotW;
+    const candidateTicks = [50, 100, 200, 300, 500, 1000, 1500, 2000, 3500, 5000, 7000, 10000];
+    xTickValues = candidateTicks.filter((v) => Math.log10(v) >= logMin && Math.log10(v) <= logMax);
+    xAxisTitle = "Latency P95 (Log scale · lower is faster)";
+  } else {
+    const step = maxDataX > 4000 ? 1000 : maxDataX > 1500 ? 500 : maxDataX > 300 ? 200 : 20;
+    xMaxLinear = Math.ceil((maxDataX * 1.12) / step) * step;
+    scaleX = (x) => pad.left + (x / Math.max(xMaxLinear, 1)) * plotW;
+    xTickValues = [];
+    for (let v = 0; v <= xMaxLinear; v += step) xTickValues.push(v);
+    xAxisTitle = "Latency P95 (Linear scale · lower is faster)";
+  }
 
   const minDataY = Math.min(...points.map((p) => p.yVal));
-  const yTickMin = minDataY >= 55 ? 50 : 0;
-  const yTickMax = 100;
+  const yTickMin = state.paretoY === "track2" ? Math.max(0, Math.floor((minDataY - 3) / 5) * 5) : 0;
+  const yTickMax = state.paretoY === "track2" ? Math.min(100, Math.ceil((Math.max(...points.map((p) => p.yVal)) + 3) / 5) * 5) : 100;
   const yMin = yTickMin;
-  const yMax = 105;
+  const yMax = state.paretoY === "track2" ? yTickMax + 1.5 : 104;
 
-  const scaleX = (x) => pad.left + ((x - xMin) / Math.max(xMax - xMin, 1)) * plotW;
   const scaleY = (y) => pad.top + plotH - ((y - yMin) / Math.max(yMax - yMin, 1)) * plotH;
 
-  // Compute Pareto frontier (non-dominated: lower x, higher y)
-  const frontier = points
-    .filter((p) => !points.some((q) => q !== p && q.xVal <= p.xVal && q.yVal >= p.yVal && (q.xVal < p.xVal || q.yVal > p.yVal)))
-    .sort((a, b) => a.xVal - b.xVal);
+  // Assign screen coordinates
+  for (const pt of points) {
+    pt.cx = scaleX(pt.xVal);
+    pt.cy = scaleY(pt.yVal);
+  }
 
-  const xTicks = 5;
-  const yTicks = 5;
+  // Clean Pareto frontier (strictly excludes FP>2 prompt-echo failures and near-identical X cliff drops)
+  const frontierEligible = points.filter((p) => !p.isEchoWarning);
+  const sortedForFrontier = [...frontierEligible].sort((a, b) => a.xVal - b.xVal || b.yVal - a.yVal);
+  const frontier = [];
+  for (const pt of sortedForFrontier) {
+    // Collapse points within 2.5% X of a higher-Y point (e.g., bare vs +Ph only 5ms apart)
+    const dominatedWithinTieBand = frontierEligible.some(
+      (q) => q !== pt && q.xVal <= pt.xVal * 1.025 && q.yVal > pt.yVal
+    );
+    if (dominatedWithinTieBand) continue;
+    if (frontier.length === 0 || pt.yVal > frontier[frontier.length - 1].yVal) {
+      frontier.push(pt);
+    }
+  }
+  const frontierKeys = new Set(frontier.map((p) => p.key));
+
+  // Merge labels for exact duplicate coordinates (e.g. Apple Speech bare == +Native, Gemini bare == +Native)
+  const seenCoordGroups = new Map();
+  for (const pt of points) {
+    const bucket = `${Math.round(pt.cx / 3)}_${Math.round(pt.cy / 3)}`;
+    if (!seenCoordGroups.has(bucket)) seenCoordGroups.set(bucket, []);
+    seenCoordGroups.get(bucket).push(pt);
+  }
+
+  for (const group of seenCoordGroups.values()) {
+    if (group.length === 1) {
+      const pt = group[0];
+      pt.labelText = shortLabel(pt.entry);
+    } else {
+      // Label once cleanly as "Engine (bare/+Native)" and leave duplicate dot unlabeled statically
+      group.sort((a, b) => String(a.entry.adapter_id).length - String(b.entry.adapter_id).length);
+      const primary = group[0];
+      const hasNative = group.some((g) => String(g.entry.adapter_id).includes("+native-hotwords"));
+      primary.labelText = hasNative ? `${shortLabel(primary.entry)} (=+Native)` : shortLabel(primary.entry);
+      for (let i = 1; i < group.length; i++) {
+        group[i].labelText = "";
+        // Subtle 4px horizontal offset so both dots remain clickable
+        group[i].cx += 4 * i;
+      }
+    }
+  }
+
+  for (const pt of points) {
+    if (frontierKeys.has(pt.key)) pt.labelPriority = 4;
+    else if (pt.isEchoWarning) pt.labelPriority = 3.5;
+    else if (String(pt.entry.adapter_id).includes("+phonetic")) pt.labelPriority = 3;
+    else if (String(pt.entry.adapter_id).includes("+native")) pt.labelPriority = 2;
+    else pt.labelPriority = 1;
+  }
+
+  // Compute collision-free label positions inside plot bounds
+  const labelBoxes = placeCollisionFreeLabels(points, {
+    xMin: pad.left + 4,
+    xMax: width - pad.right - 4,
+    yMin: pad.top + 4,
+    yMax: pad.top + plotH - 4,
+  });
+
+  // Grid & Axes
   let gridSvg = "";
-
-  for (let i = 0; i <= xTicks; i++) {
-    const val = xMin + ((xMax - xMin) / xTicks) * i;
+  for (const val of xTickValues) {
     const cx = scaleX(val);
     gridSvg += `
-      <line x1="${cx}" y1="${pad.top}" x2="${cx}" y2="${pad.top + plotH}" stroke="#182232" stroke-dasharray="3 4" />
-      <text x="${cx}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${Math.round(val)} ms</text>
+      <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="#182232" stroke-dasharray="3 4" />
+      <text x="${cx.toFixed(1)}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${escapeHtml(fmtAxisMs(val))}</text>
     `;
   }
 
-  for (let i = 0; i <= yTicks; i++) {
-    const val = yTickMin + ((yTickMax - yTickMin) / yTicks) * i;
+  const ySteps = 5;
+  for (let i = 0; i <= ySteps; i++) {
+    const val = yTickMin + ((yTickMax - yTickMin) / ySteps) * i;
     const cy = scaleY(val);
+    const valTxt = Number.isInteger(val) ? String(val) : val.toFixed(1);
     gridSvg += `
-      <line x1="${pad.left}" y1="${cy}" x2="${pad.left + plotW}" y2="${cy}" stroke="#182232" stroke-dasharray="3 4" />
-      <text x="${pad.left - 10}" y="${cy + 4}" text-anchor="end" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${Math.round(val)}${state.paretoY === "deck30" ? "%" : ""}</text>
+      <line x1="${pad.left}" y1="${cy.toFixed(1)}" x2="${pad.left + plotW}" y2="${cy.toFixed(1)}" stroke="#182232" stroke-dasharray="3 4" />
+      <text x="${pad.left - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${valTxt}${state.paretoY === "deck30" ? "%" : ""}</text>
     `;
   }
 
-  // Hypothesis gate reference line at 80ms when Deck-30 mode is active
+  // Only show 80ms delta-latency gate when the chart X-axis is actually sub-500ms delta latency
   let gateLineSvg = "";
-  if (state.paretoY === "deck30" && 80 <= xMax) {
+  if (state.paretoY === "deck30" && !useLogX && xMaxLinear <= 500 && 80 <= xMaxLinear) {
     const gx = scaleX(80);
-    const gateAnchor = gx > pad.left + plotW - 180 ? "end" : "start";
-    const gateDx = gateAnchor === "end" ? -7 : 7;
     gateLineSvg = `
       <line x1="${gx}" y1="${pad.top}" x2="${gx}" y2="${pad.top + plotH}" stroke="rgba(251,191,36,0.42)" stroke-width="1.2" stroke-dasharray="5 4" />
-      <text x="${gx + gateDx}" y="${pad.top + plotH - 10}" text-anchor="${gateAnchor}" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
+      <text x="${gx + 7}" y="${pad.top + plotH - 10}" text-anchor="start" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
     `;
   }
 
-  // Ideal corner shading (top-left) with caption above the frame so 100% points never collide
-  const idealSvg = `
-    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.34, 96)}" fill="rgba(52, 211, 153, 0.05)" rx="4" />
-    <text x="${pad.left}" y="${pad.top - 9}" fill="rgba(52, 211, 153, 0.88)" font-family="ui-monospace, monospace" font-size="10.5">↖ PARETO IDEAL (FAST + ACCURATE)</text>
-  `;
-
-  // Pareto frontier polyline
-  let frontierSvg = "";
-  if (frontier.length >= 2) {
-    const polyPts = frontier.map((p) => `${scaleX(p.xVal).toFixed(1)},${scaleY(p.yVal).toFixed(1)}`).join(" ");
-    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="rgba(52, 211, 153, 0.65)" stroke-width="1.8" stroke-dasharray="6 4" />`;
+  // Subtle vertical bare -> +Phonetic upgrade arrows in Deck-30 mode
+  let liftLinesSvg = "";
+  if (state.paretoY === "deck30") {
+    const bareByBase = new Map();
+    const phByBase = new Map();
+    for (const pt of points) {
+      const aid = String(pt.entry.adapter_id || "");
+      if (!aid.includes("+")) bareByBase.set(pt.baseKey, pt);
+      if (aid.includes("+phonetic")) phByBase.set(pt.baseKey, pt);
+    }
+    for (const [base, phPt] of phByBase.entries()) {
+      const bPt = bareByBase.get(base);
+      if (!bPt || phPt.yVal <= bPt.yVal) continue;
+      liftLinesSvg += `
+        <line x1="${bPt.cx.toFixed(1)}" y1="${(bPt.cy - 7).toFixed(1)}" x2="${phPt.cx.toFixed(1)}" y2="${(phPt.cy + 8).toFixed(1)}"
+              stroke="rgba(167, 139, 250, 0.34)" stroke-width="1.4" stroke-dasharray="2 3" />
+      `;
+    }
   }
 
-  // Plot points
+  const idealLabel =
+    state.paretoY === "deck30"
+      ? "↖ PARETO IDEAL (FAST + ACCURATE · FP ≤ 2)"
+      : "↖ PARETO IDEAL (FAST + ACCURATE)";
+  const idealSvg = `
+    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.30, 100)}" fill="rgba(52, 211, 153, 0.05)" rx="4" />
+    <text x="${pad.left}" y="${pad.top - 11}" fill="rgba(52, 211, 153, 0.90)" font-family="ui-monospace, monospace" font-size="10.5">${idealLabel}</text>
+    ${
+      dedupNote
+        ? `<text x="${pad.left + plotW}" y="${pad.top - 11}" text-anchor="end" fill="#7687a0" font-family="ui-monospace, monospace" font-size="10">${escapeHtml(dedupNote)}</text>`
+        : ""
+    }
+  `;
+
+  let frontierSvg = "";
+  if (frontier.length >= 2) {
+    const polyPts = frontier.map((p) => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="rgba(52, 211, 153, 0.72)" stroke-width="2" stroke-dasharray="6 4" />`;
+  }
+
+  // Leader lines layer (drawn under dots and labels)
+  let leadersSvg = "";
+  for (const pt of points) {
+    const box = labelBoxes.get(pt.key);
+    if (!box) continue;
+    const nearX = Math.max(box.x1, Math.min(pt.cx, box.x2));
+    const nearY = Math.max(box.y1, Math.min(pt.cy, box.y2));
+    const dist = Math.hypot(nearX - pt.cx, nearY - pt.cy);
+    if (dist > 14) {
+      leadersSvg += `<line x1="${pt.cx.toFixed(1)}" y1="${pt.cy.toFixed(1)}" x2="${nearX.toFixed(1)}" y2="${nearY.toFixed(1)}" stroke="${pt.isEchoWarning ? "rgba(248,113,113,0.65)" : "rgba(148,163,184,0.45)"}" stroke-width="1" stroke-dasharray="2 2" />`;
+    }
+  }
+
+  // Dots layer
   const pointsSvg = points
     .map((pt, idx) => {
-      const cx = scaleX(pt.xVal);
-      const cy = scaleY(pt.yVal);
       const color = MODE_COLORS[pt.entry.mode] || "#94a3b8";
       const isProxy = pt.entry.transport === "openrouter-proxy";
       const isRefOnly = pt.entry.shipping_status === "benchmark-reference-only";
       const isExpanded = state.expandedRunId === pt.entry.run_id;
-      const labelAnchor = cx > width - 210 ? "end" : "start";
-      const labelDx = cx > width - 210 ? -12 : 12;
-      const labelDy = cy < pad.top + 24 ? 16 : 4;
+      const isFrontier = frontierKeys.has(pt.key);
 
       return `
         <g class="plot-point" tabindex="0" role="button" data-point-idx="${idx}"
            aria-label="${escapeHtml(pt.entry.adapter_id)}: latency ${pt.xVal} ms, ${escapeHtml(pt.yLabel)} ${pt.yVal}${pt.yUnit}">
-          <circle cx="${cx}" cy="${cy}" r="${isExpanded ? 14 : 11}" fill="${color}" fill-opacity="${isExpanded ? 0.25 : 0.14}" />
+          <circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isExpanded ? 14 : isFrontier ? 11.5 : 9.5}" fill="${color}" fill-opacity="${isExpanded ? 0.28 : isFrontier ? 0.18 : 0.12}" />
           ${
-            isProxy
-              ? `<circle cx="${cx}" cy="${cy}" r="11.5" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" />`
+            pt.isEchoWarning
+              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#f87171" stroke-width="1.8" stroke-dasharray="3 2" />`
+              : isProxy
+              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" />`
               : ""
           }
           ${
             isRefOnly
-              ? `<rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" transform="rotate(45 ${cx} ${cy})" fill="none" stroke="#fbbf24" stroke-width="1.3" />`
+              ? `<rect x="${(pt.cx - 9).toFixed(1)}" y="${(pt.cy - 9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)})" fill="none" stroke="#fbbf24" stroke-width="1.3" />`
               : ""
           }
-          <circle cx="${cx}" cy="${cy}" r="6" fill="${color}" stroke="#090c10" stroke-width="2" />
-          <text x="${cx + labelDx}" y="${cy + labelDy}" text-anchor="${labelAnchor}" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600">
-            ${escapeHtml(pt.entry.adapter_id)}
+          <circle class="point-core" cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isFrontier ? 6.2 : 5.4}" fill="${color}" stroke="#090c10" stroke-width="1.8" />
+        </g>
+      `;
+    })
+    .join("");
+
+  // Collision-free crisp label pills layer (always rendered on top of grid & dots)
+  const labelsSvg = points
+    .map((pt, idx) => {
+      const box = labelBoxes.get(pt.key);
+      if (!box || !pt.labelText) return "";
+      const isFrontier = frontierKeys.has(pt.key);
+      const borderCol = pt.isEchoWarning
+        ? "rgba(248,113,113,0.75)"
+        : isFrontier
+        ? "rgba(52,211,153,0.55)"
+        : "rgba(51,65,85,0.75)";
+      const textCol = pt.isEchoWarning ? "#fca5a5" : isFrontier ? "#ecfdf5" : "#cbd5e1";
+
+      return `
+        <g class="plot-point" data-point-idx="${idx}">
+          <rect x="${box.x1.toFixed(1)}" y="${box.y1.toFixed(1)}" width="${(box.x2 - box.x1).toFixed(1)}" height="${(box.y2 - box.y1).toFixed(1)}" rx="4"
+                fill="#090d14" fill-opacity="0.90" stroke="${borderCol}" stroke-width="1" />
+          <text x="${box.cx.toFixed(1)}" y="${(box.cy + 3.6).toFixed(1)}" text-anchor="middle" fill="${textCol}"
+                font-family="ui-monospace, monospace" font-size="10.5" font-weight="${isFrontier || pt.isEchoWarning ? "700" : "500"}">
+            ${escapeHtml(pt.labelText)}
           </text>
         </g>
       `;
@@ -833,24 +1174,29 @@ function renderParetoPlot(entries) {
     ${idealSvg}
     ${gridSvg}
     ${gateLineSvg}
+    ${liftLinesSvg}
     ${frontierSvg}
+    ${leadersSvg}
     <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="#334155" />
     <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" />
-    <text x="${pad.left + plotW / 2}" y="${height - 10}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5">
-      Latency P95 (ms) ← lower is faster
+    <text x="${pad.left + plotW / 2}" y="${height - 12}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5">
+      ${escapeHtml(xAxisTitle)}
     </text>
     <text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5" transform="rotate(-90 18 ${pad.top + plotH / 2})">
       ${escapeHtml(yTitle)}
     </text>
     ${pointsSvg}
+    ${labelsSvg}
   `;
 
   function showTooltip(pt, clientX, clientY) {
     const e = pt.entry;
     const t2 = e?.tracks?.track2_accuracy || {};
     const t3 = e?.tracks?.track3_hotwords || {};
+    const t4 = e?.tracks?.track4_flicker || {};
     const gsr = e?.tracks?.gsr_non_speech || {};
     const lat = extractLatency(e);
+    const fp = t3.false_positives ?? t3.biased_false_positives;
 
     const badges = [
       renderModeBadge(e.mode),
@@ -864,12 +1210,12 @@ function renderParetoPlot(entries) {
       <div class="tt-grid">
         <span class="tt-k">${escapeHtml(lat.label)} P95</span>
         <span class="tt-v">${fmtMs(lat.p95)}</span>
-        <span class="tt-k">Deck-30 Recall</span>
-        <span class="tt-v">${fmtPct(t3.bare_recall_pct)} → ${fmtPct(t3.biased_recall_pct)}</span>
+        <span class="tt-k">Deck-30 Recall (FP)</span>
+        <span class="tt-v">${fmtPct(t3.bare_recall_pct)} → ${fmtPct(t3.biased_recall_pct)}${fp !== undefined ? ` (FP=${fp})` : ""}</span>
         <span class="tt-k">Track 2 MER / chrF++</span>
         <span class="tt-v">${fmtPct(t2.mer_pct)} / ${fmtNum(t2.chrf_pp, "", 1)}</span>
-        <span class="tt-k">GSREval HTR</span>
-        <span class="tt-v">${fmtPct(gsr.htr_pct)}</span>
+        <span class="tt-k">Flicker / GSREval</span>
+        <span class="tt-v">${fmtPct(t4.flicker_rate_pct)} / ${fmtPct(gsr.htr_pct)}</span>
       </div>
       <div class="tt-badges">${badges}</div>
     `;
@@ -1164,6 +1510,15 @@ function bindControls() {
     });
   });
 
+  // Pareto X-scale toggle (Log vs Linear)
+  document.querySelectorAll("[data-pareto-scale]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.paretoScale = btn.getAttribute("data-pareto-scale") || "log";
+      syncParetoButtons();
+      renderAll();
+    });
+  });
+
   // Search box
   const searchInput = document.getElementById("lb-search");
   if (searchInput) {
@@ -1177,6 +1532,12 @@ function bindControls() {
 function syncParetoButtons() {
   document.querySelectorAll("[data-pareto-y]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.getAttribute("data-pareto-y") === state.paretoY));
+  });
+  document.querySelectorAll("[data-pareto-scale]").forEach((btn) => {
+    btn.setAttribute(
+      "aria-pressed",
+      String(btn.getAttribute("data-pareto-scale") === state.paretoScale)
+    );
   });
 }
 
@@ -1203,6 +1564,14 @@ async function fetchLeaderboardWithFallback() {
 }
 
 async function init() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("y") === "track2" || params.get("y") === "deck30") {
+    state.paretoY = params.get("y");
+  }
+  if (params.get("scale") === "linear" || params.get("scale") === "log") {
+    state.paretoScale = params.get("scale");
+  }
+  syncParetoButtons();
   bindControls();
   const tbody = document.getElementById("lb-body");
   try {

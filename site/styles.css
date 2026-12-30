@@ -389,6 +389,13 @@ main {
 }
 
 /* Segmented Controls & Filter Bars */
+.pareto-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .segmented {
   display: inline-flex;
   background: var(--bg);
@@ -396,6 +403,22 @@ main {
   border-radius: var(--radius-sm);
   padding: 3px;
   gap: 2px;
+}
+
+.dot-warn {
+  background: transparent;
+  border: 2px solid #f87171;
+  box-sizing: border-box;
+}
+
+.plot-point {
+  cursor: pointer;
+}
+
+.plot-point:hover .point-core,
+.plot-point:focus .point-core {
+  stroke: #ffffff;
+  stroke-width: 2.4;
 }
 
 .seg-btn {
