@@ -8,6 +8,11 @@ let package = Package(
         .executable(name: "apple-speech-probe", targets: ["apple-speech-probe"])
     ],
     targets: [
-        .executableTarget(name: "apple-speech-probe")
+        .executableTarget(
+            name: "apple-speech-probe",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
+        )
     ]
 )
