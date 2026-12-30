@@ -35,23 +35,25 @@ UtterBench measures five physical tracks through one reproducible CLI and a zero
 4. **Track 4**: Partial-to-final caption flicker rate and normalized edit churn
 5. **Track 5 + `GSREval`**: Peak on-device memory (`phys_footprint` / RSS), `RTFx`, and non-speech hallucination rate on deterministic CC0 silence, pink noise, and room-tone clicks
 
-### First Measured Results on Apple M2 Pro (16 GB, macOS 27.0)
+### First Measured Results: 5 On-Device M2 Pro Engines vs. Google Gemini 3.5 Transcribe Live (Cloud WS)
 
-| Engine | License | FLEURS Human MER (EN/ZH/JA) | Deck-30 Bare | Deck-30 + Phonetic Rerank | Speed (`RTFx`) | Peak Mem | Non-Speech `GSREval HTR` (No VAD) |
+| Engine | Mode / License | FLEURS Human MER (EN/ZH/JA) | Deck-30 Bare | Deck-30 + Phonetic Rerank | Speed / Latency | Peak Mem | Non-Speech `GSREval HTR` |
 |---|---|---:|---:|---|---:|---:|---|
-| Qwen3-ASR 1.7B-8bit (MLX) | Apache-2.0 | **5.05%** | **51.0%** | **77.0%** (`+26.0%`, `+8.70 ms`, 0 FP) | 17.58× | 2,541 MB | **100%** (`"Okay."`) |
-| Whisper Large v3 Turbo Q5 | MIT | 6.51% | 37.0% | **78.0%** (`+41.0%`, `+7.19 ms`, 0 FP) | 7.80× | 829 MB | **100%** (`"you"`, `"..."`, `"."`) |
-| Parakeet TDT 0.6B v3 Q8 (EN) | CC-BY-4.0 | 7.60% (EN) | 35.7% | **71.4%** (`+35.7%`, `+7.45 ms`, 0 FP) | 13.01× | 742 MB | **0.0%** |
-| Qwen3-ASR 0.6B-4bit (MLX) | Apache-2.0 | 7.61% | 32.0% | **71.0%** (`+39.0%`, `+9.04 ms`, 0 FP) | **41.57×** | 879 MB | **100%** (`"The."`) |
-| Apple SpeechAnalyzer (ANE) | OS Native | 9.16% | 14.0% | **62.0%** (`+48.0%`, `+6.75 ms`, 1 FP) | 32.85× | **7.3 MB** | **0.0%** |
+| Gemini 3.5 Transcribe Live | Cloud · Proprietary | **5.00%** | **56.0%** | **75.0%** (`+19.0%`, `+13.16 ms`, 0 FP) | TTFT `1,037 ms` · Flicker `38.1%` | Cloud | **0.0%** |
+| Qwen3-ASR 1.7B-8bit (MLX) | Local · Apache-2.0 | 5.05% | 51.0% | **77.0%** (`+26.0%`, `+8.70 ms`, 0 FP) | 17.58× | 2,541 MB | **100%** (`"Okay."`) |
+| Whisper Large v3 Turbo Q5 | Local · MIT | 6.51% | 37.0% | **78.0%** (`+41.0%`, `+7.19 ms`, 0 FP) | 7.80× | 829 MB | **100%** (`"you"`, `"..."`, `"."`) |
+| Parakeet TDT 0.6B v3 Q8 (EN) | Local · CC-BY-4.0 | 7.60% (EN) | 35.7% | **71.4%** (`+35.7%`, `+7.45 ms`, 0 FP) | 13.01× | 742 MB | **0.0%** |
+| Qwen3-ASR 0.6B-4bit (MLX) | Local · Apache-2.0 | 7.61% | 32.0% | **71.0%** (`+39.0%`, `+9.04 ms`, 0 FP) | **41.57×** | 879 MB | **100%** (`"The."`) |
+| Apple SpeechAnalyzer (ANE) | Local · OS Native | 9.16% | 14.0% | **62.0%** (`+48.0%`, `+6.75 ms`, 1 FP) | 32.85× | **7.3 MB** | **0.0%** |
 
-Three things surprised us right away:
+Four things surprised us right away:
 
-- **Apple's `AnalysisContext.contextualStrings` gave `+0.00%` lift on `Deck-30`** (`14.0% → 14.0%` across 100 technical terms), while a sub-10ms pure-CPU phonetic + glued-term splitter lifted those exact transcripts to `62.0%` (`+48.0%`, `+6.75 ms` P95).
+- **Both Apple's `AnalysisContext.contextualStrings` and Google `gemini-3.5-transcribe-live` `systemInstruction` gave `+0.00%` lift on `Deck-30`** (`14.0% → 14.0%` and `56.0% → 56.0%` across 100 technical terms), while a pure-CPU phonetic + glued-term splitter lifted all 6 local and cloud engines by `+19.0%` to `+48.0%` in `6.8–13.2 ms` P95.
+- **Cloud streaming caption flicker**: `Gemini 3.5 Transcribe Live` took #1 in real human multilingual accuracy (`5.00%` MER, barely ahead of local `Qwen3-ASR 1.7B` at `5.05%`) and hit `0.0%` silence hallucination, yet **38.1% of its live interim updates rewrote previously displayed prefixes** (`edit churn = 1.42`, `TTFT P50 = 1,037 ms`).
 - **Post-ASR phonetic reranking beat Whisper's native `--prompt` at 1/6th the latency cost**: `--prompt` gave `+37.0%` (`37.0% → 74.0%`) at `+47.65 ms`, whereas the CPU phonetic pass gave `+41.0%` (`37.0% → 78.0%`, 0 false positives across 200 distractors) in `+7.19 ms`.
-- **Every autoregressive decoder hallucinated on 100% of raw non-speech probes** when run without an upstream VAD gate (`"you"` on digital silence for Whisper Turbo; `"The."` for Qwen3-ASR 0.6B; `"Okay."` for Qwen3-ASR 1.7B), while Transducer (`Parakeet TDT`) and `Apple SpeechAnalyzer` stayed strictly at `0.0%`.
+- **Every local autoregressive decoder hallucinated on 100% of raw non-speech probes** when run without an upstream VAD gate (`"you"` on digital silence for Whisper Turbo; `"The."` for Qwen3-ASR 0.6B; `"Okay."` for Qwen3-ASR 1.7B), while `Gemini 3.5 Transcribe Live`, `Parakeet TDT`, and `Apple SpeechAnalyzer` stayed strictly at `0.0%`.
 
-Caveat & transparency: Track 2 uses real human speech from `google/fleurs` (CC-BY-4.0); Track 3 (`Deck-30`) currently uses multi-accent synthesized speech across 7 English accents + Mandarin code-switching so the suite is 100% contamination-free and legally clean, and we are collecting volunteer CC0 human recordings next. Cloud streaming adapters (Gemini Live, QwenCloud, Fish Audio, OpenRouter) plus vendor-PR stubs for Deepgram, Soniox, and AssemblyAI are wired in the repo (`[PENDING LIVE CLOUD RUN]` before publishing cloud rows).
+Caveat & transparency: Track 2 uses real human speech from `google/fleurs` (CC-BY-4.0); Track 3 (`Deck-30`) currently uses multi-accent synthesized speech across 7 English accents + Mandarin code-switching so the suite is 100% contamination-free and legally clean, and we are collecting volunteer CC0 human recordings next. Additional cloud streaming adapters (QwenCloud, Fish Audio, OpenRouter) plus vendor-PR stubs for Deepgram, Soniox, and AssemblyAI are wired in the repo (`[PENDING LIVE CLOUD RUN]` for remaining providers).
 
 Disclosure: Initiated by the team behind SideEar for reproducible model evaluation; all engines run identically pinned open manifests. Happy to answer questions on methodology or take adapter PRs!
 

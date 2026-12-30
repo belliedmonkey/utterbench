@@ -1,4 +1,4 @@
-"""Google Gemini Live API streaming adapter (requires `GEMINI_API_KEY` + `[cloud]` extra)."""
+"""Google Gemini Live / Transcribe-Live WebSocket streaming adapter (`GEMINI_API_KEY`)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,12 @@ from utterbench.adapters.base import (
 
 
 class GeminiLiveAdapter:
-    """Streams 16 kHz PCM16LE to Google Gemini Live WebSocket API with optional 30-term biasing."""
+    """Streams 16 kHz PCM16LE to Google Gemini Live v1beta BidiGenerateContent API.
+
+    Defaults to `models/gemini-3.5-transcribe-live` (verified live on v1beta),
+    emitting real-time `partial` events from `interimInputTranscription`, `final`
+    events from `inputTranscription`, and `eot` on turn completion.
+    """
 
     id = "gemini-live"
     capabilities = AdapterCapabilities(
@@ -32,7 +37,7 @@ class GeminiLiveAdapter:
         shipping_status="proprietary-api",
     )
 
-    def __init__(self, model: str = "models/gemini-2.5-flash-native-audio-preview") -> None:
+    def __init__(self, model: str = "models/gemini-3.5-transcribe-live") -> None:
         self._default_model = model
         self._api_key: str | None = None
 
@@ -55,29 +60,29 @@ class GeminiLiveAdapter:
         model = cfg.model or self._default_model
         ws_url = (
             "wss://generativelanguage.googleapis.com/ws/"
-            "google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent"
+            "google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
             f"?key={self._api_key}"
         )
 
-        instruction = "Transcribe the incoming audio verbatim with exact technical spelling."
-        if cfg.hotwords:
-            instruction += " Prefer these domain terms when phonetically plausible: " + ", ".join(
-                cfg.hotwords
-            )
-        if cfg.target_language:
-            instruction = (
-                f"Simultaneously transcribe and translate into {cfg.target_language}. "
-                + instruction
-            )
-
-        setup_msg = {
-            "setup": {
-                "model": model,
-                "generationConfig": {"responseModalities": ["TEXT"]},
-                "inputAudioTranscription": {},
-                "systemInstruction": {"parts": [{"text": instruction}]},
-            }
+        setup_body: dict[str, object] = {
+            "model": model,
+            "generationConfig": {"responseModalities": ["TEXT"]},
+            "inputAudioTranscription": {},
         }
+        if cfg.hotwords or cfg.target_language:
+            instruction = "Transcribe the incoming audio verbatim with exact technical spelling."
+            if cfg.hotwords:
+                instruction += " Prefer these domain terms when phonetically plausible: " + ", ".join(
+                    cfg.hotwords
+                )
+            if cfg.target_language:
+                instruction = (
+                    f"Simultaneously transcribe and translate into {cfg.target_language}. "
+                    + instruction
+                )
+            setup_body["systemInstruction"] = {"parts": [{"text": instruction}]}
+
+        setup_msg = {"setup": setup_body}
 
         async with websockets.connect(ws_url, max_size=None) as ws:
             await ws.send(json.dumps(setup_msg))
@@ -87,12 +92,10 @@ class GeminiLiveAdapter:
                 async for chunk in chunks:
                     payload = {
                         "realtimeInput": {
-                            "mediaChunks": [
-                                {
-                                    "mimeType": f"audio/pcm;rate={chunk.sample_rate_hz}",
-                                    "data": base64.b64encode(chunk.pcm16le).decode("ascii"),
-                                }
-                            ]
+                            "audio": {
+                                "mimeType": f"audio/pcm;rate={chunk.sample_rate_hz}",
+                                "data": base64.b64encode(chunk.pcm16le).decode("ascii"),
+                            }
                         }
                     }
                     await ws.send(json.dumps(payload))
@@ -100,14 +103,24 @@ class GeminiLiveAdapter:
 
             sender_task = asyncio.create_task(_sender())
             cursor_ms = 0
+            saw_interim = False
             try:
                 async for raw in ws:
                     msg = json.loads(raw)
                     server_content = msg.get("serverContent") or {}
+                    interim_tx = server_content.get("interimInputTranscription") or {}
+                    if interim_tx.get("text"):
+                        saw_interim = True
+                        yield TranscriptEvent(
+                            kind="partial",
+                            text=interim_tx["text"],
+                            recv_monotonic_ns=time.perf_counter_ns(),
+                            audio_cursor_ms=cursor_ms,
+                        )
                     in_tx = server_content.get("inputTranscription") or {}
                     if in_tx.get("text"):
                         yield TranscriptEvent(
-                            kind="partial",
+                            kind="final" if saw_interim else "partial",
                             text=in_tx["text"],
                             recv_monotonic_ns=time.perf_counter_ns(),
                             audio_cursor_ms=cursor_ms,
@@ -122,7 +135,7 @@ class GeminiLiveAdapter:
                                 recv_monotonic_ns=time.perf_counter_ns(),
                                 audio_cursor_ms=cursor_ms,
                             )
-                    if server_content.get("turnComplete"):
+                    if server_content.get("turnComplete") or (saw_interim and in_tx.get("text")):
                         yield TranscriptEvent(
                             kind="eot",
                             text="",

@@ -489,7 +489,7 @@ class TestCloudAdaptersMocked(unittest.TestCase):
 
         outbound_json = [json.loads(str(m)) for m in ws.sent[1:]]
         self.assertTrue(
-            any("mediaChunks" in (m.get("realtimeInput") or {}) for m in outbound_json)
+            any("audio" in (m.get("realtimeInput") or {}) for m in outbound_json)
         )
         self.assertTrue(
             any((m.get("realtimeInput") or {}).get("audioStreamEnd") is True for m in outbound_json)

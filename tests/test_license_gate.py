@@ -50,6 +50,13 @@ class TestLicenseAndIsolationGate(unittest.TestCase):
                     )
 
     def test_no_private_paths_or_cross_repo_leaks(self) -> None:
+        gitignore_lines = {
+            line.strip()
+            for line in (REPO_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        }
+        self.assertIn(".env", gitignore_lines, ".env must remain gitignored")
+
         ignored_dirs = {".git", "__pycache__", ".build", ".swiftpm", ".venv", "node_modules", "dist"}
         for path in REPO_ROOT.rglob("*"):
             if not path.is_file():
@@ -57,13 +64,14 @@ class TestLicenseAndIsolationGate(unittest.TestCase):
             rel = path.relative_to(REPO_ROOT)
             if any(part in ignored_dirs for part in rel.parts) or rel.parts[0] == "tests":
                 continue
+            if rel.name == ".env" or (rel.name.startswith(".env.") and rel.name != ".env.example"):
+                continue
             if path.suffix in {".png", ".jpg", ".gif", ".wav", ".mp4"}:
                 continue
             content = path.read_text(encoding="utf-8", errors="ignore")
             for forbidden in BANNED_LEAK_STRINGS:
-                self.assertNotIn(
-                    forbidden,
-                    content,
+                self.assertFalse(
+                    forbidden in content,
                     f"Forbidden leak string `{forbidden}` found in {rel}",
                 )
 

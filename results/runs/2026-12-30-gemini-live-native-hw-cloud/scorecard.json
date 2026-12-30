@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-gemini-3.5-transcribe-live-native-hw",
+  "timestamp_utc": "2026-12-30T05:43:10Z",
+  "adapter_id": "gemini-live+native-hotwords",
+  "model_version": "gemini-3.5-transcribe-live+systemInstruction",
+  "mode": "cloud",
+  "transport": "direct-ws",
+  "license_tag": "proprietary",
+  "shipping_status": "proprietary-api",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "d424404",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "global-ws"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttft_ms": {
+        "count": 25,
+        "min_ms": 545.07,
+        "p50_ms": 1036.98,
+        "p95_ms": 1795.67,
+        "p99_ms": 1870.5,
+        "max_ms": 1878.78,
+        "mean_ms": 1084.91
+      },
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 1824.72,
+        "p50_ms": 3275.68,
+        "p95_ms": 5012.91,
+        "p99_ms": 5770.19,
+        "max_ms": 5990.16,
+        "mean_ms": 3398.57
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 4.95,
+        "ja": 4.51,
+        "zh": 5.29
+      },
+      "mer_pct": 5.0,
+      "chrf_pp": 89.62,
+      "layer1_pass_rate_pct": 96.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 56.0,
+      "biased_recall_pct": 56.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 116.38,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 38.1,
+      "normalized_edit_churn": 1.42
+    },
+    "track5_hardware": {
+      "device": "Cloud WebSocket (client: Apple M2 Pro)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 0.0,
+      "rtf": 0.273,
+      "rtfx": 3.66
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}
