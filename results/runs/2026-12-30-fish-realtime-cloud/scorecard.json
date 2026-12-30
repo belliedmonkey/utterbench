@@ -1,0 +1,99 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-fish-transcribe-stream-2-bare",
+  "timestamp_utc": "2026-12-30T07:13:19Z",
+  "adapter_id": "fish-realtime",
+  "model_version": "transcribe-stream-2",
+  "mode": "cloud",
+  "transport": "direct-ws",
+  "license_tag": "proprietary",
+  "shipping_status": "proprietary-api",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "a6a8469",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "fish-global-ws"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttft_ms": {
+        "count": 25,
+        "min_ms": 474.04,
+        "p50_ms": 857.2,
+        "p95_ms": 1496.06,
+        "p99_ms": 1637.58,
+        "max_ms": 1676.77,
+        "mean_ms": 892.72
+      },
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 2133.08,
+        "p50_ms": 3998.6,
+        "p95_ms": 6254.63,
+        "p99_ms": 7135.76,
+        "max_ms": 7386.16,
+        "mean_ms": 4168.94
+      },
+      "eot": {
+        "eager_eot_events": 54,
+        "turn_resumed_false_cutoffs": 27,
+        "false_cutoff_rate_pct": 50.0
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 6.44,
+        "ja": 3.74,
+        "zh": 3.28
+      },
+      "mer_pct": 4.63,
+      "chrf_pp": 86.13,
+      "layer1_pass_rate_pct": 92.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 57.0,
+      "biased_recall_pct": 57.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false,
+      "native_hotword_note": "Fish Audio transcribe-stream-2 exposes no native hotword list parameter."
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 68.25,
+      "normalized_edit_churn": 0.55
+    },
+    "track5_hardware": {
+      "device": "Cloud WebSocket Fish Audio MessagePack (client: Apple M2 Pro)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 0.0,
+      "rtf": 0.3348,
+      "rtfx": 2.99
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}

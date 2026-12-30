@@ -580,9 +580,16 @@ class TestCloudAdaptersMocked(unittest.TestCase):
 
         msgpack_mod = _make_fake_msgpack_module()
         inbound_frames = [
-            msgpack_mod.packb({"event": "draft", "text": "check sema glue tide"}),
-            msgpack_mod.packb({"event": "transcript", "text": "Check sema glue tide in snow flake"}),
-            msgpack_mod.packb({"event": "finish"}),
+            msgpack_mod.packb({"type": "session_started", "session_id": "s_test"}),
+            msgpack_mod.packb({"type": "draft", "text": "check sema glue tide", "audio_ms": 120}),
+            msgpack_mod.packb(
+                {
+                    "type": "committed",
+                    "text": "Check sema glue tide in snow flake",
+                    "audio_end_ms": 200,
+                }
+            ),
+            msgpack_mod.packb({"type": "session_done", "stats": {"turns": 1}}),
         ]
         ws_mod, calls = _make_fake_websockets_module(lambda _u, _kw: inbound_frames)
 
@@ -621,12 +628,15 @@ class TestCloudAdaptersMocked(unittest.TestCase):
         self.assertEqual(kwargs["additional_headers"]["model"], "transcribe-stream-2")
 
         decoded_sent = [msgpack_mod.unpackb(m, raw=False) for m in ws.sent]
+        self.assertEqual(decoded_sent[0]["type"], "config")
         self.assertEqual(
-            decoded_sent[0],
-            {"event": "start", "request": {"language": "en", "sample_rate": 16000}},
+            decoded_sent[0]["audio"],
+            {"format": "pcm_s16le", "sample_rate": 16000, "channels": 1},
         )
-        self.assertTrue(any(f.get("event") == "audio" and isinstance(f.get("audio"), bytes) for f in decoded_sent))
-        self.assertEqual(decoded_sent[-1], {"event": "stop"})
+        self.assertTrue(
+            any(f.get("type") == "audio" and isinstance(f.get("data"), bytes) for f in decoded_sent)
+        )
+        self.assertEqual(decoded_sent[-1], {"type": "audio_done"})
 
         self.assertEqual([e.kind for e in raw_events], ["partial", "final", "eot"])
         self.assertEqual(raw_events[1].text, "Check sema glue tide in snow flake")

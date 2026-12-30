@@ -61,31 +61,40 @@ class FishRealtimeAdapter:
         url = "wss://api.fish.audio/v1/asr/realtime"
 
         async with websockets.connect(url, additional_headers=headers) as ws:
-            start_frame = msgpack.packb(
-                {"event": "start", "request": {"language": cfg.language, "sample_rate": 16000}}
+            config_frame = msgpack.packb(
+                {
+                    "type": "config",
+                    "audio": {
+                        "format": "pcm_s16le",
+                        "sample_rate": 16000,
+                        "channels": 1,
+                    },
+                    "turn_detection": {"mode": "auto", "eager": True},
+                    "results": {"drafts": True, "diarize": False},
+                }
             )
-            await ws.send(start_frame)
+            await ws.send(config_frame)
 
             async def _sender() -> None:
                 async for chunk in chunks:
-                    await ws.send(msgpack.packb({"event": "audio", "audio": chunk.pcm16le}))
-                await ws.send(msgpack.packb({"event": "stop"}))
+                    await ws.send(msgpack.packb({"type": "audio", "data": chunk.pcm16le}))
+                await ws.send(msgpack.packb({"type": "audio_done"}))
 
             sender_task = asyncio.create_task(_sender())
-            cursor_ms = 0
             try:
                 async for raw in ws:
                     msg = msgpack.unpackb(raw, raw=False) if isinstance(raw, bytes) else {}
-                    ev = msg.get("event")
-                    text = str(msg.get("text") or "")
-                    if ev == "draft" and text:
+                    ev_type = str(msg.get("type") or "")
+                    text = str(msg.get("text") or "").strip()
+                    cursor_ms = int(msg.get("audio_end_ms") or msg.get("audio_ms") or 0)
+                    if ev_type == "draft" and text:
                         yield TranscriptEvent(
                             kind="partial",
                             text=text,
                             recv_monotonic_ns=time.perf_counter_ns(),
                             audio_cursor_ms=cursor_ms,
                         )
-                    elif ev == "transcript" and text:
+                    elif ev_type == "committed" and text:
                         yield TranscriptEvent(
                             kind="final",
                             text=text,
@@ -98,7 +107,7 @@ class FishRealtimeAdapter:
                             recv_monotonic_ns=time.perf_counter_ns(),
                             audio_cursor_ms=cursor_ms,
                         )
-                    elif ev in {"finish", "error"}:
+                    elif ev_type in {"session_done", "error"}:
                         break
             finally:
                 sender_task.cancel()
