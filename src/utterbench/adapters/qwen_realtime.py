@@ -1,8 +1,9 @@
-"""QwenCloud / Alibaba DashScope Realtime WebSocket adapter (Qwen3-ASR / Paraformer / Gummy)."""
+"""QwenCloud / Alibaba DashScope Realtime WebSocket adapter (`qwen3-asr-flash-realtime`)."""
 
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 import time
@@ -18,7 +19,7 @@ from utterbench.adapters.base import (
 
 
 class QwenRealtimeAdapter:
-    """Full-duplex WebSocket streaming adapter for DashScope Model Studio ASR & translation."""
+    """Full-duplex WebSocket streaming adapter for DashScope `qwen3-asr-flash-realtime`."""
 
     id = "qwen-realtime"
     capabilities = AdapterCapabilities(
@@ -27,16 +28,16 @@ class QwenRealtimeAdapter:
         supports_partials=True,
         supports_hotwords=True,
         supports_eot=True,
-        supports_translation=True,
+        supports_translation=False,
         license_tag="proprietary",
         shipping_status="proprietary-api",
     )
 
-    def __init__(self, model: str = "paraformer-realtime-v2") -> None:
+    def __init__(self, model: str = "qwen3-asr-flash-realtime") -> None:
         self._default_model = model
         self._api_key: str | None = None
         self._ws_url = os.environ.get(
-            "DASHSCOPE_WS_URL", "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference"
+            "DASHSCOPE_WS_URL", "wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime"
         )
 
     async def warmup(self, cfg: RunConfig) -> None:
@@ -56,80 +57,96 @@ class QwenRealtimeAdapter:
             await self.warmup(cfg)
 
         model = cfg.model or self._default_model
-        task_id = uuid.uuid4().hex
-        headers = {"Authorization": f"Bearer {self._api_key}"}
-
-        params: dict[str, object] = {
-            "format": "pcm",
-            "sample_rate": 16000,
-            "disfluency_removal_enabled": False,
+        base_url = self._ws_url.rstrip("/")
+        url = f"{base_url}?model={model}" if "model=" not in base_url else base_url
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "OpenAI-Beta": "realtime=v1",
         }
-        if cfg.extra.get("vocabulary_id"):
-            params["vocabulary_id"] = cfg.extra["vocabulary_id"]
+
+        transcription_cfg: dict[str, object] = {}
         if cfg.hotwords:
-            params["corpus"] = {"text": ", ".join(cfg.hotwords)}
-        if cfg.target_language:
-            params["translation_enabled"] = True
-            params["translation_target_languages"] = [cfg.target_language]
+            transcription_cfg["corpus"] = {"text": ", ".join(cfg.hotwords)}
 
-        run_task = {
-            "header": {
-                "action": "run-task",
-                "task_id": task_id,
-                "streaming": "duplex",
-            },
-            "payload": {
-                "task_group": "audio",
-                "task": "asr",
-                "function": "recognition",
-                "model": model,
-                "parameters": params,
-                "input": {},
+        use_server_vad = bool(cfg.extra.get("server_vad", True))
+        turn_detection: dict[str, object] | None = (
+            {"type": "server_vad", "threshold": 0.2, "silence_duration_ms": 800}
+            if use_server_vad
+            else None
+        )
+
+        session_update = {
+            "event_id": f"evt_{uuid.uuid4().hex[:12]}",
+            "type": "session.update",
+            "session": {
+                "modalities": ["text"],
+                "input_audio_format": "pcm",
+                "sample_rate": 16000,
+                "input_audio_transcription": transcription_cfg,
+                "turn_detection": turn_detection,
             },
         }
 
-        async with websockets.connect(self._ws_url, additional_headers=headers) as ws:
-            await ws.send(json.dumps(run_task))
+        async with websockets.connect(url, additional_headers=headers) as ws:
+            await ws.send(json.dumps(session_update))
 
             async def _sender() -> None:
                 async for chunk in chunks:
-                    await ws.send(chunk.pcm16le)
-                finish_task = {
-                    "header": {
-                        "action": "finish-task",
-                        "task_id": task_id,
-                        "streaming": "duplex",
-                    },
-                    "payload": {"input": {}},
-                }
-                await ws.send(json.dumps(finish_task))
+                    await ws.send(
+                        json.dumps(
+                            {
+                                "type": "input_audio_buffer.append",
+                                "audio": base64.b64encode(chunk.pcm16le).decode("ascii"),
+                            }
+                        )
+                    )
+                if use_server_vad:
+                    # Append 1s trailing silence so server_vad flushes the final turn cleanly.
+                    silence_b64 = base64.b64encode(b"\x00" * 6400).decode("ascii")
+                    for _ in range(5):
+                        await ws.send(
+                            json.dumps(
+                                {
+                                    "type": "input_audio_buffer.append",
+                                    "audio": silence_b64,
+                                }
+                            )
+                        )
+                else:
+                    await ws.send(json.dumps({"type": "input_audio_buffer.commit"}))
+                await ws.send(json.dumps({"type": "session.finish"}))
 
             sender_task = asyncio.create_task(_sender())
+            cursor_ms = 0
             try:
                 async for raw in ws:
                     msg = json.loads(raw)
-                    ev_type = (msg.get("header") or {}).get("event")
-                    if ev_type == "result-generated":
-                        output = (msg.get("payload") or {}).get("output") or {}
-                        sentence = output.get("sentence") or {}
-                        text = sentence.get("text", "")
-                        is_end = bool(sentence.get("sentence_end"))
-                        cursor = int(sentence.get("end_time") or 0)
-                        if text:
+                    ev_type = str(msg.get("type") or "")
+                    if ev_type == "conversation.item.input_audio_transcription.text":
+                        live_text = f"{msg.get('text') or ''}{msg.get('stash') or ''}".strip()
+                        if live_text:
                             yield TranscriptEvent(
-                                kind="final" if is_end else "partial",
-                                text=text,
+                                kind="partial",
+                                text=live_text,
                                 recv_monotonic_ns=time.perf_counter_ns(),
-                                audio_cursor_ms=cursor,
+                                audio_cursor_ms=cursor_ms,
                             )
-                        if is_end:
+                    elif ev_type == "conversation.item.input_audio_transcription.completed":
+                        final_text = str(msg.get("transcript") or "").strip()
+                        if final_text:
+                            yield TranscriptEvent(
+                                kind="final",
+                                text=final_text,
+                                recv_monotonic_ns=time.perf_counter_ns(),
+                                audio_cursor_ms=cursor_ms,
+                            )
                             yield TranscriptEvent(
                                 kind="eot",
                                 text="",
                                 recv_monotonic_ns=time.perf_counter_ns(),
-                                audio_cursor_ms=cursor,
+                                audio_cursor_ms=cursor_ms,
                             )
-                    elif ev_type in {"task-finished", "task-failed"}:
+                    elif ev_type in {"session.finished", "error"}:
                         break
             finally:
                 sender_task.cancel()

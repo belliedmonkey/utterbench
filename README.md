@@ -18,29 +18,36 @@ UtterBench is an **Apache-2.0**, zero-GPL evaluation harness and reproducible pu
 
 ---
 
-## Live Apple Silicon Findings (Apple M2 Pro · 16 GB · macOS 27.0)
+## Live Benchmark Findings: 5 Local Apple M2 Pro Engines vs. 3 Cloud Streaming APIs
 
-> **Interactive Pareto Leaderboard**: https://belliedmonkey.github.io/utterbench/
+> **Interactive Pareto Leaderboard (20 verified scorecards)**: https://belliedmonkey.github.io/utterbench/
 >
-> All 5 on-device engines below were evaluated on the exact same pinned audio suites:
+> All **8 real engines** (5 local on Apple M2 Pro 16 GB / macOS 27.0 + 3 live cloud WebSocket streams) were evaluated on the exact same pinned audio suites:
 > - **Track 2 (Real Human Speech)**: 25 clips from `google/fleurs` (`CC-BY-4.0`: `en_us`, `cmn_hans_cn`, `ja_jp`)
-> - **Track 3 (`Deck-30` Multi-Accent Hotwords)**: 10 technical/bilingual clips (`en_IN`, `en_GB`, `en_IE`, `en_AU`, `en_ZA`, `en_US`, `zh_CN`; 100 target domain terms + 200 distractor hotwords)
-> - **GSREval Non-Speech Gate**: 3 deterministic `CC0` probes (`silence_3s.wav`, `pink_noise_3s.wav`, `room_tone_clicks_3s.wav`) with **no external VAD**
+> - **Track 3 (`Deck-30` Multi-Accent Hotwords)**: 10 technical/bilingual clips (`en_IN`, `en_GB`, `en_IE`, `en_AU`, `en_ZA`, `en_US`, `zh_CN`; 100 target domain terms + 200 distractor hotwords to catch false positives)
+> - **Track 4 (Streaming Caption Flicker)**: Partial-to-final prefix rewrite rate & normalized edit churn across live WebSocket streams
+> - **GSREval Non-Speech Gate**: 3 deterministic `CC0` probes (`silence_3s.wav`, `pink_noise_3s.wav`, `room_tone_clicks_3s.wav`)
 
-| Engine (On-Device M2 Pro & Cloud WS) | Mode / License | FLEURS Human MER (EN / ZH / JA) | Deck-30 Bare Recall | Deck-30 + Phonetic Rerank (`ΔRecall`, `P95 ΔLat`, `FP`) | Speed (`RTFx`) / TTFT | Peak Memory | Non-Speech `GSREval HTR` |
-|---|---|---:|---:|---|---:|---:|---|
-| **Gemini 3.5 Transcribe Live** *(Cloud WS)* | Cloud · Proprietary | **5.00%** (`4.95 / 5.29 / 4.51`) | **56.0%** | **75.0%** (`+19.0%`, `+13.16 ms`, `FP=0`) | TTFT `1,037 ms` · Flicker `38.1%` | Cloud | **0.0% PASS** |
-| **Qwen3-ASR 1.7B-8bit (MLX)** | Local · Apache-2.0 | 5.05% (`7.13 / 3.50 / 4.00`) | 51.0% | **77.0%** (`+26.0%`, `+8.70 ms`, `FP=0`) | 17.58× | 2,540.8 MB | **100.0% FAIL** (`"Okay."`) |
-| **Whisper Large v3 Turbo Q5** | Local · MIT | 6.51% (`7.75 / 7.02 / 2.98`) | 37.0% | **78.0%** (`+41.0%`, `+7.19 ms`, `FP=0`) | 7.80× | 829.2 MB | **100.0% FAIL** (`"you"`, `"..."`, `"."`) |
-| **Parakeet TDT 0.6B v3 Q8** *(EN)* | Local · CC-BY-4.0 | 7.60% (`en: 7.60`) | 35.7% | **71.4%** (`+35.7%`, `+7.45 ms`, `FP=0`) | 13.01× | 741.5 MB | **0.0% PASS** |
-| **Qwen3-ASR 0.6B-4bit (MLX)** | Local · Apache-2.0 | 7.61% (`7.10 / 5.08 / 13.72`) | 32.0% | **71.0%** (`+39.0%`, `+9.04 ms`, `FP=0`) | **41.57×** | 878.8 MB | **100.0% FAIL** (`"The."`) |
-| **Apple SpeechAnalyzer** *(ANE)* | Local · OS Native | 9.16% (`13.23 / 7.08 / 5.16`) | 14.0% | **62.0%** (`+48.0%`, `+6.75 ms`, `FP=1`) | 32.85× | **7.3 MB** | **0.0% PASS** |
+| Engine (On-Device M2 Pro & Live Cloud WS) | Mode / Transport / License | FLEURS Human MER (EN / ZH / JA) | Deck-30 Bare | Deck-30 Native API (`ΔRecall`, `FP`) | Deck-30 + Phonetic (`ΔRecall`, `P95 ΔLat`, `FP`) | Speed / Streaming `TTFT P50` & Flicker | Non-Speech `GSREval HTR` |
+|---|---|---:|---:|---|---|---|---|
+| **Gemini 3.5 Transcribe Live** | Cloud · `direct-ws` · Proprietary | **5.00%** (`4.95 / 5.29 / 4.51`) | 56.0% | 56.0% (`+0.0%`, `FP=0`) | **75.0%** (`+19.0%`, `+13.16 ms`, `FP=0`) | `TTFT 1,037 ms` · Flicker `38.1%` (`churn 1.42`) | **0.0% PASS** |
+| **Qwen3-ASR 1.7B-8bit (MLX)** | Local · `in-process` · Apache-2.0 | 5.05% (`7.13 / 3.50 / 4.00`) | 51.0% | — | **77.0%** (`+26.0%`, `+8.70 ms`, `FP=0`) | `17.58×` · `2,540.8 MB` | **100.0% FAIL** (`"Okay."`) |
+| **ElevenLabs Scribe v2 Realtime** | Cloud · `openrouter-proxy` · Proprietary | 5.12% (`6.44 / 4.57 / 3.58`) | **58.0%** | *Rejected* (`update_keyterms` unsupported) | **83.0%** (`+25.0%`, `+14.03 ms`, `FP=0`) | `TTFT 647 ms` · Flicker `53.9%` (`churn 0.36`) | **0.0% PASS** |
+| **Qwen3-ASR-Flash-Realtime** | Cloud · `direct-ws` · Proprietary | 5.58% (`8.12 / 3.50 / 4.65`) | 48.0% | **87.0%** (`+39.0%`, **⚠ `FP=21` echo!**) | **70.0%** (`+22.0%`, `+18.63 ms`, `FP=0`) | `TTFT 498 ms` · Flicker **`15.4%`** (`churn 0.17`) | **0.0% PASS** (`server_vad`) |
+| **Whisper Large v3 Turbo Q5** | Local · `local-cli` · MIT | 6.51% (`7.75 / 7.02 / 2.98`) | 37.0% | 74.0% (`+37.0%`, `+47.7 ms`, `FP=0`) | **78.0%** (`+41.0%`, `+7.19 ms`, `FP=0`) | `7.80×` · `829.2 MB` | **100.0% FAIL** (`"you"`, `"..."`, `"."`) |
+| **Parakeet TDT 0.6B v3 Q8** *(EN)* | Local · `local-cli` · CC-BY-4.0 | 7.60% (`en: 7.60`) | 35.7% | — | **71.4%** (`+35.7%`, `+7.45 ms`, `FP=0`) | `13.01×` · `741.5 MB` | **0.0% PASS** |
+| **Qwen3-ASR 0.6B-4bit (MLX)** | Local · `in-process` · Apache-2.0 | 7.61% (`7.10 / 5.08 / 13.72`) | 32.0% | — | **71.0%** (`+39.0%`, `+9.04 ms`, `FP=0`) | **`41.57×`** · `878.8 MB` | **100.0% FAIL** (`"The."`) |
+| **Apple SpeechAnalyzer** *(ANE)* | Local · `local-cli` · OS Native | 9.16% (`13.23 / 7.08 / 5.16`) | 14.0% | 14.0% (`+0.0%`, `FP=0`) | **62.0%** (`+48.0%`, `+6.75 ms`, `FP=1`) | `32.85×` · **`7.3 MB`** | **0.0% PASS** |
 
-### Four Surprising Empirical Takeaways
-1. **Both Apple's `AnalysisContext.contextualStrings` and Google's `gemini-3.5-transcribe-live` `systemInstruction` moved Deck-30 recall by `+0.00%`** (`14.0% → 14.0%` and `56.0% → 56.0%` across 100 terms), whereas UtterBench's pure-CPU phonetic reranker + glued-term splitter lifted all 6 local & cloud engines by **`+19.0%` to `+48.0%`** in **`6.8–13.2 ms` P95**.
-2. **Post-ASR phonetic biasing beat Whisper's native `--prompt` while adding 6.6× less latency**: Whisper `--prompt` lifted recall `+37.0%` (`37.0% → 74.0%`) at `+47.65 ms` extra latency, while UtterBench's pure-CPU phonetic layer achieved **`+41.0%` (`37.0% → 78.0%`, `0` false positives on 200 distractors) in `+7.19 ms`**.
-3. **Cloud streaming caption flicker is real**: `Gemini 3.5 Transcribe Live` led human EN/ZH/JA accuracy (`5.00%` MER, beating local `Qwen3-ASR 1.7B` by `0.05%`) with `0.0%` silence hallucination, yet **38.1% of its live interim updates rewrote previously shown prefixes** (`normalized edit churn = 1.42`, `TTFT P50 = 1,037 ms`).
-4. **Every local autoregressive decoder hallucinated on 100% of raw non-speech probes**: without an upstream VAD gate, Whisper Turbo emitted `"you"` on digital silence, Qwen3-ASR 0.6B emitted `"The."`, and Qwen3-ASR 1.7B emitted `"Okay."`. By contrast, `Gemini 3.5 Transcribe Live`, `Parakeet TDT v3`, and `Apple SpeechAnalyzer` stayed cleanly at **`GSREval HTR = 0.0%`**.
+### Five Surprising Empirical Takeaways
+1. **The Native Hotword Illusion (No-Ops vs. Catastrophic Prompt Regurgitation)**:
+   - Both Apple's `AnalysisContext.contextualStrings` and Google's `gemini-3.5-transcribe-live` `systemInstruction` moved Deck-30 recall by **`+0.00%`** (`14% → 14%` and `56% → 56%`), and ElevenLabs via OpenRouter rejected `update_keyterms` outright.
+   - Alibaba's `qwen3-asr-flash-realtime` `corpus.text` delivered a huge **`+39.0%`** recall jump (`48% → 87%`), **but suffered catastrophic prompt-echo hallucination (`FP = 21`, precision `80.6%`)**: on `fintech_trading_05`, it regurgitated **all 20 unspoken distractor terms from `corpus.text` verbatim** at the end of the transcript (`..., TWAP, Clearstream, SOFR, Basel III, EMIR, DORA, PSD2, OpenBanking, FedNow, CHIPS, Bloomberg BPIPE, Refinitiv, Murex, Calypso, Kdb+, Solace, DarkPool, OrderBook, RiskEngine, CME Globex.`).
+   - By contrast, UtterBench's deterministic pure-CPU `PhoneticHotwordCorrector` lifted **all 8 local & cloud engines by `+19.0%` to `+48.0%` in `6.8–18.6 ms` P95 with `0` false positives on 7 of 8 engines**—taking ElevenLabs Scribe v2 Realtime to the overall zero-FP high of **`83.0%`** and beating Whisper's own `--prompt` (`78%` in `7.2 ms` vs. `74%` in `47.7 ms`).
+2. **Real Cloud Streaming Flicker Diverges by 3.5×**: Across live WebSockets, `Qwen3-ASR-Flash-Realtime` had the fastest `TTFT P50` (`498 ms`) and lowest partial rewrite flicker (**`15.4%`**, `churn 0.17`); `Gemini 3.5 Transcribe Live` had **`38.1%`** flicker with heavy whole-clause rewrites (`churn 1.42`, `TTFT 1,037 ms`); `ElevenLabs Scribe v2 Realtime` (via OpenRouter proxy) had the highest rewrite frequency (**`53.9%`**) with small incremental churn (`0.36`, `TTFT 647 ms`).
+3. **On-Device Accuracy Has Virtually Caught Up to Cloud**: Local `Qwen3-ASR 1.7B-8bit (MLX)` hit **`5.05%` MER** across real human EN/ZH/JA speech—within **`0.05%`** of cloud #1 `Gemini 3.5 Transcribe Live` (`5.00%`) and ahead of `ElevenLabs Scribe v2` (`5.12%`) and cloud `Qwen3-ASR-Flash-Realtime` (`5.58%`), with zero network jitter.
+4. **Every Local Autoregressive Decoder Hallucinated on 100% of Raw Non-Speech Probes**: Without an upstream VAD gate, Whisper Turbo emitted `"you"`, Qwen3-ASR 0.6B emitted `"The."`, and Qwen3-ASR 1.7B emitted `"Okay."` on digital silence. Meanwhile all 3 cloud streaming APIs (with server VAD/gating), `Parakeet TDT v3`, and `Apple SpeechAnalyzer` stayed strictly at **`GSREval HTR = 0.0%`**.
+5. **Every Cloud Provider Has a Different Best-Fit Language**: `Gemini 3.5 Transcribe Live` led English (`4.95%`), `ElevenLabs Scribe v2 Realtime` led Japanese (`3.58%`), and `Qwen3-ASR` (both local 1.7B and cloud Flash-Realtime) led Mandarin (`3.50%`).
 
 ---
 

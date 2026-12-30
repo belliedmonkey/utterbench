@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-qwen3-asr-flash-realtime-bare",
+  "timestamp_utc": "2026-12-30T06:14:46Z",
+  "adapter_id": "qwen-realtime",
+  "model_version": "qwen3-asr-flash-realtime",
+  "mode": "cloud",
+  "transport": "direct-ws",
+  "license_tag": "proprietary",
+  "shipping_status": "proprietary-api",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "0a87fa9",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "ap-southeast-1"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttft_ms": {
+        "count": 25,
+        "min_ms": 363.23,
+        "p50_ms": 498.22,
+        "p95_ms": 950.9,
+        "p99_ms": 1061.53,
+        "max_ms": 1095.9,
+        "mean_ms": 585.48
+      },
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 1424.09,
+        "p50_ms": 2282.52,
+        "p95_ms": 3362.53,
+        "p99_ms": 3887.03,
+        "max_ms": 4031.81,
+        "mean_ms": 2354.58
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 8.12,
+        "ja": 4.65,
+        "zh": 3.5
+      },
+      "mer_pct": 5.58,
+      "chrf_pp": 87.91,
+      "layer1_pass_rate_pct": 76.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 48.0,
+      "biased_recall_pct": 48.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 15.38,
+      "normalized_edit_churn": 0.17
+    },
+    "track5_hardware": {
+      "device": "Cloud WebSocket DashScope Intl (client: Apple M2 Pro)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 0.0,
+      "rtf": 0.1891,
+      "rtfx": 5.29
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}

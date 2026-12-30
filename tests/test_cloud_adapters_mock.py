@@ -506,35 +506,21 @@ class TestCloudAdaptersMocked(unittest.TestCase):
                 asyncio.run(adapter.warmup(RunConfig()))
 
         server_msgs = [
+            json.dumps({"type": "session.created", "session": {"model": "qwen3-asr-flash-realtime"}}),
             json.dumps(
                 {
-                    "header": {"event": "result-generated"},
-                    "payload": {
-                        "output": {
-                            "sentence": {
-                                "text": "check semaglutide",
-                                "sentence_end": False,
-                                "end_time": 120,
-                            }
-                        }
-                    },
+                    "type": "conversation.item.input_audio_transcription.text",
+                    "text": "check ",
+                    "stash": "semaglutide",
                 }
             ),
             json.dumps(
                 {
-                    "header": {"event": "result-generated"},
-                    "payload": {
-                        "output": {
-                            "sentence": {
-                                "text": "Check Semaglutide in Snowflake",
-                                "sentence_end": True,
-                                "end_time": 200,
-                            }
-                        }
-                    },
+                    "type": "conversation.item.input_audio_transcription.completed",
+                    "transcript": "Check Semaglutide in Snowflake",
                 }
             ),
-            json.dumps({"header": {"event": "task-finished"}}),
+            json.dumps({"type": "session.finished"}),
         ]
         ws_mod, calls = _make_fake_websockets_module(lambda _u, _kw: server_msgs)
 
@@ -542,8 +528,7 @@ class TestCloudAdaptersMocked(unittest.TestCase):
             cfg = RunConfig(
                 language="en",
                 hotwords=self.hotwords,
-                target_language="zh",
-                extra={"vocabulary_id": "vocab-deck30"},
+                extra={"server_vad": False},
             )
             await adapter.warmup(cfg)
             from utterbench.runner.streamer import stream_pcm_bytes
@@ -563,29 +548,28 @@ class TestCloudAdaptersMocked(unittest.TestCase):
             events = asyncio.run(_run())
 
         self.assertEqual(len(calls), 1)
-        _url, kwargs, ws = calls[0]
+        url, kwargs, ws = calls[0]
+        self.assertIn("model=qwen3-asr-flash-realtime", url)
         self.assertEqual(
             kwargs["additional_headers"]["Authorization"], "Bearer fake-dashscope-key"
         )
+        self.assertEqual(kwargs["additional_headers"]["OpenAI-Beta"], "realtime=v1")
 
-        run_task = json.loads(str(ws.sent[0]))
-        self.assertEqual(run_task["header"]["action"], "run-task")
-        params = run_task["payload"]["parameters"]
-        self.assertEqual(params["vocabulary_id"], "vocab-deck30")
-        self.assertEqual(params["corpus"], {"text": ", ".join(self.hotwords)})
-        self.assertTrue(params["translation_enabled"])
-        self.assertEqual(params["translation_target_languages"], ["zh"])
+        sess_upd = json.loads(str(ws.sent[0]))
+        self.assertEqual(sess_upd["type"], "session.update")
+        self.assertEqual(
+            sess_upd["session"]["input_audio_transcription"]["corpus"],
+            {"text": ", ".join(self.hotwords)},
+        )
 
-        binary_chunks = [m for m in ws.sent[1:] if isinstance(m, bytes)]
-        self.assertGreaterEqual(len(binary_chunks), 2)
-        finish_msg = json.loads(str(ws.sent[-1]))
-        self.assertEqual(finish_msg["header"]["action"], "finish-task")
-        self.assertEqual(finish_msg["header"]["task_id"], run_task["header"]["task_id"])
+        outbound_types = [json.loads(str(m))["type"] for m in ws.sent[1:]]
+        self.assertIn("input_audio_buffer.append", outbound_types)
+        self.assertIn("input_audio_buffer.commit", outbound_types)
+        self.assertEqual(outbound_types[-1], "session.finish")
 
         self.assertEqual([e.kind for e in events], ["partial", "final", "eot"])
-        self.assertEqual(events[0].audio_cursor_ms, 120)
+        self.assertEqual(events[0].text, "check semaglutide")
         self.assertEqual(events[1].text, "Check Semaglutide in Snowflake")
-        self.assertEqual(events[2].audio_cursor_ms, 200)
 
     def test_fish_realtime_msgpack_handshake_events_and_phonetic_wrapper(self) -> None:
         adapter = FishRealtimeAdapter()
@@ -660,16 +644,17 @@ class TestCloudAdaptersMocked(unittest.TestCase):
 
         def _server_messages(_url: str, _kw: dict[str, Any]) -> list[str | bytes]:
             return [
+                json.dumps({"message_type": "session_started", "session_id": "test-sess"}),
                 json.dumps(
                     {
-                        "type": "response.audio_transcript.delta",
-                        "delta": "Check Semaglutide",
+                        "message_type": "partial_transcript",
+                        "text": "Check Semaglutide",
                     }
                 ),
                 json.dumps(
                     {
-                        "type": "conversation.item.input_audio_transcription.completed",
-                        "transcript": "Check Semaglutide and FHIR in Snowflake",
+                        "message_type": "committed_transcript",
+                        "text": "Check Semaglutide and FHIR in Snowflake",
                     }
                 ),
             ]
@@ -699,13 +684,11 @@ class TestCloudAdaptersMocked(unittest.TestCase):
             self.assertEqual(
                 kwargs["additional_headers"]["Authorization"], "Bearer fake-openrouter-key"
             )
-            session_update = json.loads(str(ws.sent[0]))
-            self.assertEqual(session_update["type"], "session.update")
-            for term in self.hotwords:
-                self.assertIn(term, session_update["session"]["instructions"])
-            outbound_types = [json.loads(str(m))["type"] for m in ws.sent[1:]]
-            self.assertIn("input_audio_buffer.append", outbound_types)
-            self.assertEqual(outbound_types[-1], "input_audio_buffer.commit")
+            outbound_msgs = [json.loads(str(m)) for m in ws.sent]
+            self.assertGreaterEqual(len(outbound_msgs), 2)
+            self.assertEqual(outbound_msgs[0]["message_type"], "input_audio_chunk")
+            self.assertFalse(outbound_msgs[0]["commit"])
+            self.assertTrue(outbound_msgs[-1]["commit"])
 
             # Also verify scorecard emitted via run_adapter_suite preserves transparent proxy tag.
             suite_res = asyncio.run(
