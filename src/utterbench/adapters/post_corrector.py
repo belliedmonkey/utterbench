@@ -11,6 +11,7 @@ import re
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from functools import lru_cache
 
 from utterbench.adapters.base import (
     AdapterCapabilities,
@@ -22,10 +23,13 @@ from utterbench.adapters.base import (
 
 # Tokenizes Latin/alphanumeric spans (preserving exact byte offsets in mixed CJK/English text).
 _LATIN_SPAN_RE = re.compile(r"[0-9A-Za-z]+(?:[\-\+\.'][0-9A-Za-z]+|\+\+)*")
+_COMPACT_RE = re.compile(r"[^0-9a-z]+")
+_DIGITS_RE = re.compile(r"\d+")
+_SEP_RE = re.compile(r"[\s\-/]+")
 
 
 def _compact(text: str) -> str:
-    return re.sub(r"[^0-9a-z]+", "", text.lower())
+    return _COMPACT_RE.sub("", text.lower())
 
 
 def phonetic_skeleton(text: str) -> str:
@@ -120,8 +124,46 @@ def _sim(a: str, b: str) -> float:
 class _CompiledHotword:
     canonical: str
     compact: str
+    compact_len: int
     skeleton: str
+    skel_len: int
+    digits: tuple[str, ...]
     max_words: int
+
+
+@lru_cache(maxsize=64)
+def _compile_hotword_table(
+    hotwords: tuple[str, ...],
+) -> tuple[tuple[_CompiledHotword, ...], int, dict[str, str], dict[str, tuple[str, str]]]:
+    compiled: list[_CompiledHotword] = []
+    for hw in hotwords:
+        comp = _compact(hw)
+        if not comp:
+            continue
+        skel = phonetic_skeleton(hw)
+        words = max(len(_LATIN_SPAN_RE.findall(hw)), 1)
+        compiled.append(
+            _CompiledHotword(
+                canonical=hw,
+                compact=comp,
+                compact_len=len(comp),
+                skeleton=skel,
+                skel_len=len(skel),
+                digits=tuple(_DIGITS_RE.findall(comp)),
+                max_words=min(words + 2, 5),
+            )
+        )
+    max_ngram = max((c.max_words for c in compiled), default=1)
+    by_compact = {c.compact: c.canonical for c in compiled}
+    glued_pairs: dict[str, tuple[str, str]] = {}
+    for a in compiled:
+        if a.compact_len < 3:
+            continue
+        for b in compiled:
+            if b.compact_len < 3 or a.canonical == b.canonical:
+                continue
+            glued_pairs[a.compact + b.compact] = (a.canonical, b.canonical)
+    return tuple(compiled), max_ngram, by_compact, glued_pairs
 
 
 @dataclass(frozen=True)
@@ -142,30 +184,12 @@ class PhoneticHotwordCorrector:
     ) -> None:
         self.threshold = threshold
         self.short_term_threshold = short_term_threshold
-        self._compiled: list[_CompiledHotword] = []
-        for hw in hotwords:
-            comp = _compact(hw)
-            if not comp:
-                continue
-            words = max(len(_LATIN_SPAN_RE.findall(hw)), 1)
-            self._compiled.append(
-                _CompiledHotword(
-                    canonical=hw,
-                    compact=comp,
-                    skeleton=phonetic_skeleton(hw),
-                    max_words=min(words + 2, 5),
-                )
-            )
-        self._max_ngram = max((c.max_words for c in self._compiled), default=1)
-        # Precompute compact lookup for adjacent-hotword gluing (e.g. `FHIRHL 7` -> `FHIR HL7`).
-        self._by_compact: dict[str, str] = {c.compact: c.canonical for c in self._compiled}
-        self._glued_pairs: dict[str, tuple[str, str]] = {}
-        for a in self._compiled:
-            for b in self._compiled:
-                if a.canonical == b.canonical:
-                    continue
-                if len(a.compact) >= 3 and len(b.compact) >= 3:
-                    self._glued_pairs[a.compact + b.compact] = (a.canonical, b.canonical)
+        (
+            self._compiled,
+            self._max_ngram,
+            self._by_compact,
+            self._glued_pairs,
+        ) = _compile_hotword_table(tuple(hotwords))
 
     def _match_prefix_coarticulation(self, cand_compact: str) -> tuple[float, str, str] | None:
         """Recover long domain terms glued to a preceding unstressed function syllable
@@ -182,23 +206,42 @@ class PhoneticHotwordCorrector:
                 continue
             tail_skel = phonetic_skeleton(tail)
             for hw in self._compiled:
-                if len(hw.compact) < 7:
+                if hw.compact_len < 7:
                     continue
-                score = self._score_candidate(tail, tail_skel, hw)
+                score = self._score_candidate(tail, tail_skel, hw, req=0.78)
                 if score >= 0.78 and (best is None or score > best[0]):
                     best = (score, f"{restored_word} {hw.canonical}", hw.canonical)
         return best
 
-    def _score_candidate(self, cand_compact: str, cand_skel: str, hw: _CompiledHotword) -> float:
+    def _score_candidate(
+        self, cand_compact: str, cand_skel: str, hw: _CompiledHotword, req: float = 0.72
+    ) -> float:
         if cand_compact == hw.compact:
             return 1.0
+        c_len = len(cand_compact)
+        h_len = hw.compact_len
+        max_len = c_len if c_len >= h_len else h_len
+        min_len = h_len if c_len >= h_len else c_len
         # Guard against wildly mismatched lengths (e.g., matching a 1-char word to a 12-char drug).
-        len_ratio = min(len(cand_compact), len(hw.compact)) / max(len(cand_compact), len(hw.compact))
-        if len_ratio < 0.55:
+        if min_len / max_len < 0.55:
+            return 0.0
+
+        # Exact lossless lower-bound pruning on short phonetic skeleton before full lexical DP.
+        cs_len = len(cand_skel)
+        hs_len = hw.skel_len
+        s_max = cs_len if cs_len >= hs_len else hs_len
+        if s_max > 0:
+            s_min = hs_len if cs_len >= hs_len else cs_len
+            max_possible_skel = s_min / s_max
+            if 0.55 * max_possible_skel + 0.45 < req:
+                return 0.0
+
+        skel_sim = _sim(cand_skel, hw.skeleton)
+        # Even if lexical similarity were 1.0, total score cannot reach `req` -> lossless prune.
+        if 0.55 * skel_sim + 0.45 < req:
             return 0.0
 
         lex_sim = _sim(cand_compact, hw.compact)
-        skel_sim = _sim(cand_skel, hw.skeleton)
 
         # Require both reasonable phonetic alignment and non-trivial lexical overlap
         # to avoid false positives on short unrelated English function words.
@@ -223,39 +266,40 @@ class PhoneticHotwordCorrector:
             max_end = min(n, i + self._max_ngram)
             for j in range(i + 1, max_end + 1):
                 # Do not bridge across non-space separators (commas, Chinese chars, etc.).
-                contiguous = True
-                for k in range(i, j - 1):
-                    between = text[spans[k].end() : spans[k + 1].start()]
-                    if not re.fullmatch(r"[\s\-/]+", between):
-                        contiguous = False
+                if j - 1 > i:
+                    between = text[spans[j - 2].end() : spans[j - 1].start()]
+                    if not _SEP_RE.fullmatch(between):
                         break
-                if not contiguous:
-                    break
 
                 raw_slice = text[spans[i].start() : spans[j - 1].end()]
                 cand_compact = _compact(raw_slice)
                 if len(cand_compact) < 3:
                     continue
 
+                # 0. Exact compact match (O(1) hash lookup).
+                exact = self._by_compact.get(cand_compact)
+                if exact is not None:
+                    candidates.append((1.0, j - i, i, j, exact))
+                    continue
+
                 # 1. Exact adjacent-hotword gluing split (e.g., `FHIRHL 7` -> `FHIR HL7`).
-                if cand_compact in self._glued_pairs:
-                    t1, t2 = self._glued_pairs[cand_compact]
-                    candidates.append((1.05, j - i, i, j, f"{t1} {t2}"))
+                glued = self._glued_pairs.get(cand_compact)
+                if glued is not None:
+                    candidates.append((1.05, j - i, i, j, f"{glued[0]} {glued[1]}"))
                     continue
 
                 cand_skel = phonetic_skeleton(raw_slice)
+                cand_digits = tuple(_DIGITS_RE.findall(cand_compact))
 
                 best_score = 0.0
                 best_term: str | None = None
                 for hw in self._compiled:
                     # Preserve digit fidelity when hotword contains explicit digits
                     # (e.g., `Qwen3-ASR` must not match `Qwen2-ASR`, `HL7` vs `HL8`).
-                    hw_digits = re.findall(r"\d+", hw.compact)
-                    cand_digits = re.findall(r"\d+", cand_compact)
-                    if hw_digits and hw_digits != cand_digits:
+                    if hw.digits and hw.digits != cand_digits:
                         continue
-                    score = self._score_candidate(cand_compact, cand_skel, hw)
-                    req = self.short_term_threshold if len(hw.compact) <= 4 else self.threshold
+                    req = self.short_term_threshold if hw.compact_len <= 4 else self.threshold
+                    score = self._score_candidate(cand_compact, cand_skel, hw, req=req)
                     if score >= req and score > best_score:
                         best_score = score
                         best_term = hw.canonical

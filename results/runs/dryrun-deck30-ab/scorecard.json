@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
   "run_id": "dryrun-deck30-phonetic-ab",
-  "timestamp_utc": "2026-12-30T04:19:34Z",
+  "timestamp_utc": "2026-12-30T04:21:41Z",
   "adapter_id": "phonetic-deck30-corrector",
   "model_version": "utterbench-phonetic-v0.1",
   "mode": "local",
@@ -10,7 +10,7 @@
   "shipping_status": "commercial-eligible",
   "provenance": "dry-run-simulation",
   "pass_k": 5,
-  "git_sha": "6ac757b",
+  "git_sha": "f4afdbd",
   "manifest_sha256": "4860dc43e9e3d3d113674c9acd20e32f880e4e7d40c165c53120f50b69d03f0a",
   "hardware_profile": {
     "os": "Darwin 27.0.0",
@@ -22,12 +22,12 @@
     "track1_latency": {
       "added_rerank_ms": {
         "count": 50,
-        "min_ms": 3.52,
-        "p50_ms": 23.09,
-        "p95_ms": 29.8,
-        "p99_ms": 30.45,
-        "max_ms": 30.45,
-        "mean_ms": 18.45
+        "min_ms": 0.71,
+        "p50_ms": 6.93,
+        "p95_ms": 9.01,
+        "p99_ms": 9.41,
+        "max_ms": 9.6,
+        "mean_ms": 5.52
       }
     },
     "track2_accuracy": {
@@ -45,7 +45,7 @@
       "bare_recall_pct": 7.0,
       "biased_recall_pct": 100.0,
       "delta_recall_pct": 93.0,
-      "delta_latency_ms": 29.8,
+      "delta_latency_ms": 9.01,
       "meets_hypothesis_gate": true,
       "cases": [
         {
@@ -85,7 +85,7 @@
             },
             "delta_recall_pct": 80.0,
             "delta_f1_pct": 66.67,
-            "delta_latency_ms": 4.47,
+            "delta_latency_ms": 0.96,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -132,7 +132,7 @@
             },
             "delta_recall_pct": 90.0,
             "delta_f1_pct": 81.82,
-            "delta_latency_ms": 24.14,
+            "delta_latency_ms": 7.25,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -179,7 +179,7 @@
             },
             "delta_recall_pct": 90.0,
             "delta_f1_pct": 81.82,
-            "delta_latency_ms": 4.39,
+            "delta_latency_ms": 0.85,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -227,7 +227,7 @@
             },
             "delta_recall_pct": 100.0,
             "delta_f1_pct": 100.0,
-            "delta_latency_ms": 3.71,
+            "delta_latency_ms": 0.72,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -275,7 +275,7 @@
             },
             "delta_recall_pct": 100.0,
             "delta_f1_pct": 100.0,
-            "delta_latency_ms": 29.92,
+            "delta_latency_ms": 9.01,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -322,7 +322,7 @@
             },
             "delta_recall_pct": 90.0,
             "delta_f1_pct": 81.82,
-            "delta_latency_ms": 19.32,
+            "delta_latency_ms": 5.87,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -370,7 +370,7 @@
             },
             "delta_recall_pct": 100.0,
             "delta_f1_pct": 100.0,
-            "delta_latency_ms": 23.74,
+            "delta_latency_ms": 7.72,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -418,7 +418,7 @@
             },
             "delta_recall_pct": 100.0,
             "delta_f1_pct": 100.0,
-            "delta_latency_ms": 24.74,
+            "delta_latency_ms": 7.55,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -465,7 +465,7 @@
             },
             "delta_recall_pct": 90.0,
             "delta_f1_pct": 81.82,
-            "delta_latency_ms": 22.27,
+            "delta_latency_ms": 6.66,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
@@ -512,7 +512,7 @@
             },
             "delta_recall_pct": 90.0,
             "delta_f1_pct": 81.82,
-            "delta_latency_ms": 27.65,
+            "delta_latency_ms": 8.41,
             "meets_hypothesis_gate": true,
             "gate_spec": {
               "min_term_accuracy_gain_pct": 30.0,
