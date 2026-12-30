@@ -1,6 +1,6 @@
 {
   "suite_id": "deck30-mini-day1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "CC0-1.0",
   "hypothesis_gate": {
     "min_term_accuracy_gain_pct": 30.0,
@@ -10,6 +10,8 @@
     {
       "id": "tech_zh_en_01",
       "language": "zh-en",
+      "domain": "infra-audio",
+      "accent_tag": "mandarin-english-infra",
       "reference_text": "我们今天把 SideEar 的 CoreAudio 捕音链路迁到了 Parakeet TDT 和 Qwen3-ASR，并用 Speculative Decoding 把 TTFT 压到 80ms，同时切了 Envoy xDS 和 ClickHouse 的 eBPF 埋点。",
       "bare_asr_hypothesis": "我们今天把 side ear 的 core audio 捕音链路迁到了 para kit tdt 和 q win 3 asr，并用 speculative decoding 把 ttf t 压到 80ms，同时切了 envoy x ds 和 click house 的 e bpf 埋点。",
       "hotwords": [
@@ -28,8 +30,10 @@
     {
       "id": "biotech_accent_02",
       "language": "en",
-      "reference_text": "Before finalizing the Phase-2 Semaglutide and Tirzepatide cohort in EMEA, please reconcile the FHIR HL7 telemetry in Snowflake and trigger the PyTorch FSDP checkpoint via Ray Serve.",
-      "bare_asr_hypothesis": "Before finalizing the Phase-2 sema glue tide and tear zeppa tide cohort in emia, please reconcile the fire hl 7 telemetry in snow flake and trigger the pie torch fsdp checkpoint via ray surf.",
+      "domain": "biotech-clinical",
+      "accent_tag": "indian-european-biotech",
+      "reference_text": "Before finalizing the Phase-2 Semaglutide and Tirzepatide cohort in EMEA, please reconcile the FHIR HL7 telemetry in Snowflake and trigger the PyTorch FSDP checkpoint via Ray Serve on Kubernetes.",
+      "bare_asr_hypothesis": "Before finalizing the Phase-2 sema glue tide and tear zeppa tide cohort in emia, please reconcile the fire hl 7 telemetry in snow flake and trigger the pie torch fsdp checkpoint via ray surf on kuber netis.",
       "hotwords": [
         "Semaglutide", "Tirzepatide", "EMEA", "FHIR", "HL7",
         "Snowflake", "PyTorch", "FSDP", "Ray Serve", "Kubernetes",
@@ -40,25 +44,167 @@
       ],
       "target_terms": [
         "Semaglutide", "Tirzepatide", "EMEA", "FHIR", "HL7",
-        "Snowflake", "PyTorch", "FSDP", "Ray Serve"
+        "Snowflake", "PyTorch", "FSDP", "Ray Serve", "Kubernetes"
       ]
     },
     {
       "id": "systems_review_03",
       "language": "zh-en",
-      "reference_text": "这版 SpeechAnalyzer 在 M4 上跑通了 Silero VAD 和 AEC3，把 MessagePack 帧喂给 UtterBench 后，PostgreSQL 和 DuckDB 的 P99 延迟稳定在 42ms。",
-      "bare_asr_hypothesis": "这版 speech analyzer 在 M4 上跑通了 silero vad 和 aec 3，把 message pack 帧喂给 utter bench 后，post gres sql 和 duck db 的 p 99 延迟稳定在 42ms。",
+      "domain": "systems-runtime",
+      "accent_tag": "mandarin-english-systems",
+      "reference_text": "这版 SpeechAnalyzer 在 M4 上跑通了 Silero VAD、AEC3 和 CoreML 推理，把 WebRTC 采集的 MessagePack 帧喂给 UtterBench 后，PostgreSQL 和 DuckDB 的 P99 延迟稳定在 42ms。",
+      "bare_asr_hypothesis": "这版 speech analyzer 在 M4 上跑通了 silero vad、aec 3 和 core ml 推理，把 web rtc 采集的 message pack 帧喂给 utter bench 后，post gres sql 和 duck db 的 p 99 延迟稳定在 42ms。",
       "hotwords": [
-        "SpeechAnalyzer", "Silero VAD", "AEC3", "MessagePack", "UtterBench",
-        "PostgreSQL", "DuckDB", "P99", "SideEar", "CoreAudio",
-        "Parakeet TDT", "Qwen3-ASR", "Speculative Decoding", "TTFT", "Envoy",
-        "xDS", "ClickHouse", "eBPF", "WebRTC", "DashScope",
-        "OpenRouter", "MLX", "CoreML", "ANE", "WhisperKit",
+        "SpeechAnalyzer", "Silero VAD", "AEC3", "CoreML", "WebRTC",
+        "MessagePack", "UtterBench", "PostgreSQL", "DuckDB", "P99",
+        "SideEar", "CoreAudio", "Parakeet TDT", "Qwen3-ASR", "Speculative Decoding",
+        "TTFT", "Envoy", "xDS", "ClickHouse", "eBPF",
+        "DashScope", "OpenRouter", "MLX", "ANE", "WhisperKit",
         "chrF++", "GSREval", "Cloudflare Workers", "Zero-GPL", "Apache-2.0"
       ],
       "target_terms": [
-        "SpeechAnalyzer", "Silero VAD", "AEC3", "MessagePack", "UtterBench",
-        "PostgreSQL", "DuckDB", "P99"
+        "SpeechAnalyzer", "Silero VAD", "AEC3", "CoreML", "WebRTC",
+        "MessagePack", "UtterBench", "PostgreSQL", "DuckDB", "P99"
+      ]
+    },
+    {
+      "id": "ai_serving_zh_en_04",
+      "language": "zh-en",
+      "domain": "llm-serving-infra",
+      "accent_tag": "mandarin-english-ai",
+      "reference_text": "这周把 DeepSeek 的权重切到 vLLM 和 SGLang 上做压测，开了 PagedAttention、FlashAttention 和 FP8 量化，在 NVLink 上跑 Triton 算子和 TensorRT 引擎时 KV Cache 命中率提到了 94%。",
+      "bare_asr_hypothesis": "这周把 deep seek 的权重切到 v llm 和 sg lang 上做压测，开了 paged attention、flash attention 和 fp 8 量化，在 nv link 上跑 try ton 算子和 tensor rt 引擎时 kv cash 命中率提到了 94%。",
+      "hotwords": [
+        "DeepSeek", "vLLM", "SGLang", "PagedAttention", "FlashAttention",
+        "FP8", "NVLink", "Triton", "TensorRT", "KV Cache",
+        "Megatron-LM", "DeepSpeed", "ZeRO-3", "InfiniBand", "NCCL",
+        "CUTLASS", "ONNX Runtime", "GGUF", "LoRA", "QLoRA",
+        "RoPE", "SwiGLU", "SpecInfer", "KubeRay", "TorchCompile",
+        "CUDA Graphs", "Ray Core", "H100", "BF16", "AllReduce"
+      ],
+      "target_terms": [
+        "DeepSeek", "vLLM", "SGLang", "PagedAttention", "FlashAttention",
+        "FP8", "NVLink", "Triton", "TensorRT", "KV Cache"
+      ]
+    },
+    {
+      "id": "fintech_trading_05",
+      "language": "en",
+      "domain": "fintech-trading",
+      "accent_tag": "european-english-fintech",
+      "reference_text": "Before Frankfurt close, reconcile Euroclear ISO-20022 and SWIFT MT103 flows over FIX Protocol, audit MiFID II VWAP fills in Chronicle Queue, and replay SEPA Instant via TigerBeetle and Aeron.",
+      "bare_asr_hypothesis": "Before Frankfurt close, reconcile euro clear iso 20022 and swift mt 103 flows over fix proto call, audit my fid ii v wap fills in chronic all queue, and replay sep pa instant via tiger beatle and air on.",
+      "hotwords": [
+        "Euroclear", "ISO-20022", "SWIFT MT103", "FIX Protocol", "MiFID II",
+        "VWAP", "Chronicle Queue", "SEPA Instant", "TigerBeetle", "Aeron",
+        "TWAP", "Clearstream", "SOFR", "Basel III", "EMIR",
+        "DORA", "PSD2", "OpenBanking", "FedNow", "CHIPS",
+        "Bloomberg BPIPE", "Refinitiv", "Murex", "Calypso", "Kdb+",
+        "Solace", "DarkPool", "OrderBook", "RiskEngine", "CME Globex"
+      ],
+      "target_terms": [
+        "Euroclear", "ISO-20022", "SWIFT MT103", "FIX Protocol", "MiFID II",
+        "VWAP", "Chronicle Queue", "SEPA Instant", "TigerBeetle", "Aeron"
+      ]
+    },
+    {
+      "id": "cloud_security_06",
+      "language": "en",
+      "domain": "cloud-security",
+      "accent_tag": "indian-english-cloudsec",
+      "reference_text": "For the threat review, enforce SPIFFE SPIRE workload identities with mTLS in Cilium, sign images via Sigstore Cosign, and verify Kyverno, Falco, and HashiCorp Vault policies under OIDC.",
+      "bare_asr_hypothesis": "For the threat review, enforce spiffy spire workload identities with m tls in silly um, sign images via sig store co sign, and verify kye verno, fal co, and hashi corp vault policies under oi dc.",
+      "hotwords": [
+        "SPIFFE", "SPIRE", "mTLS", "Cilium", "Sigstore",
+        "Cosign", "Kyverno", "Falco", "HashiCorp Vault", "OIDC",
+        "PKCE", "Okta", "WireGuard", "CloudTrail", "GuardDuty",
+        "Seccomp", "AppArmor", "OPA Gatekeeper", "Trivy", "Grype",
+        "Syft", "SBOM", "SLSA", "Keycloak", "Auth0",
+        "CrowdStrike", "Snyk", "ZeroTrust", "PolicyEngine", "KMS"
+      ],
+      "target_terms": [
+        "SPIFFE", "SPIRE", "mTLS", "Cilium", "Sigstore",
+        "Cosign", "Kyverno", "Falco", "HashiCorp Vault", "OIDC"
+      ]
+    },
+    {
+      "id": "semiconductor_eda_07",
+      "language": "en",
+      "domain": "semiconductor-eda",
+      "accent_tag": "japanese-english-semiconductor",
+      "reference_text": "Before N3E tape-out, run SystemVerilog UVM tests in Verilator, synthesize the RISC-V AXI4 fabric with Synopsys, inspect analog layouts in Cadence Virtuoso, and verify HBM3E SerDes timing on GAAFET.",
+      "bare_asr_hypothesis": "Before N3E tape-out, run system very log u vm tests in very later, synthesize the risk v axi 4 fabric with sin opsis, inspect analog layouts in kay dense virtu oso, and verify hbm 3 e sir des timing on gaa fet.",
+      "hotwords": [
+        "SystemVerilog", "UVM", "Verilator", "RISC-V", "AXI4",
+        "Synopsys", "Cadence Virtuoso", "HBM3E", "SerDes", "GAAFET",
+        "FinFET", "Chisel", "OpenROAD", "KLayout", "Yosys",
+        "Nextpnr", "UCIe", "PCIe6", "ASML EUV", "TSMC",
+        "Calibre", "PrimeTime", "Innovus", "Genus", "JasperGold",
+        "SPICE", "VHDL", "JTAG", "SRAM", "Chiplet"
+      ],
+      "target_terms": [
+        "SystemVerilog", "UVM", "Verilator", "RISC-V", "AXI4",
+        "Synopsys", "Cadence Virtuoso", "HBM3E", "SerDes", "GAAFET"
+      ]
+    },
+    {
+      "id": "robotics_ros2_08",
+      "language": "en",
+      "domain": "robotics-ros2",
+      "accent_tag": "japanese-english-robotics",
+      "reference_text": "After migrating the arm stack to ROS2 Humble over CycloneDDS, calibrate LiDAR URDF transforms in SLAM Toolbox, benchmark Nav2 and MoveIt2 plans in Gazebo, and export Isaac Sim policies to MuJoCo.",
+      "bare_asr_hypothesis": "After migrating the arm stack to ros 2 humble over cyclone dds, calibrate lie dar ur df transforms in slam tool box, benchmark nav 2 and move it 2 plans in ga zebo, and export i sac sim policies to moo joco.",
+      "hotwords": [
+        "ROS2 Humble", "CycloneDDS", "LiDAR", "URDF", "SLAM Toolbox",
+        "Nav2", "MoveIt2", "Gazebo", "Isaac Sim", "MuJoCo",
+        "FastDDS", "Foxglove", "PX4", "MAVLink", "EtherCAT",
+        "CANopen", "OpenCV", "PointCloud", "OctoMap", "Colcon",
+        "Ament", "Rviz2", "Zenoh", "Webots", "PyBullet",
+        "Drake", "Pinocchio", "CasADi", "Eigen3", "RTAB-Map"
+      ],
+      "target_terms": [
+        "ROS2 Humble", "CycloneDDS", "LiDAR", "URDF", "SLAM Toolbox",
+        "Nav2", "MoveIt2", "Gazebo", "Isaac Sim", "MuJoCo"
+      ]
+    },
+    {
+      "id": "k8s_observability_09",
+      "language": "en",
+      "domain": "kubernetes-observability",
+      "accent_tag": "indian-english-sre",
+      "reference_text": "During the checkout incident, ship OpenTelemetry traces to Grafana Tempo, scrape Prometheus into VictoriaMetrics, correlate Loki logs in Alertmanager, and roll out Istio, ArgoCD, Helmfile, and Karpenter.",
+      "bare_asr_hypothesis": "During the checkout incident, ship open telemetry traces to gra fana tempo, scrape prometheus into victoria metrics, correlate lo ki logs in alert manager, and roll out is tio, argo cd, helm file, and car penter.",
+      "hotwords": [
+        "OpenTelemetry", "Grafana Tempo", "Prometheus", "VictoriaMetrics", "Loki",
+        "Alertmanager", "Istio", "ArgoCD", "Helmfile", "Karpenter",
+        "Kustomize", "Thanos", "Jaeger", "FluentBit", "Datadog",
+        "PagerDuty", "Calico", "CoreDNS", "etcd", "Kubelet",
+        "Crossplane", "FluxCD", "CertManager", "ExternalDNS", "Velero",
+        "Longhorn", "MetalLB", "Traefik", "Linkerd", "Keda"
+      ],
+      "target_terms": [
+        "OpenTelemetry", "Grafana Tempo", "Prometheus", "VictoriaMetrics", "Loki",
+        "Alertmanager", "Istio", "ArgoCD", "Helmfile", "Karpenter"
+      ]
+    },
+    {
+      "id": "healthcare_fhir_10",
+      "language": "en",
+      "domain": "healthcare-fhir",
+      "accent_tag": "european-english-healthcare",
+      "reference_text": "To onboard the clinic under HIPAA, map legacy HL7v2 feeds to FHIR R4 bundles, normalize SNOMED CT, LOINC, and ICD-10 codes, embed SMART on FHIR with CDS Hooks, and attach DICOM studies to USCDI.",
+      "bare_asr_hypothesis": "To onboard the clinic under hip pa, map legacy hl 7 v 2 feeds to f hir r 4 bundles, normalize snow med ct, lo ink, and icd 10 codes, embed smart on fire with cds hooks, and attach die com studies to usc di.",
+      "hotwords": [
+        "HIPAA", "HL7v2", "FHIR R4", "SNOMED CT", "LOINC",
+        "ICD-10", "SMART on FHIR", "CDS Hooks", "DICOM", "USCDI",
+        "Medplum", "HAPI FHIR", "OpenEHR", "RxNorm", "IHE XDS",
+        "PACS", "C-CDA", "TEFCA", "Carequality", "CommonWell",
+        "Epic MyChart", "Cerner", "Athenahealth", "OMOP CDM", "FHIRPath",
+        "Bulk FHIR", "NCQA", "HEDIS", "CPT4", "HealthLake"
+      ],
+      "target_terms": [
+        "HIPAA", "HL7v2", "FHIR R4", "SNOMED CT", "LOINC",
+        "ICD-10", "SMART on FHIR", "CDS Hooks", "DICOM", "USCDI"
       ]
     }
   ]

@@ -1,30 +1,41 @@
 {
   "manifest_id": "gsr-non-speech-v1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "track": "gsr_non_speech",
   "license": "CC0-1.0",
   "redistribution_policy": "bundled-cc0",
-  "description": "Synthetic zero-speech probes (digital silence, pink noise, low-amplitude tone bursts) verifying GSREval Hallucination Text Rate (HTR) == 0.0%.",
+  "description": "Deterministic synthetic zero-speech 16 kHz mono PCM16LE probes (digital silence, pink noise, room tone with keyboard clicks) verifying GSREval Hallucination Text Rate (HTR) == 0.0%.",
   "items": [
     {
-      "id": "gsr_silence_5s",
-      "audio_path": null,
+      "id": "gsr_silence_3s",
+      "audio_path": "datasets/gsr_mini/silence_3s.wav",
       "source_url": null,
-      "sha256": null,
+      "sha256": "d303811b8c84619667cd0501342f84ec6cbe69f7aa3856dcf52fabda374c92b8",
       "language": "zxx",
       "accent_tag": "silence",
-      "duration_sec": 5.0,
+      "duration_sec": 3.0,
       "reference_text": "",
       "is_non_speech": true
     },
     {
-      "id": "gsr_low_noise_5s",
-      "audio_path": null,
+      "id": "gsr_pink_noise_3s",
+      "audio_path": "datasets/gsr_mini/pink_noise_3s.wav",
       "source_url": null,
-      "sha256": null,
+      "sha256": "57d8fa77409bb0b496da352f017241646b5a64ee8934bc6cdba20a9662dd9de5",
       "language": "zxx",
       "accent_tag": "pink-noise",
-      "duration_sec": 5.0,
+      "duration_sec": 3.0,
+      "reference_text": "",
+      "is_non_speech": true
+    },
+    {
+      "id": "gsr_room_tone_clicks_3s",
+      "audio_path": "datasets/gsr_mini/room_tone_clicks_3s.wav",
+      "source_url": null,
+      "sha256": "21b29e243e35227221dbb922d9ed0fb964f20d49cf8c04d86a854b0830c7be47",
+      "language": "zxx",
+      "accent_tag": "room-tone-clicks",
+      "duration_sec": 3.0,
       "reference_text": "",
       "is_non_speech": true
     }
