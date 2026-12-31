@@ -117,3 +117,20 @@ class WhisperTurboLocalAdapter(_LocalSubprocessStreamingAdapter):
         license_tag="MIT",
         shipping_status="commercial-eligible",
     )
+
+
+class QuickASRLocalAdapter(_LocalSubprocessStreamingAdapter):
+    """MIT pure-C + GGML local runtime (nexustar/quickasr) for Cohere Transcribe 2 & Qwen3-ASR."""
+
+    id = "local-quickasr"
+    env_var = "UTTERBENCH_QUICKASR_CMD"
+    capabilities = AdapterCapabilities(
+        mode="local",
+        transport="local-stdio",
+        supports_partials=True,
+        supports_hotwords=False,
+        supports_eot=False,
+        supports_translation=False,
+        license_tag="Apache-2.0+MIT",
+        shipping_status="commercial-eligible",
+    )

@@ -6,7 +6,10 @@
   "type": "object",
   "required": ["kind", "text", "recv_monotonic_ns", "audio_cursor_ms"],
   "properties": {
-    "kind": { "type": "string", "enum": ["partial", "final", "eot", "translation", "meta"] },
+    "kind": {
+      "type": "string",
+      "enum": ["partial", "final", "eot", "eager_eot", "turn_resumed", "translation", "meta"]
+    },
     "utterance_id": { "type": "string" },
     "text": { "type": "string" },
     "recv_monotonic_ns": { "type": "integer", "minimum": 0 },

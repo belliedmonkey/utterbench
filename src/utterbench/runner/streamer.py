@@ -28,6 +28,9 @@ class StreamRunTrace:
     final_text: str
     flicker: FlickerMetrics
     hotword_matches: tuple[str, ...]
+    eager_eot_count: int = 0
+    turn_resumed_count: int = 0
+    turn_events: tuple[dict[str, object], ...] = ()
 
 
 async def stream_pcm_bytes(
@@ -98,6 +101,10 @@ async def run_single_stream(
     partials: list[str] = []
     final_parts: list[str] = []
     hw_matches: list[str] = []
+    eager_eot_count = 0
+    turn_resumed_count = 0
+    turn_events: list[dict[str, object]] = []
+    latest_text_snapshot = ""
 
     chunk_iter = stream_pcm_bytes(
         pcm16le, sample_rate_hz=sample_rate_hz, chunk_ms=chunk_ms, realtime=realtime
@@ -106,20 +113,66 @@ async def run_single_stream(
     events: list[TranscriptEvent] = []
     async for ev in adapter.stream(chunk_iter, cfg):
         events.append(ev)
-        elapsed_ms = (ev.recv_monotonic_ns - t_start_ns) / 1e6
+        elapsed_ms = round((ev.recv_monotonic_ns - t_start_ns) / 1e6, 2)
+        cleaned = ev.text.strip()
+        if cleaned:
+            latest_text_snapshot = cleaned
         if ev.kind == "partial":
-            if ttft_ms is None and ev.text.strip():
-                ttft_ms = round(elapsed_ms, 2)
-            if ev.text.strip():
-                partials.append(ev.text.strip())
+            if ttft_ms is None and cleaned:
+                ttft_ms = elapsed_ms
+            if cleaned:
+                partials.append(cleaned)
         elif ev.kind == "final":
-            if ttft_ms is None and ev.text.strip():
-                ttft_ms = round(elapsed_ms, 2)
-            ttfs_ms = round(elapsed_ms, 2)
-            if ev.text.strip():
-                final_parts.append(ev.text.strip())
+            if ttft_ms is None and cleaned:
+                ttft_ms = elapsed_ms
+            ttfs_ms = elapsed_ms
+            if cleaned:
+                final_parts.append(cleaned)
+                turn_events.append(
+                    {
+                        "kind": "final",
+                        "wall_ms": elapsed_ms,
+                        "audio_cursor_ms": ev.audio_cursor_ms,
+                        "text": cleaned,
+                        "utterance_id": ev.utterance_id,
+                    }
+                )
+        elif ev.kind == "eager_eot":
+            eager_eot_count += 1
+            turn_events.append(
+                {
+                    "kind": "eager_eot",
+                    "wall_ms": elapsed_ms,
+                    "audio_cursor_ms": ev.audio_cursor_ms,
+                    "text": cleaned or latest_text_snapshot,
+                    "utterance_id": ev.utterance_id,
+                    "confidence": ev.confidence,
+                }
+            )
+        elif ev.kind == "turn_resumed":
+            turn_resumed_count += 1
+            turn_events.append(
+                {
+                    "kind": "turn_resumed",
+                    "wall_ms": elapsed_ms,
+                    "audio_cursor_ms": ev.audio_cursor_ms,
+                    "text": cleaned or latest_text_snapshot,
+                    "utterance_id": ev.utterance_id,
+                }
+            )
         elif ev.kind == "eot":
-            eot_ms = round(elapsed_ms, 2)
+            eot_ms = elapsed_ms
+            snap = cleaned or (final_parts[-1] if final_parts else latest_text_snapshot)
+            turn_events.append(
+                {
+                    "kind": "eot",
+                    "wall_ms": elapsed_ms,
+                    "audio_cursor_ms": ev.audio_cursor_ms,
+                    "text": snap,
+                    "utterance_id": ev.utterance_id,
+                    "confidence": ev.confidence,
+                }
+            )
         for m in ev.hotword_matches:
             if m not in hw_matches:
                 hw_matches.append(m)
@@ -142,4 +195,7 @@ async def run_single_stream(
         final_text=final_text,
         flicker=flicker,
         hotword_matches=tuple(hw_matches),
+        eager_eot_count=eager_eot_count,
+        turn_resumed_count=turn_resumed_count,
+        turn_events=tuple(turn_events),
     )

@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
-  "generated_at_utc": "2026-12-30T07:20:33Z",
-  "entry_count": 22,
+  "generated_at_utc": "2026-12-30T15:53:41Z",
+  "entry_count": 30,
   "vendor_pr_ready": [
     {
       "adapter_id": "vendor-deepgram",
@@ -1930,6 +1930,1166 @@
           "peak_rss_mb": 741.49,
           "rtf": 0.0769,
           "rtfx": 13.01
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-2b-m2pro-bare",
+      "timestamp_utc": "2026-12-30T15:46:23Z",
+      "adapter_id": "local-quickasr-cohere-2b",
+      "model_version": "Cohere-Transcribe-2-2B-Q8_0-quickasr-metal",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 2486.88,
+            "p50_ms": 3014.17,
+            "p95_ms": 5324.19,
+            "p99_ms": 9471.01,
+            "max_ms": 10673.25,
+            "mean_ms": 3519.94
+          },
+          "deck30_ms": {
+            "count": 10,
+            "min_ms": 2262.79,
+            "p50_ms": 2785.99,
+            "p95_ms": 6337.73,
+            "p99_ms": 7626.17,
+            "max_ms": 7948.28,
+            "mean_ms": 3506.86
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 6.64,
+            "ja": 1.96,
+            "zh": 4.25
+          },
+          "mer_pct": 4.75,
+          "chrf_pp": 86.89,
+          "layer1_pass_rate_pct": 88.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_recall_pct": 50.0,
+          "biased_recall_pct": 50.0,
+          "delta_recall_pct": 0.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "meets_hypothesis_gate": false
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 0.0,
+          "normalized_edit_churn": 0.0
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 144.96,
+          "rtf": 0.2827,
+          "rtfx": 3.54
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-2b-phonetic-m2pro",
+      "timestamp_utc": "2026-12-30T15:46:23Z",
+      "adapter_id": "local-quickasr-cohere-2b+phonetic-deck30",
+      "model_version": "Cohere-Transcribe-2-2B-Q8_0-quickasr-metal+utterbench-phonetic-v0.1",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 2492.47,
+            "p50_ms": 3019.76,
+            "p95_ms": 5329.78,
+            "p99_ms": 9476.6,
+            "max_ms": 10678.84,
+            "mean_ms": 3525.53
+          },
+          "added_rerank_ms": {
+            "count": 10,
+            "min_ms": 1.1,
+            "p50_ms": 5.59,
+            "p95_ms": 7.52,
+            "p99_ms": 8.39,
+            "max_ms": 8.61,
+            "mean_ms": 4.9
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 6.64,
+            "ja": 1.96,
+            "zh": 4.25
+          },
+          "mer_pct": 4.75,
+          "chrf_pp": 86.89,
+          "layer1_pass_rate_pct": 88.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_hits": 50,
+          "biased_hits": 85,
+          "bare_recall_pct": 50.0,
+          "biased_recall_pct": 85.0,
+          "delta_recall_pct": 35.0,
+          "delta_latency_ms": 7.52,
+          "false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 50.0,
+              "rerank_ms": 4.0832,
+              "false_positives": 0
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 6.0634,
+              "false_positives": 0
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 50.0,
+              "rerank_ms": 1.1048,
+              "false_positives": 0
+            },
+            {
+              "id": "ai_serving_zh_en_04",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 1.2163,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 8.6108,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 40.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 4.4789,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 5.1595,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 70.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 6.1906,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 6.075,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 90.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 6.0185,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 0.0,
+          "normalized_edit_churn": 0.0
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 144.96,
+          "rtf": 0.2827,
+          "rtfx": 3.54
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-2b-stream2s-m2pro-bare",
+      "timestamp_utc": "2026-12-30T15:50:15Z",
+      "adapter_id": "local-quickasr-cohere-2b-stream2s",
+      "model_version": "Cohere-Transcribe-2-2B-Q8_0-quickasr-stream2s-metal",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 2938.52,
+            "p50_ms": 5878.62,
+            "p95_ms": 10151.54,
+            "p99_ms": 10980.76,
+            "max_ms": 11104.21,
+            "mean_ms": 6268.32
+          },
+          "deck30_ms": {
+            "count": 10,
+            "min_ms": 3584.42,
+            "p50_ms": 6363.35,
+            "p95_ms": 7886.26,
+            "p99_ms": 8003.15,
+            "max_ms": 8032.37,
+            "mean_ms": 6336.56
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 6.64,
+            "ja": 2.5,
+            "zh": 4.43
+          },
+          "mer_pct": 4.93,
+          "chrf_pp": 86.96,
+          "layer1_pass_rate_pct": 88.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_recall_pct": 44.0,
+          "biased_recall_pct": 44.0,
+          "delta_recall_pct": 0.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "meets_hypothesis_gate": false
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 50.0,
+          "normalized_edit_churn": 0.18
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 261.1,
+          "rtf": 0.5035,
+          "rtfx": 1.99
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-2b-stream2s-phonetic-m2pro",
+      "timestamp_utc": "2026-12-30T15:50:15Z",
+      "adapter_id": "local-quickasr-cohere-2b-stream2s+phonetic-deck30",
+      "model_version": "Cohere-Transcribe-2-2B-Q8_0-quickasr-stream2s-metal+utterbench-phonetic-v0.1",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 2945.1,
+            "p50_ms": 5885.2,
+            "p95_ms": 10158.12,
+            "p99_ms": 10987.34,
+            "max_ms": 11110.79,
+            "mean_ms": 6274.9
+          },
+          "added_rerank_ms": {
+            "count": 10,
+            "min_ms": 1.73,
+            "p50_ms": 6.58,
+            "p95_ms": 9.26,
+            "p99_ms": 9.68,
+            "max_ms": 9.78,
+            "mean_ms": 6.08
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 6.64,
+            "ja": 2.5,
+            "zh": 4.43
+          },
+          "mer_pct": 4.93,
+          "chrf_pp": 86.96,
+          "layer1_pass_rate_pct": 88.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_hits": 44,
+          "biased_hits": 81,
+          "bare_recall_pct": 44.0,
+          "biased_recall_pct": 81.0,
+          "delta_recall_pct": 37.0,
+          "delta_latency_ms": 9.26,
+          "false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 60.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 6.4831,
+              "false_positives": 0
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 5.6162,
+              "false_positives": 0
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 2.7613,
+              "false_positives": 0
+            },
+            {
+              "id": "ai_serving_zh_en_04",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 1.7264,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 9.7816,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 40.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 4.2447,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 6.6805,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 70.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 7.6392,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 8.6122,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 80.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 7.296,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 50.0,
+          "normalized_edit_churn": 0.18
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 261.1,
+          "rtf": 0.5035,
+          "rtfx": 1.99
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-nano-m2pro-bare",
+      "timestamp_utc": "2026-12-30T15:43:17Z",
+      "adapter_id": "local-quickasr-cohere-nano",
+      "model_version": "Cohere-Transcribe-2-Nano-Q8_0-quickasr-metal",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 524.77,
+            "p50_ms": 607.32,
+            "p95_ms": 659.31,
+            "p99_ms": 709.14,
+            "max_ms": 724.81,
+            "mean_ms": 605.37
+          },
+          "deck30_ms": {
+            "count": 10,
+            "min_ms": 545.53,
+            "p50_ms": 653.46,
+            "p95_ms": 686.6,
+            "p99_ms": 694.06,
+            "max_ms": 695.93,
+            "mean_ms": 640.01
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 7.75,
+            "ja": 2.26,
+            "zh": 6.49
+          },
+          "mer_pct": 6.15,
+          "chrf_pp": 84.67,
+          "layer1_pass_rate_pct": 88.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_recall_pct": 42.0,
+          "biased_recall_pct": 42.0,
+          "delta_recall_pct": 0.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "meets_hypothesis_gate": false
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 0.0,
+          "normalized_edit_churn": 0.0
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 124.52,
+          "rtf": 0.0486,
+          "rtfx": 20.57
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-nano-phonetic-m2pro",
+      "timestamp_utc": "2026-12-30T15:43:17Z",
+      "adapter_id": "local-quickasr-cohere-nano+phonetic-deck30",
+      "model_version": "Cohere-Transcribe-2-Nano-Q8_0-quickasr-metal+utterbench-phonetic-v0.1",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 529.31,
+            "p50_ms": 611.86,
+            "p95_ms": 663.85,
+            "p99_ms": 713.68,
+            "max_ms": 729.35,
+            "mean_ms": 609.91
+          },
+          "added_rerank_ms": {
+            "count": 10,
+            "min_ms": 0.5,
+            "p50_ms": 4.54,
+            "p95_ms": 7.06,
+            "p99_ms": 7.06,
+            "max_ms": 7.06,
+            "mean_ms": 4.09
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 7.75,
+            "ja": 2.26,
+            "zh": 6.49
+          },
+          "mer_pct": 6.15,
+          "chrf_pp": 84.67,
+          "layer1_pass_rate_pct": 88.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_hits": 42,
+          "biased_hits": 78,
+          "bare_recall_pct": 42.0,
+          "biased_recall_pct": 78.0,
+          "delta_recall_pct": 36.0,
+          "delta_latency_ms": 7.06,
+          "false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 10.0,
+              "biased_recall_pct": 60.0,
+              "delta_recall_pct": 50.0,
+              "rerank_ms": 1.1243,
+              "false_positives": 0
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 4.1322,
+              "false_positives": 0
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 0.6507,
+              "false_positives": 0
+            },
+            {
+              "id": "ai_serving_zh_en_04",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 70.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 0.4999,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 7.0582,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 40.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 3.8351,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 4.9482,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 70.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 6.2363,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 7.0585,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 70.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 5.3733,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 0.0,
+          "normalized_edit_churn": 0.0
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 124.52,
+          "rtf": 0.0486,
+          "rtfx": 20.57
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-nano-stream1s-m2pro-bare",
+      "timestamp_utc": "2026-12-30T15:44:10Z",
+      "adapter_id": "local-quickasr-cohere-nano-stream1s",
+      "model_version": "Cohere-Transcribe-2-Nano-Q8_0-quickasr-stream1s-metal",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 703.98,
+            "p50_ms": 1177.3,
+            "p95_ms": 1868.32,
+            "p99_ms": 2074.01,
+            "max_ms": 2130.28,
+            "mean_ms": 1280.72
+          },
+          "deck30_ms": {
+            "count": 10,
+            "min_ms": 899.59,
+            "p50_ms": 1645.31,
+            "p95_ms": 2482.54,
+            "p99_ms": 2539.01,
+            "max_ms": 2553.13,
+            "mean_ms": 1776.36
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 6.95,
+            "ja": 1.55,
+            "zh": 6.27
+          },
+          "mer_pct": 5.6,
+          "chrf_pp": 84.98,
+          "layer1_pass_rate_pct": 92.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_recall_pct": 40.0,
+          "biased_recall_pct": 40.0,
+          "delta_recall_pct": 0.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "meets_hypothesis_gate": false
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 57.14,
+          "normalized_edit_churn": 0.23
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 217.3,
+          "rtf": 0.1029,
+          "rtfx": 9.72
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-30-local-quickasr-cohere-nano-stream1s-phonetic-m2pro",
+      "timestamp_utc": "2026-12-30T15:44:10Z",
+      "adapter_id": "local-quickasr-cohere-nano-stream1s+phonetic-deck30",
+      "model_version": "Cohere-Transcribe-2-Nano-Q8_0-quickasr-stream1s-metal+utterbench-phonetic-v0.1",
+      "mode": "local",
+      "transport": "local-stdio",
+      "license_tag": "Apache-2.0+MIT",
+      "shipping_status": "commercial-eligible",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "7b163af",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "local"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 709.76,
+            "p50_ms": 1183.08,
+            "p95_ms": 1874.1,
+            "p99_ms": 2079.79,
+            "max_ms": 2136.06,
+            "mean_ms": 1286.5
+          },
+          "added_rerank_ms": {
+            "count": 10,
+            "min_ms": 0.57,
+            "p50_ms": 5.78,
+            "p95_ms": 7.31,
+            "p99_ms": 7.46,
+            "max_ms": 7.5,
+            "mean_ms": 4.6
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 6.95,
+            "ja": 1.55,
+            "zh": 6.27
+          },
+          "mer_pct": 5.6,
+          "chrf_pp": 84.98,
+          "layer1_pass_rate_pct": 92.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_hits": 40,
+          "biased_hits": 74,
+          "bare_recall_pct": 40.0,
+          "biased_recall_pct": 74.0,
+          "delta_recall_pct": 34.0,
+          "delta_latency_ms": 7.31,
+          "false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 10.0,
+              "biased_recall_pct": 40.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 1.0775,
+              "false_positives": 0
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 60.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 6.116,
+              "false_positives": 0
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 0.8565,
+              "false_positives": 0
+            },
+            {
+              "id": "ai_serving_zh_en_04",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 60.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 0.5747,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 50.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 7.0708,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 40.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 4.0523,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 70.0,
+              "rerank_ms": 5.4535,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 70.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 6.7599,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 7.5013,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 70.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 6.5016,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 57.14,
+          "normalized_edit_churn": 0.23
+        },
+        "track5_hardware": {
+          "device": "Apple M2 Pro (16GB, macOS 27.0)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 217.3,
+          "rtf": 0.1029,
+          "rtfx": 9.72
         },
         "gsr_non_speech": {
           "clips": 3,

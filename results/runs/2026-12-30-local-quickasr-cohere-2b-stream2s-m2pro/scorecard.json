@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-30-local-quickasr-cohere-2b-stream2s-m2pro-bare",
+  "timestamp_utc": "2026-12-30T15:50:15Z",
+  "adapter_id": "local-quickasr-cohere-2b-stream2s",
+  "model_version": "Cohere-Transcribe-2-2B-Q8_0-quickasr-stream2s-metal",
+  "mode": "local",
+  "transport": "local-stdio",
+  "license_tag": "Apache-2.0+MIT",
+  "shipping_status": "commercial-eligible",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "7b163af",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "local"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 2938.52,
+        "p50_ms": 5878.62,
+        "p95_ms": 10151.54,
+        "p99_ms": 10980.76,
+        "max_ms": 11104.21,
+        "mean_ms": 6268.32
+      },
+      "deck30_ms": {
+        "count": 10,
+        "min_ms": 3584.42,
+        "p50_ms": 6363.35,
+        "p95_ms": 7886.26,
+        "p99_ms": 8003.15,
+        "max_ms": 8032.37,
+        "mean_ms": 6336.56
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 6.64,
+        "ja": 2.5,
+        "zh": 4.43
+      },
+      "mer_pct": 4.93,
+      "chrf_pp": 86.96,
+      "layer1_pass_rate_pct": 88.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 44.0,
+      "biased_recall_pct": 44.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 50.0,
+      "normalized_edit_churn": 0.18
+    },
+    "track5_hardware": {
+      "device": "Apple M2 Pro (16GB, macOS 27.0)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 261.1,
+      "rtf": 0.5035,
+      "rtfx": 1.99
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}

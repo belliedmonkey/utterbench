@@ -61,6 +61,7 @@ utterbench = "utterbench.cli:main"
 
 [project.entry-points."utterbench.adapters"]
 mock-streaming = "utterbench.adapters.mock_streaming:MockStreamingAdapter"
+deepgram-flux = "utterbench.adapters.deepgram_flux:DeepgramFluxAdapter"
 gemini-live = "utterbench.adapters.gemini_live:GeminiLiveAdapter"
 qwen-realtime = "utterbench.adapters.qwen_realtime:QwenRealtimeAdapter"
 fish-realtime = "utterbench.adapters.fish_realtime:FishRealtimeAdapter"

@@ -51,7 +51,15 @@ class AudioChunk:
 class TranscriptEvent:
     """Streaming transcript event matching `schemas/event_stream.schema.json`."""
 
-    kind: Literal["partial", "final", "eot", "translation", "meta"]
+    kind: Literal[
+        "partial",
+        "final",
+        "eot",
+        "eager_eot",
+        "turn_resumed",
+        "translation",
+        "meta",
+    ]
     text: str
     recv_monotonic_ns: int
     audio_cursor_ms: int

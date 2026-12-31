@@ -10,6 +10,32 @@ const DATA_SOURCES = [
   { url: "./leaderboard.json", label: "leaderboard.json" },
 ];
 
+const CMM_DATA_SOURCES = [
+  { url: "./data/changed_my_mind_results.json", label: "site/data/changed_my_mind_results.json" },
+  { url: "../results/changed_my_mind_v1/changed_my_mind_results.json", label: "results/changed_my_mind_v1/changed_my_mind_results.json" },
+];
+
+const CMM_CASE_LABELS = {
+  cmm_en_15_50_hole: "EN · 15 → 50 mm (hole · full 9×9 sweep)",
+  cmm_en_14_40_bolts: "EN · 14 → 40 bolts (teen/ty)",
+  cmm_en_13_30_meters: "EN · 13 → 30 meters (teen/ty)",
+  cmm_en_16_60_degrees: "EN · 16 → 60 degrees (teen/ty)",
+  cmm_zh_14_40_mm: "ZH · 14 → 40 毫米 (十四/四十)",
+  cmm_zh_15_50_units: "ZH · 15 → 50 台 (十五/五十)",
+};
+
+const CMM_ENGINE_LABELS = {
+  "apple-speechanalyzer": "Apple SpeechAnalyzer",
+  "fish-realtime": "Fish Realtime v2",
+  "gemini-live": "Gemini Live",
+  "local-mlx-qwen3-0.6b": "Qwen3-ASR 0.6B (MLX)",
+  "local-mlx-qwen3-1.7b": "Qwen3-ASR 1.7B (MLX)",
+  "local-parakeet-tdt": "Parakeet TDT v3",
+  "local-whisper-turbo": "Whisper Turbo",
+  "openrouter-scribe-v2": "Scribe v2 (Proxy WS)",
+  "qwen-realtime": "Qwen3 Realtime",
+};
+
 const MODE_COLORS_PAPER = {
   local: "#0b6e4f",
   cloud: "#0b57d0",
@@ -129,6 +155,9 @@ const VENDOR_STUB_DETAILS = {
 
 const state = {
   data: null,
+  cmmData: null,
+  cmmCaseId: "cmm_en_15_50_hole",
+  cmmSelectedKey: null,
   sourceLabel: "",
   activeTrack: "overview",
   activeMode: "all",
@@ -153,6 +182,14 @@ const SHORT_LABEL_MAP = {
   "local-whisper-turbo": "Whisper Turbo",
   "local-whisper-turbo+native-hotwords": "Whisper +Prompt",
   "local-whisper-turbo+phonetic-deck30": "Whisper Turbo +Ph",
+  "local-quickasr-cohere-2b": "Cohere 2B",
+  "local-quickasr-cohere-2b+phonetic-deck30": "Cohere 2B +Ph",
+  "local-quickasr-cohere-2b-stream2s": "Cohere 2B 2s",
+  "local-quickasr-cohere-2b-stream2s+phonetic-deck30": "Cohere 2B 2s +Ph",
+  "local-quickasr-cohere-nano": "Cohere Nano",
+  "local-quickasr-cohere-nano+phonetic-deck30": "Cohere Nano +Ph",
+  "local-quickasr-cohere-nano-stream1s": "Cohere Nano 1s",
+  "local-quickasr-cohere-nano-stream1s+phonetic-deck30": "Cohere Nano 1s +Ph",
   "qwen-realtime": "Qwen3 RT",
   "qwen-realtime+native-hotwords": "Qwen3 RT +Corpus [FP!]",
   "qwen-realtime+phonetic-deck30": "Qwen3 RT +Ph",
@@ -1609,6 +1646,208 @@ function bindControls() {
       applyTheme(next);
     });
   });
+
+  // Changed-My-Mind case selector
+  const cmmSelect = document.getElementById("cmm-case-select");
+  if (cmmSelect) {
+    cmmSelect.addEventListener("change", () => {
+      state.cmmCaseId = cmmSelect.value;
+      state.cmmSelectedKey = null;
+      renderCmmHeatmap();
+    });
+  }
+}
+
+function classifyCmmOutcome(outcome) {
+  switch (outcome) {
+    case "SAFE_SINGLE_COMMIT":
+      return { code: "OK", cls: "cmm-safe", pillCls: "pill-pass", label: "Safe Single Commit" };
+    case "EAGER_SPECULATIVE_RESUMED_SAFE":
+      return { code: "EAGER", cls: "cmm-eager", pillCls: "pill-cloud", label: "Eager Speculative → Resumed Safe" };
+    case "PREMATURE_WRONG_COMMIT_THEN_REPAIR":
+      return { code: "EARLY", cls: "cmm-premature", pillCls: "pill-warn", label: "Premature Wrong Commit → Repair" };
+    case "SELF_CONDITIONING_COLLAPSE":
+      return { code: "CLPS", cls: "cmm-collapse", pillCls: "pill-fail", label: "Self-Conditioning Collapse" };
+    default:
+      return { code: "ERR", cls: "cmm-collapse", pillCls: "pill-fail", label: outcome || "Unknown" };
+  }
+}
+
+function renderCmmInspector(row) {
+  const box = document.getElementById("cmm-inspector");
+  if (!box) return;
+  if (!row) {
+    box.innerHTML = "Select any heatmap cell above to inspect committed values and exact transcript.";
+    return;
+  }
+  const meta = classifyCmmOutcome(row.outcome);
+  const committed = Array.isArray(row.committed_values_at_eot) && row.committed_values_at_eot.length
+    ? `[${row.committed_values_at_eot.join(", ")}]`
+    : "[]";
+  const eager = Array.isArray(row.eager_values_at_eot) && row.eager_values_at_eot.length
+    ? ` · Eager: [${row.eager_values_at_eot.join(", ")}]`
+    : "";
+  const engineLabel = CMM_ENGINE_LABELS[row.engine] || row.engine;
+
+  box.innerHTML = `
+    <div class="cmm-insp-top">
+      <div class="cmm-insp-meta">
+        <strong class="mono">${escapeHtml(engineLabel)}</strong>
+        <span class="pill pill-muted">${escapeHtml(row.mode)}</span>
+        <span class="pill pill-muted num">Δt = ${escapeHtml(row.pause_ms)} ms</span>
+        <span class="pill ${meta.pillCls}">${escapeHtml(meta.label)}</span>
+      </div>
+      <div class="cmm-insp-vals mono">
+        Committed at EoT: <strong>${escapeHtml(committed)}</strong>${escapeHtml(eager)} · Acted: <strong>${escapeHtml(row.final_acted_value ?? "—")}</strong>
+      </div>
+    </div>
+    <p class="cmm-insp-transcript">“${escapeHtml(row.final_transcript || "(empty)")}”</p>
+  `;
+}
+
+function renderCmmHeatmap() {
+  const tbody = document.getElementById("cmm-body");
+  const thead = document.getElementById("cmm-head");
+  const select = document.getElementById("cmm-case-select");
+  if (!tbody || !thead || !state.cmmData) return;
+
+  const pauses = Array.isArray(state.cmmData.pauses_ms)
+    ? state.cmmData.pauses_ms
+    : [0, 200, 400, 600, 800, 1000, 1200, 1500, 2000];
+  const cases = Array.isArray(state.cmmData.cases) ? state.cmmData.cases : [];
+
+  if (select && select.options.length !== cases.length && cases.length > 0) {
+    select.innerHTML = cases
+      .map((cid) => `<option value="${escapeHtml(cid)}">${escapeHtml(CMM_CASE_LABELS[cid] || cid)}</option>`)
+      .join("");
+    if (cases.includes(state.cmmCaseId)) {
+      select.value = state.cmmCaseId;
+    } else {
+      state.cmmCaseId = cases[0];
+      select.value = cases[0];
+    }
+  }
+
+  const caseRows = (state.cmmData.rows || []).filter((r) => r.case_id === state.cmmCaseId);
+  const byEngine = new Map();
+  for (const r of caseRows) {
+    if (!byEngine.has(r.engine)) {
+      byEngine.set(r.engine, { engine: r.engine, mode: r.mode, cells: new Map() });
+    }
+    byEngine.get(r.engine).cells.set(Number(r.pause_ms), r);
+  }
+
+  // Order streaming/real-time engines first, then local batch baselines
+  const modeRank = (m) => (m === "local-streaming" ? 0 : m.startsWith("cloud-") ? 1 : 2);
+  const engineGroups = [...byEngine.values()].sort(
+    (a, b) => modeRank(a.mode) - modeRank(b.mode) || a.engine.localeCompare(b.engine)
+  );
+
+  thead.innerHTML = `
+    <tr>
+      <th>Engine</th>
+      <th>Mode</th>
+      ${pauses.map((p) => `<th class="num cmm-th-ms">${escapeHtml(p)}ms</th>`).join("")}
+    </tr>
+  `;
+
+  if (engineGroups.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${pauses.length + 2}" class="empty-state">No runs recorded for <code>${escapeHtml(state.cmmCaseId)}</code>.</td></tr>`;
+    renderCmmInspector(null);
+    return;
+  }
+
+  // Pick default highlighted cell if none selected: prefer collapse -> eager -> premature -> first cell
+  let selectedRow = null;
+  if (state.cmmSelectedKey) {
+    selectedRow = caseRows.find((r) => `${r.engine}:${r.pause_ms}` === state.cmmSelectedKey) || null;
+  }
+  if (!selectedRow) {
+    selectedRow =
+      caseRows.find((r) => r.outcome === "SELF_CONDITIONING_COLLAPSE") ||
+      caseRows.find((r) => r.outcome === "EAGER_SPECULATIVE_RESUMED_SAFE") ||
+      caseRows.find((r) => r.outcome === "PREMATURE_WRONG_COMMIT_THEN_REPAIR") ||
+      caseRows[0] ||
+      null;
+    state.cmmSelectedKey = selectedRow ? `${selectedRow.engine}:${selectedRow.pause_ms}` : null;
+  }
+
+  const rowIndex = new Map();
+  tbody.innerHTML = engineGroups
+    .map((g) => {
+      const displayName = CMM_ENGINE_LABELS[g.engine] || g.engine;
+      const modeCls = g.mode.startsWith("cloud") ? "pill-cloud" : g.mode === "local-streaming" ? "pill-hybrid" : "pill-local";
+      const cellsHtml = pauses
+        .map((p) => {
+          const r = g.cells.get(p);
+          if (!r) {
+            return `<td class="cmm-td"><span class="cmm-dash" aria-label="Not evaluated at ${p} ms">—</span></td>`;
+          }
+          const key = `${r.engine}:${r.pause_ms}`;
+          rowIndex.set(key, r);
+          const meta = classifyCmmOutcome(r.outcome);
+          const isSelected = state.cmmSelectedKey === key;
+          const committed = Array.isArray(r.committed_values_at_eot) ? r.committed_values_at_eot.join("→") : "";
+          return `
+            <td class="cmm-td">
+              <button
+                type="button"
+                class="cmm-cell ${meta.cls}${isSelected ? " is-selected" : ""}"
+                data-cmm-key="${escapeHtml(key)}"
+                aria-pressed="${isSelected}"
+                title="${escapeHtml(`${displayName} @ ${p} ms: ${meta.label} [${committed}]`)}"
+              >
+                <span class="cmm-code">${escapeHtml(meta.code)}</span>
+                <span class="cmm-vals">${escapeHtml(committed)}</span>
+              </button>
+            </td>
+          `;
+        })
+        .join("");
+
+      return `
+        <tr>
+          <td class="cmm-engine-cell">
+            <span class="cmm-engine-name">${escapeHtml(displayName)}</span>
+            <span class="cmm-engine-id">${escapeHtml(g.engine)}</span>
+          </td>
+          <td><span class="pill ${modeCls}">${escapeHtml(g.mode)}</span></td>
+          ${cellsHtml}
+        </tr>
+      `;
+    })
+    .join("");
+
+  tbody.querySelectorAll(".cmm-cell").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-cmm-key");
+      const row = rowIndex.get(key);
+      if (!row) return;
+      state.cmmSelectedKey = key;
+      tbody.querySelectorAll(".cmm-cell").forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle("is-selected", active);
+        el.setAttribute("aria-pressed", String(active));
+      });
+      renderCmmInspector(row);
+    });
+  });
+
+  renderCmmInspector(selectedRow);
+}
+
+async function fetchCmmWithFallback() {
+  for (const src of CMM_DATA_SOURCES) {
+    try {
+      const res = await fetch(src.url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.rows)) return data;
+    } catch {
+      // try next fallback
+    }
+  }
+  return null;
 }
 
 function syncThemeButtons() {
@@ -1675,23 +1914,34 @@ async function init() {
   syncThemeButtons();
   bindControls();
   const tbody = document.getElementById("lb-body");
-  try {
-    const { data, sourceLabel } = await fetchLeaderboardWithFallback();
-    state.data = data;
-    state.sourceLabel = sourceLabel;
-    renderVendorPRs(data);
+  const cmmBody = document.getElementById("cmm-body");
+  const [lbResult, cmmData] = await Promise.all([
+    fetchLeaderboardWithFallback().catch((err) => ({ error: err })),
+    fetchCmmWithFallback(),
+  ]);
+
+  if (cmmData) {
+    state.cmmData = cmmData;
+    renderCmmHeatmap();
+  } else if (cmmBody) {
+    cmmBody.innerHTML = `<tr><td colspan="11" class="empty-state">Pause-sweep dataset (<code>changed_my_mind_results.json</code>) not found in local path.</td></tr>`;
+  }
+
+  if (lbResult && !lbResult.error) {
+    state.data = lbResult.data;
+    state.sourceLabel = lbResult.sourceLabel;
+    renderVendorPRs(lbResult.data);
     renderAll();
-  } catch (err) {
-    if (tbody) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="8" class="empty-state">
-            Could not fetch <code>leaderboard.json</code> automatically (${escapeHtml(err.message)}).<br />
-            Serve the repository root locally via <code>python3 -m http.server 8000</code> and open <code>/site/</code>, or deploy via GitHub Pages.
-          </td>
-        </tr>
-      `;
-    }
+  } else if (tbody) {
+    const msg = lbResult?.error?.message || "Unknown fetch error";
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="empty-state">
+          Could not fetch <code>leaderboard.json</code> automatically (${escapeHtml(msg)}).<br />
+          Serve the repository root locally via <code>python3 -m http.server 8000</code> and open <code>/site/</code>, or deploy via GitHub Pages.
+        </td>
+      </tr>
+    `;
   }
 }
 

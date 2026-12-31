@@ -113,8 +113,11 @@ class TestSiteAndPages(unittest.TestCase):
         js_src = APP_JS.read_text(encoding="utf-8")
         self.assertIn("./data/leaderboard.json", js_src)
         self.assertIn("../results/summary/leaderboard.json", js_src)
+        self.assertIn("./data/changed_my_mind_results.json", js_src)
+        self.assertIn("../results/changed_my_mind_v1/changed_my_mind_results.json", js_src)
         self.assertIn("openrouter-proxy", js_src)
         self.assertIn("benchmark-reference-only", js_src)
+        self.assertIn('id="cmm-section"', html)
 
     def test_llms_txt_exists_and_is_geo_ready(self) -> None:
         self.assertTrue(LLMS_TXT.exists(), "site/llms.txt must exist")
@@ -131,6 +134,8 @@ class TestSiteAndPages(unittest.TestCase):
         self.assertIn("branches: [main]", yml)
         self.assertIn("results/summary/leaderboard.json", yml)
         self.assertIn("site/data/leaderboard.json", yml)
+        self.assertIn("results/changed_my_mind_v1/changed_my_mind_results.json", yml)
+        self.assertIn("site/data/changed_my_mind_results.json", yml)
         self.assertIn("actions/upload-pages-artifact", yml)
         self.assertIn("actions/deploy-pages", yml)
         self.assertIn("ubuntu-latest", yml)

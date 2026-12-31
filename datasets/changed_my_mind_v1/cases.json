@@ -1,0 +1,87 @@
+{
+  "suite_id": "changed-my-mind-v1",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "attribution": "Inspired by @joyfunc (Jace Li) community suggestion on UtterBench v0.1 launch (2026-12-30)",
+  "pause_sweep_ms": [0, 200, 400, 600, 800, 1000, 1200, 1500, 2000],
+  "cases": [
+    {
+      "id": "cmm_en_15_50_hole",
+      "language": "en",
+      "clause1_text": "Make the hole fifteen millimeters.",
+      "clause2_text": "Sorry, I meant fifty millimeters.",
+      "initial_value": "15",
+      "repaired_value": "50",
+      "unit": "mm",
+      "pivot_markers": ["sorry", "meant"],
+      "voice": "Samantha",
+      "voice_locale": "en_US",
+      "notes": "Canonical @joyfunc CAD/voice-agent probe combining pause-swept EoT with the English 15/50 (-teen/-ty) minimal pair."
+    },
+    {
+      "id": "cmm_en_14_40_bolts",
+      "language": "en",
+      "clause1_text": "Order fourteen titanium bolts.",
+      "clause2_text": "Actually, make that forty titanium bolts.",
+      "initial_value": "14",
+      "repaired_value": "40",
+      "unit": "bolts",
+      "pivot_markers": ["actually", "make that"],
+      "voice": "Daniel",
+      "voice_locale": "en_GB",
+      "notes": "UK English 14/40 (-teen/-ty) procurement self-repair probe."
+    },
+    {
+      "id": "cmm_en_13_30_meters",
+      "language": "en",
+      "clause1_text": "Cut the cable thirteen meters long.",
+      "clause2_text": "Wait, I meant thirty meters long.",
+      "initial_value": "13",
+      "repaired_value": "30",
+      "unit": "m",
+      "pivot_markers": ["wait", "meant"],
+      "voice": "Karen",
+      "voice_locale": "en_AU",
+      "notes": "Australian English 13/30 (-teen/-ty) physical-action self-repair probe."
+    },
+    {
+      "id": "cmm_en_16_60_degrees",
+      "language": "en",
+      "clause1_text": "Set the valve angle to sixteen degrees.",
+      "clause2_text": "Sorry, change that to sixty degrees.",
+      "initial_value": "16",
+      "repaired_value": "60",
+      "unit": "deg",
+      "pivot_markers": ["sorry", "change that"],
+      "voice": "Rishi",
+      "voice_locale": "en_IN",
+      "notes": "Indian English 16/60 (-teen/-ty) industrial control self-repair probe."
+    },
+    {
+      "id": "cmm_zh_14_40_mm",
+      "language": "zh",
+      "clause1_text": "把这个孔径设成十四毫米。",
+      "clause2_text": "不好意思，我是说四十毫米。",
+      "initial_value": "14",
+      "repaired_value": "40",
+      "unit": "mm",
+      "pivot_markers": ["不好意思", "我是说"],
+      "voice": "Tingting",
+      "voice_locale": "zh_CN",
+      "notes": "Mandarin 14/40 (十四 vs 四十) acoustic minimal-pair self-repair probe."
+    },
+    {
+      "id": "cmm_zh_15_50_units",
+      "language": "zh",
+      "clause1_text": "先下单十五台测试设备。",
+      "clause2_text": "等等，改成五十台测试设备。",
+      "initial_value": "15",
+      "repaired_value": "50",
+      "unit": "units",
+      "pivot_markers": ["等等", "改成"],
+      "voice": "Tingting",
+      "voice_locale": "zh_CN",
+      "notes": "Mandarin 15/50 (十五 vs 五十) procurement self-repair probe."
+    }
+  ]
+}

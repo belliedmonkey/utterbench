@@ -6,10 +6,12 @@ from importlib import metadata
 
 from utterbench.adapters.apple_speechanalyzer import AppleSpeechAnalyzerAdapter
 from utterbench.adapters.base import StreamingAdapter
+from utterbench.adapters.deepgram_flux import DeepgramFluxAdapter
 from utterbench.adapters.fish_realtime import FishRealtimeAdapter
 from utterbench.adapters.gemini_live import GeminiLiveAdapter
 from utterbench.adapters.local_cli import (
     ParakeetLocalAdapter,
+    QuickASRLocalAdapter,
     Qwen3MLXAdapter,
     WhisperTurboLocalAdapter,
 )
@@ -24,6 +26,7 @@ from utterbench.adapters.vendor_stubs import (
 
 BUILTIN_ADAPTERS: dict[str, type[StreamingAdapter]] = {
     "mock-streaming": MockStreamingAdapter,
+    "deepgram-flux": DeepgramFluxAdapter,
     "gemini-live": GeminiLiveAdapter,
     "qwen-realtime": QwenRealtimeAdapter,
     "fish-realtime": FishRealtimeAdapter,
@@ -32,6 +35,7 @@ BUILTIN_ADAPTERS: dict[str, type[StreamingAdapter]] = {
     "local-mlx-qwen3": Qwen3MLXAdapter,
     "local-parakeet-tdt": ParakeetLocalAdapter,
     "local-whisper-turbo": WhisperTurboLocalAdapter,
+    "local-quickasr": QuickASRLocalAdapter,
     "vendor-deepgram": DeepgramVendorStub,
     "vendor-soniox": SonioxVendorStub,
     "vendor-assemblyai": AssemblyAIVendorStub,

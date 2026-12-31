@@ -9,11 +9,234 @@ from dataclasses import dataclass
 from utterbench.metrics.text_norm import normalize_text, tokenize_mixed
 
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?%?")
+_EN_WORD_UNITS: dict[str, int] = {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+}
+_EN_WORD_TENS: dict[str, int] = {
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+_EN_ORDINALS: dict[str, int] = {
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
+    "tenth": 10,
+    "eleventh": 11,
+    "twelfth": 12,
+    "thirteenth": 13,
+    "fourteenth": 14,
+    "fifteenth": 15,
+    "sixteenth": 16,
+    "seventeenth": 17,
+    "eighteenth": 18,
+    "nineteenth": 19,
+    "twentieth": 20,
+    "thirtieth": 30,
+    "fortieth": 40,
+    "fiftieth": 50,
+    "sixtieth": 60,
+    "seventieth": 70,
+    "eightieth": 80,
+    "ninetieth": 90,
+}
+_CJK_DIGITS: dict[str, int] = {
+    "零": 0,
+    "〇": 0,
+    "一": 1,
+    "二": 2,
+    "两": 2,
+    "兩": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "七": 7,
+    "八": 8,
+    "九": 9,
+}
+_CJK_NUM_SPAN_RE = re.compile(r"[零〇一二两兩三四五六七八九十百千万萬]+")
+_MIXED_NUM_TOKEN_RE = re.compile(
+    r"\d+(?:[.,]\d+)?%?"
+    r"|[a-z]+(?:-[a-z]+)?"
+    r"|[零〇一二两兩三四五六七八九十百千万萬]+"
+)
 _EN_NEGATION_RE = re.compile(r"\b(?:not|never|no|none|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|without)\b")
 _ZH_NEGATION_RE = re.compile(r"(?:没有|不是|不能|不要|不会|未|无|并不|并非|别|不)")
 _JA_NEGATION_RE = re.compile(r"(?:ない|ません|なかった|ませんでした|ず|ぬ)")
 _KO_NEGATION_RE = re.compile(r"(?:않|못|없|아니)")
 _TR_NEGATION_RE = re.compile(r"(?:\bdeğil\b|\byok\b|\bhiç\b|\bme(?:z|di|yecek|miş)\b|\bma(?:z|dı|yacak|mış)\b)")
+
+
+def _parse_cjk_number(span: str) -> int | None:
+    """Parse Chinese/Japanese cardinal numeral spans (e.g. `十四` -> 14, `四十` -> 40, `五十` -> 50)."""
+    if not span:
+        return None
+    # Reject bare single `一`/`二` only when clearly non-numeric? No, keep faithful numeric spans,
+    # except bare `万`/`百` alone without digit context when ambiguous; `十` alone is 10.
+    if span in {"百", "千", "万", "萬"}:
+        return None
+    if len(span) == 1 and span in _CJK_DIGITS:
+        return _CJK_DIGITS[span]
+    if span == "十":
+        return 10
+
+    total = 0
+    section = 0
+    num = 0
+    seen_mult = False
+    for ch in span:
+        if ch in _CJK_DIGITS:
+            num = _CJK_DIGITS[ch]
+        elif ch == "十":
+            seen_mult = True
+            section += (num if num != 0 else 1) * 10
+            num = 0
+        elif ch == "百":
+            seen_mult = True
+            section += (num if num != 0 else 1) * 100
+            num = 0
+        elif ch == "千":
+            seen_mult = True
+            section += (num if num != 0 else 1) * 1000
+            num = 0
+        elif ch in {"万", "萬"}:
+            seen_mult = True
+            section = (section + num) if (section + num) != 0 else 1
+            total += section * 10000
+            section = 0
+            num = 0
+        else:
+            return None
+    if not seen_mult and len(span) > 1:
+        # Pure digit sequence like `二零二六`
+        digits = "".join(str(_CJK_DIGITS[c]) for c in span if c in _CJK_DIGITS)
+        return int(digits) if digits else None
+    return total + section + num
+
+
+def extract_canonical_numbers(text: str, locale: str = "en") -> list[str]:
+    """Extract numbers in textual order, unifying Arabic digits with spoken EN & CJK number words.
+
+    Prevents spoken `-teen`/`-ty` self-conditioning collapses (e.g. `"fifteen ... fifteen"`
+    instead of `"fifteen ... fifty"`) and Mandarin minimal-pair swaps (`十四` vs `四十`)
+    from slipping past Layer-1 hard-defect numeric checks.
+    """
+    norm = normalize_text(text, locale=locale)
+    tokens = _MIXED_NUM_TOKEN_RE.findall(norm)
+    out: list[str] = []
+    i = 0
+    n = len(tokens)
+    while i < n:
+        tok = tokens[i]
+        # 1. Arabic number (possibly with decimal or trailing %)
+        if _NUMBER_RE.fullmatch(tok):
+            out.append(tok.replace(",", ""))
+            i += 1
+            continue
+
+        # 2. CJK numeral span (e.g. `十四`, `四十`, `十五`, `五十`)
+        if _CJK_NUM_SPAN_RE.fullmatch(tok):
+            val = _parse_cjk_number(tok)
+            if val is not None:
+                out.append(str(val))
+            i += 1
+            continue
+
+        # 3. Hyphenated English compound like `twenty-five` or `fifty-two`
+        if "-" in tok:
+            parts = tok.split("-")
+            if len(parts) == 2 and parts[0] in _EN_WORD_TENS and parts[1] in _EN_WORD_UNITS:
+                unit = _EN_WORD_UNITS[parts[1]]
+                if 1 <= unit <= 9:
+                    out.append(str(_EN_WORD_TENS[parts[0]] + unit))
+                    i += 1
+                    continue
+
+        # 4. English tens (+ optional adjacent 1-9 unit, e.g. `fifty five`)
+        if tok in _EN_WORD_TENS:
+            val = _EN_WORD_TENS[tok]
+            if i + 1 < n and tokens[i + 1] in _EN_WORD_UNITS and 1 <= _EN_WORD_UNITS[tokens[i + 1]] <= 9:
+                val += _EN_WORD_UNITS[tokens[i + 1]]
+                i += 2
+            else:
+                i += 1
+            # Check trailing `hundred` / `thousand`
+            if i < n and tokens[i] == "hundred":
+                val *= 100
+                i += 1
+            if i < n and tokens[i] == "thousand":
+                val *= 1000
+                i += 1
+            out.append(str(val))
+            continue
+
+        # 5. English 0..19 cardinal word (+ optional `hundred` / `thousand`)
+        if tok in _EN_WORD_UNITS:
+            # Avoid false positives on English indefinite pronoun/phrase "one" unless paired with
+            # multiplier or another numeric cue? Wait: in utterances like "one synthetic take",
+            # both ref and hyp share "one"; keeping exact 0..19 ensures symmetric Counter match
+            # while catching 1/2/15/50 swaps cleanly.
+            val = _EN_WORD_UNITS[tok]
+            i += 1
+            if i < n and tokens[i] == "hundred":
+                val *= 100
+                i += 1
+                if i < n and tokens[i] == "and":
+                    i += 1
+                if i < n and tokens[i] in _EN_WORD_TENS:
+                    val += _EN_WORD_TENS[tokens[i]]
+                    i += 1
+                    if i < n and tokens[i] in _EN_WORD_UNITS and 1 <= _EN_WORD_UNITS[tokens[i]] <= 9:
+                        val += _EN_WORD_UNITS[tokens[i]]
+                        i += 1
+                elif i < n and tokens[i] in _EN_WORD_UNITS:
+                    val += _EN_WORD_UNITS[tokens[i]]
+                    i += 1
+            if i < n and tokens[i] == "thousand":
+                val *= 1000
+                i += 1
+            out.append(str(val))
+            continue
+
+        # 6. English ordinal word (`fifteenth`, `fiftieth`, etc.)
+        if tok in _EN_ORDINALS:
+            out.append(str(_EN_ORDINALS[tok]))
+            i += 1
+            continue
+
+        i += 1
+    return out
 
 
 def levenshtein_distance(ref: list[str], hyp: list[str]) -> int:
@@ -169,8 +392,8 @@ def evaluate_layer1_hard_defects(
     ref_norm = normalize_text(reference, locale=locale)
     hyp_norm = normalize_text(hypothesis, locale=locale)
 
-    ref_nums = _NUMBER_RE.findall(ref_norm)
-    hyp_nums = Counter(_NUMBER_RE.findall(hyp_norm))
+    ref_nums = extract_canonical_numbers(reference, locale=locale)
+    hyp_nums = Counter(extract_canonical_numbers(hypothesis, locale=locale))
     missing_nums: list[str] = []
     for num in ref_nums:
         if hyp_nums[num] > 0:

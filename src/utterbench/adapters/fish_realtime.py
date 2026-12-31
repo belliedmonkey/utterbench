@@ -94,6 +94,20 @@ class FishRealtimeAdapter:
                             recv_monotonic_ns=time.perf_counter_ns(),
                             audio_cursor_ms=cursor_ms,
                         )
+                    elif ev_type == "eager_end_of_turn":
+                        yield TranscriptEvent(
+                            kind="eager_eot",
+                            text=text,
+                            recv_monotonic_ns=time.perf_counter_ns(),
+                            audio_cursor_ms=cursor_ms,
+                        )
+                    elif ev_type == "turn_resumed":
+                        yield TranscriptEvent(
+                            kind="turn_resumed",
+                            text=text,
+                            recv_monotonic_ns=time.perf_counter_ns(),
+                            audio_cursor_ms=cursor_ms,
+                        )
                     elif ev_type == "committed" and text:
                         yield TranscriptEvent(
                             kind="final",

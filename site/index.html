@@ -110,6 +110,7 @@
         </div>
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#pareto-section">Pareto</a>
+          <a href="#cmm-section">Sweep</a>
           <a href="#scorecards-section">Scorecards</a>
           <a href="#vendor-pr-section">Vendor PRs</a>
           <a href="./llms.txt">llms.txt</a>
@@ -208,6 +209,91 @@
             <span class="legend-item"><span class="legend-dot dot-warn"></span><code>FP &gt; 2</code> prompt echo</span>
           </div>
           <span class="legend-note mono">Left = lower P95 latency · Up = higher accuracy</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="cmm-section" aria-labelledby="cmm-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="cmm-title">Changed-My-Mind Pause Sweep (0–2000 ms)</h2>
+          <p class="panel-desc">
+            Self-repair &amp; <code>-teen/-ty</code> decision boundary across 9 engines: <code>"Make the hole 15 mm" + [Δt silence] + "Sorry, I meant 50 mm"</code>. Select any cell to inspect committed EoT values and verbatim transcript.
+          </p>
+        </div>
+        <div class="cmm-controls">
+          <label class="cmm-select-wrap" for="cmm-case-select">
+            <span class="sr-only">Select self-repair utterance case</span>
+            <select id="cmm-case-select" class="cmm-select">
+              <option value="cmm_en_15_50_hole">EN · 15 → 50 mm (hole · full 9×9 sweep)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cmm-title">
+        <table class="cmm-table" id="cmm-table">
+          <thead id="cmm-head">
+            <tr>
+              <th>Engine</th>
+              <th>Mode</th>
+              <th>0ms</th>
+              <th>200ms</th>
+              <th>400ms</th>
+              <th>600ms</th>
+              <th>800ms</th>
+              <th>1000ms</th>
+              <th>1200ms</th>
+              <th>1500ms</th>
+              <th>2000ms</th>
+            </tr>
+          </thead>
+          <tbody id="cmm-body">
+            <tr>
+              <td colspan="11" class="empty-state">Loading <code>changed_my_mind_results.json</code>…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cmm-legend" aria-label="Pause-sweep outcome legend">
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-safe"></span><code>OK</code> Safe single final commit (repaired value only)</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-eager"></span><code>EAGER</code> Speculative EoT canceled on resume</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-premature"></span><code>EARLY</code> Premature wrong commit before repair</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-collapse"></span><code>CLPS</code> Self-conditioning collapse (overwrote repair back to old digit)</span>
+      </div>
+
+      <div id="cmm-inspector" class="cmm-inspector" aria-live="polite">
+        Select any heatmap cell above to inspect committed values and exact transcript.
+      </div>
+
+      <div class="findings-block" aria-labelledby="se225-title">
+        <div class="findings-head">
+          <h3 id="se225-title">SE-225 Field Findings · Apple M2 Pro (<code>quickasr v0.8.0</code> &amp; Deck-30)</h3>
+          <span class="findings-meta mono">30 scorecards · Apache-2.0 Cohere Transcribe 2 (2B / Nano)</span>
+        </div>
+        <div class="findings-grid">
+          <article class="finding-card">
+            <div class="finding-metric num">80% → 0% HTR</div>
+            <h4 class="finding-title">1e-5 Position-Fixed Dither</h4>
+            <p class="finding-copy">
+              Adding deterministic <code>1e-5</code> dither dropped digital-silence hallucinations from <code>12/15</code> to <code>0/15</code> clips with <code>0.00%</code> accuracy drift on FLEURS, eliminating silent-frame repetition cliffs.
+            </p>
+          </article>
+          <article class="finding-card">
+            <div class="finding-metric num">8.98% → 45.68% MER</div>
+            <h4 class="finding-title">Noisy +6 dB VAD Ablation</h4>
+            <p class="finding-copy">
+              Aggressive energy VAD jumped noisy FLEURS MER by <code>+38.30 pp</code>, while raw no-VAD still hallucinated <code>loud_babble_5s</code>. Low-threshold VAD paired with <code>1e-5</code> dither outperforms either alone.
+            </p>
+          </article>
+          <article class="finding-card">
+            <div class="finding-metric num">85% @ 7 ms · $0</div>
+            <h4 class="finding-title">Phonetic Rerank vs. Post-ASR LLM</h4>
+            <p class="finding-copy">
+              Cohere 2B hits <code>4.75%</code> FLEURS MER and <code>85.0%</code> Deck-30 (+Phonetic, <code>FP=0</code>, <code>L1=100%</code>). Post-ASR LLM reaches <code>96–97%</code> at <code>1.2–2.8s P50</code> (<code>~$0.09/1k</code>) but dropped <code>AEC3</code> (<code>L1=90%</code>) unless paired with Phonetic.
+            </p>
+          </article>
         </div>
       </div>
     </section>
