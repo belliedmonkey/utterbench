@@ -192,7 +192,8 @@ pre,
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 4px;
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -201,7 +202,7 @@ pre,
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 9px;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -1684,7 +1685,8 @@ footer {
   }
   .nav-links {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     gap: 2px;

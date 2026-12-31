@@ -32,6 +32,7 @@ jobs:
           cp results/summary/leaderboard.json site/data/leaderboard.json
           cp results/changed_my_mind_v1/changed_my_mind_results.json site/data/changed_my_mind_results.json
           cp results/overlap_backchannel_v1/overlap_backchannel_results.json site/data/overlap_backchannel_results.json
+          cp results/acoustic_degradation_v1/acoustic_degradation_results.json site/data/acoustic_degradation_results.json
           touch site/.nojekyll
           python3 -c '
           import json
@@ -46,7 +47,10 @@ jobs:
           ov = json.loads(Path("site/data/overlap_backchannel_results.json").read_text(encoding="utf-8"))
           ov_rows = ov.get("rows")
           assert isinstance(ov_rows, list) and len(ov_rows) > 0, "overlap_backchannel_results.json missing rows array"
-          print(f"Assembled leaderboard ({len(entries)}), changed_my_mind ({len(rows)}), overlap_backchannel ({len(ov_rows)}).")
+          ac = json.loads(Path("site/data/acoustic_degradation_results.json").read_text(encoding="utf-8"))
+          ac_rows = ac.get("rows")
+          assert isinstance(ac_rows, list) and len(ac_rows) > 0, "acoustic_degradation_results.json missing rows array"
+          print(f"Assembled leaderboard ({len(entries)}), changed_my_mind ({len(rows)}), overlap_backchannel ({len(ov_rows)}), acoustic_degradation ({len(ac_rows)}).")
           '
 
       - name: Verify site and license gates

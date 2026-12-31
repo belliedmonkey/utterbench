@@ -1,0 +1,60 @@
+{
+  "suite_id": "acoustic-degradation-v1",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "attribution": "UtterBench Wave 2 pure-stdlib DSP acoustic stress track pairing CC0 high-value fricative/operational probes with real human google/fleurs (CC-BY-4.0) anchors.",
+  "conditions": [
+    "clean",
+    "telephony_8k_ulaw",
+    "room_reverb",
+    "babble_10db",
+    "babble_3db",
+    "packet_loss_10pct"
+  ],
+  "cases": [
+    {
+      "id": "ac_en_medical_fricative",
+      "category": "medical_fricative",
+      "language": "en",
+      "reference_text": "Flush the fifth catheter with 50 milliliters of saline before shifting patient 16 to suite 3.",
+      "voice": "Samantha",
+      "locale": "en_US",
+      "anchor_numbers": ["5", "50", "16", "3"],
+      "anchor_terms": ["catheter", "saline", "patient"],
+      "notes": "Dense English fricative stress test (f/th/s/sh above 3.4 kHz) with medical dosage and suite numbers."
+    },
+    {
+      "id": "ac_en_sre_finance",
+      "category": "sre_finance",
+      "language": "en",
+      "reference_text": "Freeze transfer 740 on the Frankfurt gateway and throttle API traffic to 65 requests per second.",
+      "voice": "Daniel",
+      "locale": "en_GB",
+      "anchor_numbers": ["740", "65"],
+      "anchor_terms": ["frankfurt", "gateway", "throttle"],
+      "notes": "UK-accented finance and SRE operational command testing 8 kHz telephony bandwidth, reverb, and packet loss."
+    },
+    {
+      "id": "ac_zh_medical_triage",
+      "category": "medical_fricative",
+      "language": "zh",
+      "reference_text": "把十四号病房的输液流速调到每小时五十毫升，并在三十分钟后复查体温。",
+      "voice": "Tingting",
+      "locale": "zh_CN",
+      "anchor_numbers": ["14", "50", "30"],
+      "anchor_terms": ["病房", "输液", "体温"],
+      "notes": "Mandarin sibilant/retroflex fricative probe (十四/输液/流速/五十/三十) sensitive to 8 kHz cut-off and reverberation."
+    },
+    {
+      "id": "ac_zh_sre_dispatch",
+      "category": "sre_finance",
+      "language": "zh",
+      "reference_text": "立刻把新加坡集群的四十二台服务器切到备用线路，并将连接超时降到八十毫秒。",
+      "voice": "Tingting",
+      "locale": "zh_CN",
+      "anchor_numbers": ["42", "80"],
+      "anchor_terms": ["新加坡", "服务器", "超时"],
+      "notes": "Mandarin SRE failover command testing multi-talker babble noise and 10% VoIP burst packet loss."
+    }
+  ]
+}

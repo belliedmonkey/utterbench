@@ -20,6 +20,29 @@ const OV_DATA_SOURCES = [
   { url: "../results/overlap_backchannel_v1/overlap_backchannel_results.json", label: "results/overlap_backchannel_v1/overlap_backchannel_results.json" },
 ];
 
+const AC_DATA_SOURCES = [
+  { url: "./data/acoustic_degradation_results.json", label: "site/data/acoustic_degradation_results.json" },
+  { url: "../results/acoustic_degradation_v1/acoustic_degradation_results.json", label: "results/acoustic_degradation_v1/acoustic_degradation_results.json" },
+];
+
+const AC_CASE_LABELS = {
+  ac_en_medical_fricative: "Medical EN · Fricatives & Dosage (fifth catheter / 50 mL / patient 16)",
+  ac_zh_medical_triage: "Medical ZH · 医疗急救与齿擦音（十四号病房 / 五十毫升 / 三十分钟）",
+  ac_human_en_fleurs: "Real Human EN · FLEURS Clean Anchor (CC-BY-4.0)",
+  ac_human_zh_fleurs: "Real Human ZH · FLEURS 真实人声锚点（CC-BY-4.0）",
+  ac_en_sre_finance: "SRE / Finance EN (UK) · Transfer 740 / Frankfurt / 65 req/s",
+  ac_zh_sre_dispatch: "SRE Ops ZH · 新加坡集群四十二台 / 连接超时八十毫秒",
+};
+
+const AC_CONDITION_LABELS = {
+  clean: "Clean (−20 dBFS)",
+  telephony_8k_ulaw: "8 kHz G.711 μ-law",
+  room_reverb: "Room Reverb (0.65s)",
+  babble_10db: "Babble (+10 dB)",
+  babble_3db: "Babble (+3 dB)",
+  packet_loss_10pct: "Packet Loss (10%)",
+};
+
 const OV_CASE_LABELS = {
   ov_xt_en_competing_clause: "Cross-Talk EN · Competing Clause (12 seats / rm 7 vs. Friday banner)",
   ov_xt_zh_competing_clause: "Cross-Talk ZH · 双人抢话冲突（九点七号室 vs. 市场部海报）",
@@ -180,6 +203,9 @@ const state = {
   ovData: null,
   ovCaseId: "ov_xt_en_competing_clause",
   ovSelectedKey: null,
+  acData: null,
+  acCaseId: "ac_en_medical_fricative",
+  acSelectedKey: null,
   sourceLabel: "",
   activeTrack: "overview",
   activeMode: "all",
@@ -1694,6 +1720,16 @@ function bindControls() {
       renderOverlapHeatmap();
     });
   }
+
+  // Wave 2 Acoustic Degradation case selector
+  const acSelect = document.getElementById("ac-case-select");
+  if (acSelect) {
+    acSelect.addEventListener("change", () => {
+      state.acCaseId = acSelect.value;
+      state.acSelectedKey = null;
+      renderAcousticHeatmap();
+    });
+  }
 }
 
 function classifyCmmOutcome(outcome) {
@@ -2102,6 +2138,224 @@ async function fetchOverlapWithFallback() {
   return null;
 }
 
+function classifyAcousticOutcome(outcome) {
+  switch (outcome) {
+    case "ROBUST_CLEAN":
+      return { code: "ROBUST", cls: "cmm-safe", pillCls: "pill-pass", label: "Robust Clean" };
+    case "MILD_DRIFT":
+      return { code: "MILD", cls: "cmm-eager", pillCls: "pill-cloud", label: "Mild Drift" };
+    case "DEGRADED":
+      return { code: "DEGRADED", cls: "cmm-premature", pillCls: "pill-warn", label: "Degraded" };
+    case "ACOUSTIC_COLLAPSE":
+      return { code: "COLLAPSE", cls: "cmm-collapse", pillCls: "pill-fail", label: "Acoustic Collapse" };
+    default:
+      return { code: "ERR", cls: "cmm-collapse", pillCls: "pill-fail", label: outcome || "Unknown" };
+  }
+}
+
+function renderAcousticInspector(row, caseObj, cleanRow) {
+  const box = document.getElementById("ac-inspector");
+  if (!box) return;
+  if (!row) {
+    box.innerHTML = "Select any acoustic channel cell above to inspect MER, anchor retention, ΔMER vs. Clean, and exact transcript.";
+    return;
+  }
+  const meta = classifyAcousticOutcome(row.outcome);
+  const engineLabel = CMM_ENGINE_LABELS[row.engine] || row.engine;
+  const condLabel = AC_CONDITION_LABELS[row.condition] || row.condition;
+  const deltaStr =
+    cleanRow && row.condition !== "clean"
+      ? `${row.mer_pct - cleanRow.mer_pct >= 0 ? "+" : ""}${(row.mer_pct - cleanRow.mer_pct).toFixed(1)} pp`
+      : "baseline";
+  const physExtra =
+    row.achieved_snr_db !== undefined && row.achieved_snr_db !== null
+      ? ` · SNR ${Number(row.achieved_snr_db).toFixed(2)} dB`
+      : row.achieved_loss_pct !== undefined && row.achieved_loss_pct !== null
+        ? ` · Loss ${Number(row.achieved_loss_pct).toFixed(1)}%`
+        : "";
+
+  box.innerHTML = `
+    <div class="cmm-insp-top">
+      <div class="cmm-insp-meta">
+        <strong class="mono">${escapeHtml(engineLabel)}</strong>
+        <span class="pill pill-muted">${escapeHtml(row.mode)}</span>
+        <span class="pill pill-muted num">${escapeHtml(condLabel)}${escapeHtml(physExtra)}</span>
+        <span class="pill ${meta.pillCls}">${escapeHtml(meta.label)}</span>
+      </div>
+      <div class="cmm-insp-vals mono">
+        MER: <strong>${fmtPct(row.mer_pct)}</strong> · ΔMER: <strong>${escapeHtml(deltaStr)}</strong> · Anchors: <strong>${escapeHtml(row.anchor_hits)}/${escapeHtml(row.anchor_total)}</strong> (${fmtPct(row.anchor_retention_pct)}) · L1: <strong>${row.layer1_passed ? "PASS" : "FAIL"}</strong>
+      </div>
+    </div>
+    ${caseObj ? `<div class="ov-ref-strip"><span class="ov-ref-tag">Reference:</span> ${escapeHtml(caseObj.reference_text)}</div>` : ""}
+    <p class="cmm-insp-transcript">“${escapeHtml(row.final_transcript || "(empty)")}”</p>
+  `;
+}
+
+function renderAcousticHeatmap() {
+  const tbody = document.getElementById("ac-body");
+  const select = document.getElementById("ac-case-select");
+  if (!tbody || !state.acData) return;
+
+  const conditions = Array.isArray(state.acData.conditions)
+    ? state.acData.conditions
+    : ["clean", "telephony_8k_ulaw", "room_reverb", "babble_10db", "babble_3db", "packet_loss_10pct"];
+  const cases = Array.isArray(state.acData.cases) ? state.acData.cases : [];
+
+  if (select && select.options.length !== cases.length && cases.length > 0) {
+    const preferredOrder = [
+      "ac_en_medical_fricative",
+      "ac_zh_medical_triage",
+      "ac_human_en_fleurs",
+      "ac_human_zh_fleurs",
+      "ac_en_sre_finance",
+      "ac_zh_sre_dispatch",
+    ];
+    const sortedCases = [...cases].sort((a, b) => {
+      const ia = preferredOrder.indexOf(a.id);
+      const ib = preferredOrder.indexOf(b.id);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    select.innerHTML = sortedCases
+      .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(AC_CASE_LABELS[c.id] || c.id)}</option>`)
+      .join("");
+    const ids = sortedCases.map((c) => c.id);
+    if (ids.includes(state.acCaseId)) {
+      select.value = state.acCaseId;
+    } else {
+      state.acCaseId = ids[0];
+      select.value = ids[0];
+    }
+  }
+
+  const caseObj = cases.find((c) => c.id === state.acCaseId) || null;
+  const caseRows = (state.acData.rows || []).filter((r) => r.case_id === state.acCaseId);
+  const byEngine = new Map();
+  for (const r of caseRows) {
+    if (!byEngine.has(r.engine)) {
+      byEngine.set(r.engine, { engine: r.engine, mode: r.mode, cells: new Map() });
+    }
+    byEngine.get(r.engine).cells.set(String(r.condition), r);
+  }
+
+  const modeRank = (m) => (m === "local-streaming" ? 0 : m.startsWith("cloud") ? 1 : 2);
+  const engineGroups = [...byEngine.values()].sort(
+    (a, b) => modeRank(a.mode) - modeRank(b.mode) || a.engine.localeCompare(b.engine)
+  );
+
+  if (engineGroups.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-state">No acoustic runs recorded for <code>${escapeHtml(state.acCaseId)}</code>.</td></tr>`;
+    renderAcousticInspector(null, caseObj, null);
+    return;
+  }
+
+  let selectedRow = null;
+  if (state.acSelectedKey) {
+    selectedRow = caseRows.find((r) => `${r.engine}:${r.condition}` === state.acSelectedKey) || null;
+  }
+  if (!selectedRow) {
+    selectedRow =
+      caseRows.find((r) => r.outcome === "ACOUSTIC_COLLAPSE") ||
+      caseRows.find((r) => r.outcome === "DEGRADED") ||
+      caseRows.find((r) => r.condition === "babble_3db") ||
+      caseRows[0] ||
+      null;
+    if (selectedRow) {
+      state.acSelectedKey = `${selectedRow.engine}:${selectedRow.condition}`;
+    }
+  }
+
+  const rowIndex = new Map();
+  tbody.innerHTML = engineGroups
+    .map((g) => {
+      const displayName = CMM_ENGINE_LABELS[g.engine] || g.engine;
+      const modeCls = g.mode.startsWith("cloud") ? "pill-cloud" : g.mode === "local-streaming" ? "pill-hybrid" : "pill-local";
+      const cleanR = g.cells.get("clean");
+      const degVals = conditions
+        .filter((c) => c !== "clean" && g.cells.has(c))
+        .map((c) => Number(g.cells.get(c).mer_pct));
+      const meanDeltaTxt =
+        cleanR && degVals.length > 0
+          ? (() => {
+              const d = degVals.reduce((acc, v) => acc + v, 0) / degVals.length - Number(cleanR.mer_pct);
+              return `${d >= 0 ? "+" : ""}${d.toFixed(1)} pp`;
+            })()
+          : "—";
+
+      const cellsHtml = conditions
+        .map((cond) => {
+          const r = g.cells.get(cond);
+          if (!r) {
+            return `<td class="cmm-td"><span class="cmm-dash">—</span></td>`;
+          }
+          const key = `${r.engine}:${cond}`;
+          rowIndex.set(key, { row: r, cleanRow: cleanR || null });
+          const meta = classifyAcousticOutcome(r.outcome);
+          const isSelected = state.acSelectedKey === key;
+          const condLabel = AC_CONDITION_LABELS[cond] || cond;
+          return `
+            <td class="cmm-td">
+              <button
+                type="button"
+                class="cmm-cell ${meta.cls}${isSelected ? " is-selected" : ""}"
+                data-ac-key="${escapeHtml(key)}"
+                aria-pressed="${isSelected}"
+                title="${escapeHtml(`${displayName} @ ${condLabel}: ${meta.label} (MER ${r.mer_pct}%)`)}"
+              >
+                <span class="cmm-code">${escapeHtml(meta.code)}</span>
+                <span class="cmm-vals">${Number(r.mer_pct).toFixed(1)}%</span>
+              </button>
+            </td>
+          `;
+        })
+        .join("");
+
+      return `
+        <tr>
+          <td class="cmm-engine-cell">
+            <span class="cmm-engine-name">${escapeHtml(displayName)}</span>
+            <span class="cmm-engine-id">${escapeHtml(g.engine)}</span>
+          </td>
+          <td><span class="pill ${modeCls}">${escapeHtml(g.mode)}</span></td>
+          ${cellsHtml}
+          <td class="cmm-td mono" style="font-weight:600;color:var(--text);">${escapeHtml(meanDeltaTxt)}</td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  tbody.querySelectorAll(".cmm-cell[data-ac-key]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-ac-key");
+      const hit = rowIndex.get(key);
+      if (!hit) return;
+      state.acSelectedKey = key;
+      tbody.querySelectorAll(".cmm-cell[data-ac-key]").forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle("is-selected", active);
+        el.setAttribute("aria-pressed", String(active));
+      });
+      renderAcousticInspector(hit.row, caseObj, hit.cleanRow);
+    });
+  });
+
+  const selClean = selectedRow ? (byEngine.get(selectedRow.engine)?.cells.get("clean") || null) : null;
+  renderAcousticInspector(selectedRow, caseObj, selClean);
+}
+
+async function fetchAcousticWithFallback() {
+  for (const src of AC_DATA_SOURCES) {
+    try {
+      const res = await fetch(src.url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.rows)) return data;
+    } catch {
+      // try next fallback
+    }
+  }
+  return null;
+}
+
 function syncThemeButtons() {
   const current = document.documentElement.dataset.theme === "glass" ? "glass" : "paper";
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
@@ -2168,10 +2422,12 @@ async function init() {
   const tbody = document.getElementById("lb-body");
   const cmmBody = document.getElementById("cmm-body");
   const ovBody = document.getElementById("ov-body");
-  const [lbResult, cmmData, ovData] = await Promise.all([
+  const acBody = document.getElementById("ac-body");
+  const [lbResult, cmmData, ovData, acData] = await Promise.all([
     fetchLeaderboardWithFallback().catch((err) => ({ error: err })),
     fetchCmmWithFallback(),
     fetchOverlapWithFallback(),
+    fetchAcousticWithFallback(),
   ]);
 
   if (cmmData) {
@@ -2186,6 +2442,13 @@ async function init() {
     renderOverlapHeatmap();
   } else if (ovBody) {
     ovBody.innerHTML = `<tr><td colspan="8" class="empty-state">Overlap dataset (<code>overlap_backchannel_results.json</code>) not found in local path.</td></tr>`;
+  }
+
+  if (acData) {
+    state.acData = acData;
+    renderAcousticHeatmap();
+  } else if (acBody) {
+    acBody.innerHTML = `<tr><td colspan="9" class="empty-state">Acoustic degradation dataset (<code>acoustic_degradation_results.json</code>) not found in local path.</td></tr>`;
   }
 
   if (lbResult && !lbResult.error) {

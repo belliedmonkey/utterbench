@@ -112,6 +112,7 @@
           <a href="#pareto-section">Pareto</a>
           <a href="#cmm-section">Sweep</a>
           <a href="#overlap-section">Overlap</a>
+          <a href="#acoustic-section">Acoustic</a>
           <a href="#scorecards-section">Scorecards</a>
           <a href="#vendor-pr-section">Vendor PRs</a>
           <a href="./llms.txt">llms.txt</a>
@@ -348,6 +349,59 @@
 
       <div id="ov-inspector" class="cmm-inspector" aria-live="polite">
         Select any SIR cell above to inspect primary-speaker MER, anchor retention, and exact transcript.
+      </div>
+    </section>
+
+    <section class="panel" id="acoustic-section" aria-labelledby="acoustic-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="acoustic-title">Wave 2 · Acoustic Degradation: 8kHz Telephony, Reverb, Babble Noise &amp; Packet Loss</h2>
+          <p class="panel-desc">
+            Deterministic pure-DSP stress channels across 12 engines: <code>Clean (−20 dBFS)</code>, <code>8 kHz ITU-T G.711 μ-law</code> (300–3400 Hz fricative cut-off), <code>Room Reverb (RT60 ≈ 0.65 s)</code>, speech-shaped <code>Babble (+10 / +3 dB SNR)</code>, and <code>10% WebRTC Burst Packet Loss</code> across CC0 operational probes and real human <code>google/fleurs</code> anchors. Select any cell to inspect MER, anchor retention, ΔMER, and verbatim transcript.
+          </p>
+        </div>
+        <div class="cmm-controls">
+          <label class="cmm-select-wrap" for="ac-case-select">
+            <span class="sr-only">Select acoustic degradation scenario</span>
+            <select id="ac-case-select" class="cmm-select">
+              <option value="ac_en_medical_fricative">Medical EN · Fricatives &amp; Dosage (catheter / 50 mL / suite 3)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="acoustic-title">
+        <table class="cmm-table" id="ac-table">
+          <thead id="ac-head">
+            <tr>
+              <th>Engine</th>
+              <th>Mode</th>
+              <th class="num cmm-th-ms">Clean</th>
+              <th class="num cmm-th-ms">8k μ-law</th>
+              <th class="num cmm-th-ms">Reverb</th>
+              <th class="num cmm-th-ms">Babble +10dB</th>
+              <th class="num cmm-th-ms">Babble +3dB</th>
+              <th class="num cmm-th-ms">Loss 10%</th>
+              <th class="num cmm-th-ms">Mean ΔMER</th>
+            </tr>
+          </thead>
+          <tbody id="ac-body">
+            <tr>
+              <td colspan="9" class="empty-state">Loading <code>acoustic_degradation_results.json</code>…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cmm-legend" aria-label="Acoustic degradation outcome legend">
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-safe"></span><code>ROBUST</code> L1 pass, MER ≤ 15%, anchors ≥ 80%</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-eager"></span><code>MILD</code> L1 pass, 15% &lt; MER ≤ 30%</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-premature"></span><code>DEGRADED</code> L1 fail or MER ≤ 55% / anchors ≥ 50%</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-collapse"></span><code>COLLAPSE</code> MER &gt; 55% and anchors &lt; 50%</span>
+      </div>
+
+      <div id="ac-inspector" class="cmm-inspector" aria-live="polite">
+        Select any acoustic channel cell above to inspect MER, anchor retention, ΔMER vs. Clean, and exact transcript.
       </div>
     </section>
 

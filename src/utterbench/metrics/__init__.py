@@ -8,6 +8,13 @@ from utterbench.metrics.accuracy import (
     mixed_error_rate,
     word_error_rate,
 )
+from utterbench.metrics.acoustic import (
+    ACOUSTIC_CONDITIONS,
+    AcousticCase,
+    AcousticDecision,
+    apply_acoustic_condition,
+    evaluate_acoustic_result,
+)
 from utterbench.metrics.flicker import FlickerMetrics, compute_flicker_metrics
 from utterbench.metrics.hardware import HardwareSnapshot, capture_process_memory_mb, compute_rtf
 from utterbench.metrics.hotwords import (
