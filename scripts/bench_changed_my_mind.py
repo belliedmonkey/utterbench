@@ -36,6 +36,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from utterbench.adapters.base import RunConfig
 from utterbench.adapters.deepgram_flux import DeepgramFluxAdapter
+from utterbench.adapters.tinyasr import TinyASRAdapter
 from utterbench.metrics.accuracy import evaluate_layer1_hard_defects, extract_canonical_numbers
 from utterbench.metrics.self_repair import SelfRepairCase, evaluate_self_repair_trace
 from utterbench.runner.streamer import run_single_stream
@@ -729,6 +730,32 @@ async def main_async(args: argparse.Namespace) -> int:
     parakeet_model = args.models_dir / "ggml-parakeet-tdt-0.6b-v3-q8_0.bin"
 
     # 1. Local Apple M2 Pro engines (full 6 cases × 9 pause sweep)
+    if "tinyasr" in wanted:
+        adapter = TinyASRAdapter()
+        tiny_rows: list[dict[str, Any]] = []
+        try:
+            for case in cases:
+                cfg = RunConfig(language=case.language)
+                await adapter.warmup(cfg)
+                for p_ms in pauses_ms:
+                    meta = wav_index[(case.id, p_ms)]
+                    pcm = _load_wav_bytes(Path(meta["wav_path"]))
+                    trace = await run_single_stream(adapter, pcm, cfg, chunk_ms=20, realtime=False)
+                    _record_result(
+                        tiny_rows,
+                        engine=adapter.id,
+                        mode="local-streaming",
+                        case=case,
+                        pause_ms=p_ms,
+                        final_text=adapter.formatted_text,
+                        turn_events=list(trace.turn_events),
+                        wav_meta=meta,
+                    )
+        finally:
+            await adapter.close()
+        _replace_engine_rows(adapter.id, tiny_rows)
+        print(f"  [tinyasr] saved {len(tiny_rows)} cells", flush=True)
+
     if "apple" in wanted and probe_bin.exists():
         print("[Local] Running Apple SpeechAnalyzer across full pause sweep...", flush=True)
         eng_rows: list[dict[str, Any]] = []
@@ -1053,6 +1080,7 @@ def main() -> int:
     ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "results/changed_my_mind_v1")
     ap.add_argument(
         "--engines",
+        help="Comma-separated providers. Add tinyasr to run the optional local WASM adapter.",
         default="apple,parakeet,whisper-turbo,qwen3-0.6b,qwen3-1.7b,fish,qwen-cloud,gemini,openrouter,deepgram-flux",
     )
     ap.add_argument("--pauses", default="", help="Optional comma-separated pause ms override.")

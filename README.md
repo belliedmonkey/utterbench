@@ -87,6 +87,8 @@ PYTHONPATH=src python3 -m utterbench deck30-ab \
 python3 -W error -m unittest discover -s tests -v
 ```
 
+For the optional [TinyASR local streaming adapter](docs/tinyasr.md), use the pinned WASM build and run the Changed-My-Mind sweep with `--engines tinyasr`.
+
 ### Reproducing Live Cloud Benchmarks
 ```bash
 uv sync --extra cloud
