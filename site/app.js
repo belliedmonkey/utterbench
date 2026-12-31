@@ -11,9 +11,9 @@ const DATA_SOURCES = [
 ];
 
 const MODE_COLORS = {
-  local: "#34d399",
-  cloud: "#38bdf8",
-  hybrid: "#a78bfa",
+  local: "#0b6e4f",
+  cloud: "#0b57d0",
+  hybrid: "#c2410c",
 };
 
 const TRACK_DESCRIPTIONS = {
@@ -82,7 +82,7 @@ const SHORT_LABEL_MAP = {
   "local-whisper-turbo+native-hotwords": "Whisper +Prompt",
   "local-whisper-turbo+phonetic-deck30": "Whisper Turbo +Ph",
   "qwen-realtime": "Qwen3 RT",
-  "qwen-realtime+native-hotwords": "Qwen3 RT +Corpus ⚠",
+  "qwen-realtime+native-hotwords": "Qwen3 RT +Corpus [FP!]",
   "qwen-realtime+phonetic-deck30": "Qwen3 RT +Ph",
   "openrouter-realtime": "Scribe v2",
   "openrouter-realtime+phonetic-deck30": "Scribe v2 +Ph",
@@ -923,8 +923,8 @@ function renderParetoPlot(entries) {
 
   if (points.length === 0) {
     svg.innerHTML = `
-      <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="6" fill="rgba(15,20,28,0.65)" stroke="#1e293b" />
-      <text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="#7687a0" font-family="ui-monospace, monospace" font-size="13">
+      <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="6" fill="#ffffff" stroke="#d5d2c8" />
+      <text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="#59606e" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13">
         No matching entries with both Latency P95 and ${escapeHtml(state.paretoY === "track2" ? "Track 2" : "Deck-30")} metrics for current filter.
       </text>
     `;
@@ -1033,8 +1033,8 @@ function renderParetoPlot(entries) {
   for (const val of xTickValues) {
     const cx = scaleX(val);
     gridSvg += `
-      <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="#182232" stroke-dasharray="3 4" />
-      <text x="${cx.toFixed(1)}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${escapeHtml(fmtAxisMs(val))}</text>
+      <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="#e5e3dc" stroke-dasharray="3 4" />
+      <text x="${cx.toFixed(1)}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="#434955" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">${escapeHtml(fmtAxisMs(val))}</text>
     `;
   }
 
@@ -1044,8 +1044,8 @@ function renderParetoPlot(entries) {
     const cy = scaleY(val);
     const valTxt = Number.isInteger(val) ? String(val) : val.toFixed(1);
     gridSvg += `
-      <line x1="${pad.left}" y1="${cy.toFixed(1)}" x2="${pad.left + plotW}" y2="${cy.toFixed(1)}" stroke="#182232" stroke-dasharray="3 4" />
-      <text x="${pad.left - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="#7687a0" font-family="ui-monospace, monospace" font-size="11">${valTxt}${state.paretoY === "deck30" ? "%" : ""}</text>
+      <line x1="${pad.left}" y1="${cy.toFixed(1)}" x2="${pad.left + plotW}" y2="${cy.toFixed(1)}" stroke="#e5e3dc" stroke-dasharray="3 4" />
+      <text x="${pad.left - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="#434955" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">${valTxt}${state.paretoY === "deck30" ? "%" : ""}</text>
     `;
   }
 
@@ -1054,8 +1054,8 @@ function renderParetoPlot(entries) {
   if (state.paretoY === "deck30" && !useLogX && xMaxLinear <= 500 && 80 <= xMaxLinear) {
     const gx = scaleX(80);
     gateLineSvg = `
-      <line x1="${gx}" y1="${pad.top}" x2="${gx}" y2="${pad.top + plotH}" stroke="rgba(251,191,36,0.42)" stroke-width="1.2" stroke-dasharray="5 4" />
-      <text x="${gx + 7}" y="${pad.top + plotH - 10}" text-anchor="start" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
+      <line x1="${gx}" y1="${pad.top}" x2="${gx}" y2="${pad.top + plotH}" stroke="rgba(154,91,0,0.55)" stroke-width="1.4" stroke-dasharray="5 4" />
+      <text x="${gx + 7}" y="${pad.top + plotH - 10}" text-anchor="start" fill="#9a5b00" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
     `;
   }
 
@@ -1074,7 +1074,7 @@ function renderParetoPlot(entries) {
       if (!bPt || phPt.yVal <= bPt.yVal) continue;
       liftLinesSvg += `
         <line x1="${bPt.cx.toFixed(1)}" y1="${(bPt.cy - 7).toFixed(1)}" x2="${phPt.cx.toFixed(1)}" y2="${(phPt.cy + 8).toFixed(1)}"
-              stroke="rgba(167, 139, 250, 0.34)" stroke-width="1.4" stroke-dasharray="2 3" />
+              stroke="rgba(194, 65, 12, 0.36)" stroke-width="1.5" stroke-dasharray="2 3" />
       `;
     }
   }
@@ -1084,11 +1084,11 @@ function renderParetoPlot(entries) {
       ? "↖ PARETO IDEAL (FAST + ACCURATE · FP ≤ 2)"
       : "↖ PARETO IDEAL (FAST + ACCURATE)";
   const idealSvg = `
-    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.30, 100)}" fill="rgba(52, 211, 153, 0.05)" rx="4" />
-    <text x="${pad.left}" y="${pad.top - 11}" fill="rgba(52, 211, 153, 0.90)" font-family="ui-monospace, monospace" font-size="10.5">${idealLabel}</text>
+    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.30, 100)}" fill="rgba(11, 110, 79, 0.06)" rx="4" />
+    <text x="${pad.left}" y="${pad.top - 11}" fill="#0b6e4f" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">${idealLabel}</text>
     ${
       dedupNote
-        ? `<text x="${pad.left + plotW}" y="${pad.top - 11}" text-anchor="end" fill="#7687a0" font-family="ui-monospace, monospace" font-size="10">${escapeHtml(dedupNote)}</text>`
+        ? `<text x="${pad.left + plotW}" y="${pad.top - 11}" text-anchor="end" fill="#59606e" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">${escapeHtml(dedupNote)}</text>`
         : ""
     }
   `;
@@ -1096,7 +1096,7 @@ function renderParetoPlot(entries) {
   let frontierSvg = "";
   if (frontier.length >= 2) {
     const polyPts = frontier.map((p) => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
-    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="rgba(52, 211, 153, 0.72)" stroke-width="2" stroke-dasharray="6 4" />`;
+    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="rgba(11, 110, 79, 0.78)" stroke-width="2" stroke-dasharray="6 4" />`;
   }
 
   // Leader lines layer (drawn under dots and labels)
@@ -1108,14 +1108,14 @@ function renderParetoPlot(entries) {
     const nearY = Math.max(box.y1, Math.min(pt.cy, box.y2));
     const dist = Math.hypot(nearX - pt.cx, nearY - pt.cy);
     if (dist > 14) {
-      leadersSvg += `<line x1="${pt.cx.toFixed(1)}" y1="${pt.cy.toFixed(1)}" x2="${nearX.toFixed(1)}" y2="${nearY.toFixed(1)}" stroke="${pt.isEchoWarning ? "rgba(248,113,113,0.65)" : "rgba(148,163,184,0.45)"}" stroke-width="1" stroke-dasharray="2 2" />`;
+      leadersSvg += `<line x1="${pt.cx.toFixed(1)}" y1="${pt.cy.toFixed(1)}" x2="${nearX.toFixed(1)}" y2="${nearY.toFixed(1)}" stroke="${pt.isEchoWarning ? "rgba(185,28,28,0.65)" : "rgba(89,96,110,0.45)"}" stroke-width="1" stroke-dasharray="2 2" />`;
     }
   }
 
   // Dots layer
   const pointsSvg = points
     .map((pt, idx) => {
-      const color = MODE_COLORS[pt.entry.mode] || "#94a3b8";
+      const color = MODE_COLORS[pt.entry.mode] || "#59606e";
       const isProxy = pt.entry.transport === "openrouter-proxy";
       const isRefOnly = pt.entry.shipping_status === "benchmark-reference-only";
       const isExpanded = state.expandedRunId === pt.entry.run_id;
@@ -1124,20 +1124,20 @@ function renderParetoPlot(entries) {
       return `
         <g class="plot-point" tabindex="0" role="button" data-point-idx="${idx}"
            aria-label="${escapeHtml(pt.entry.adapter_id)}: latency ${pt.xVal} ms, ${escapeHtml(pt.yLabel)} ${pt.yVal}${pt.yUnit}">
-          <circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isExpanded ? 14 : isFrontier ? 11.5 : 9.5}" fill="${color}" fill-opacity="${isExpanded ? 0.28 : isFrontier ? 0.18 : 0.12}" />
+          <circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isExpanded ? 14 : isFrontier ? 11.5 : 9.5}" fill="${color}" fill-opacity="${isExpanded ? 0.24 : isFrontier ? 0.16 : 0.10}" />
           ${
             pt.isEchoWarning
-              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#f87171" stroke-width="1.8" stroke-dasharray="3 2" />`
+              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="3 2" />`
               : isProxy
-              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" />`
+              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="3 2" />`
               : ""
           }
           ${
             isRefOnly
-              ? `<rect x="${(pt.cx - 9).toFixed(1)}" y="${(pt.cy - 9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)})" fill="none" stroke="#fbbf24" stroke-width="1.3" />`
+              ? `<rect x="${(pt.cx - 9).toFixed(1)}" y="${(pt.cy - 9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)})" fill="none" stroke="#9a5b00" stroke-width="1.4" />`
               : ""
           }
-          <circle class="point-core" cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isFrontier ? 6.2 : 5.4}" fill="${color}" stroke="#090c10" stroke-width="1.8" />
+          <circle class="point-core" cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isFrontier ? 6.2 : 5.4}" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
         </g>
       `;
     })
@@ -1150,18 +1150,19 @@ function renderParetoPlot(entries) {
       if (!box || !pt.labelText) return "";
       const isFrontier = frontierKeys.has(pt.key);
       const borderCol = pt.isEchoWarning
-        ? "rgba(248,113,113,0.75)"
+        ? "#b91c1c"
         : isFrontier
-        ? "rgba(52,211,153,0.55)"
-        : "rgba(51,65,85,0.75)";
-      const textCol = pt.isEchoWarning ? "#fca5a5" : isFrontier ? "#ecfdf5" : "#cbd5e1";
+        ? "#0b6e4f"
+        : "#d5d2c8";
+      const fillCol = pt.isEchoWarning ? "#fef2f2" : isFrontier ? "#ecfdf5" : "#ffffff";
+      const textCol = pt.isEchoWarning ? "#991b1b" : isFrontier ? "#065f46" : "#111317";
 
       return `
         <g class="plot-point" data-point-idx="${idx}">
-          <rect x="${box.x1.toFixed(1)}" y="${box.y1.toFixed(1)}" width="${(box.x2 - box.x1).toFixed(1)}" height="${(box.y2 - box.y1).toFixed(1)}" rx="4"
-                fill="#090d14" fill-opacity="0.90" stroke="${borderCol}" stroke-width="1" />
+          <rect x="${box.x1.toFixed(1)}" y="${box.y1.toFixed(1)}" width="${(box.x2 - box.x1).toFixed(1)}" height="${(box.y2 - box.y1).toFixed(1)}" rx="3"
+                fill="${fillCol}" fill-opacity="0.96" stroke="${borderCol}" stroke-width="1" />
           <text x="${box.cx.toFixed(1)}" y="${(box.cy + 3.6).toFixed(1)}" text-anchor="middle" fill="${textCol}"
-                font-family="ui-monospace, monospace" font-size="10.5" font-weight="${isFrontier || pt.isEchoWarning ? "700" : "500"}">
+                font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="${isFrontier || pt.isEchoWarning ? "600" : "500"}">
             ${escapeHtml(pt.labelText)}
           </text>
         </g>
@@ -1170,19 +1171,19 @@ function renderParetoPlot(entries) {
     .join("");
 
   svg.innerHTML = `
-    <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#090d14" stroke="#1e293b" />
+    <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#d5d2c8" />
     ${idealSvg}
     ${gridSvg}
     ${gateLineSvg}
     ${liftLinesSvg}
     ${frontierSvg}
     ${leadersSvg}
-    <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="#334155" />
-    <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" />
-    <text x="${pad.left + plotW / 2}" y="${height - 12}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5">
+    <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="#111317" stroke-width="1.2" />
+    <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#111317" stroke-width="1.2" />
+    <text x="${pad.left + plotW / 2}" y="${height - 12}" text-anchor="middle" fill="#111317" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="500">
       ${escapeHtml(xAxisTitle)}
     </text>
-    <text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" fill="#a5b4cb" font-family="ui-monospace, monospace" font-size="11.5" transform="rotate(-90 18 ${pad.top + plotH / 2})">
+    <text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" fill="#111317" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="500" transform="rotate(-90 18 ${pad.top + plotH / 2})">
       ${escapeHtml(yTitle)}
     </text>
     ${pointsSvg}

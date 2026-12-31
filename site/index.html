@@ -3,12 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UtterBench — Real-Time Speech, Hotword Bias &amp; Voice Agent Leaderboard</title>
+  <title>UtterBench: Real-Time Speech, Hotword Bias &amp; Voice Agent Leaderboard</title>
   <meta
     name="description"
     content="Apache-2.0 physics-grade open benchmark comparing streaming ASR, translation, and voice-agent engines on P95/P99 latency, accented code-switching, Deck-30 dynamic hotword biasing, caption flicker, and Apple Silicon steady-state hardware."
   />
+  <meta property="og:title" content="UtterBench: Real-Time Speech &amp; Voice-Agent Physics Benchmark" />
+  <meta
+    property="og:description"
+    content="Reproducible Apache-2.0 leaderboard for streaming ASR latency, accented code-switching, Deck-30 hotword biasing, caption flicker, and Apple Silicon physics."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="./og-card.png" />
   <link rel="canonical" href="https://github.com/belliedmonkey/utterbench" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="./styles.css" />
   <script type="application/ld+json">
   {
@@ -58,19 +73,20 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to benchmark leaderboard</a>
+
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#top">
+      <a class="brand" href="#main-content">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-            <path d="M2 10.5V5.5M5 13V3M8 11.5V4.5M11 14V2M14 9.5V6.5" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" />
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 10.5V5.5M5 13V3M8 11.5V4.5M11 14V2M14 9.5V6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
           </svg>
         </span>
-        <span>UtterBench</span>
-        <span class="version-tag">v0.1</span>
+        <span class="brand-wordmark">UtterBench</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#pareto-section">Pareto Frontier</a>
+        <a href="#pareto-section">Pareto</a>
         <a href="#scorecards-section">Scorecards</a>
         <a href="#vendor-pr-section">Vendor PRs</a>
         <a href="./llms.txt">llms.txt</a>
@@ -79,58 +95,53 @@
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <div class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>Open Real-Time Speech &amp; Voice-Agent Physics Benchmark</span>
+  <main id="main-content">
+    <section class="masthead" aria-labelledby="hero-title">
+      <div class="masthead-top">
+        <div class="masthead-copy">
+          <h1 id="hero-title">Static WER hides how real-time speech breaks.</h1>
+          <p class="hero-sub">
+            Open physics benchmark for streaming ASR and voice agents: tail latency, accented code-switching, dynamic 30-term hotword biasing (<code>Deck-30</code>), caption flicker, and Apple Silicon hardware limits on identically pinned manifests.
+          </p>
         </div>
-        <h1 id="hero-title">Static WER hides how real-time speech breaks.</h1>
-        <p class="hero-sub">
-          UtterBench measures five physical streaming failure modes—tail latency &amp; End-of-Turn cut-offs, accented code-switching, dynamic 30-term slide hotword biasing (<code>Deck-30</code>), live caption flicker, and sustained Apple Silicon hardware physics—under identically pinned open manifests.
-        </p>
-        <div class="physics-badges" aria-label="Benchmark physics standards">
-          <span class="physics-badge badge-emerald">Apache-2.0 · Zero-GPL</span>
-          <span class="physics-badge">Pass^5 Interleaved</span>
-          <span class="physics-badge">Unicode NFC + Locale Fold</span>
-          <span class="physics-badge badge-emerald">GSREval HTR = 0.0%</span>
-        </div>
+
+        <dl class="masthead-stats" aria-label="Leaderboard summary">
+          <div class="stat-cell">
+            <dt>Scorecards</dt>
+            <dd id="kpi-runs" class="num">—</dd>
+          </div>
+          <div class="stat-cell">
+            <dt>Tracks</dt>
+            <dd class="num">5 + GSR</dd>
+          </div>
+          <div class="stat-cell">
+            <dt>Vendor PRs</dt>
+            <dd id="kpi-vendor-prs" class="num">3</dd>
+          </div>
+          <div class="stat-cell stat-wide">
+            <dt>Updated (<code id="kpi-source">leaderboard.json</code>)</dt>
+            <dd id="kpi-updated" class="num">Loading…</dd>
+          </div>
+        </dl>
       </div>
 
-      <aside class="quickstart-card" aria-label="One-command quickstart">
-        <div class="quickstart-head">
-          <span class="quickstart-title">Zero-Dependency Quickstart (Python 3.11+ stdlib)</span>
+      <div class="spec-strip" aria-label="Benchmark physics standards">
+        <span class="spec-item">Apache-2.0 · Zero-GPL</span>
+        <span class="spec-sep" aria-hidden="true">/</span>
+        <span class="spec-item">Pass^5 Interleaved</span>
+        <span class="spec-sep" aria-hidden="true">/</span>
+        <span class="spec-item">Unicode NFC + Locale Fold</span>
+        <span class="spec-sep" aria-hidden="true">/</span>
+        <span class="spec-item">GSREval HTR = 0.0%</span>
+      </div>
+
+      <div class="quickstart-bar" aria-label="One-command quickstart">
+        <span class="quickstart-label">Reproduce locally (Python 3.11+ stdlib)</span>
+        <code id="quickstart-cmd" class="quickstart-cmd">git clone https://github.com/belliedmonkey/utterbench &amp;&amp; cd utterbench &amp;&amp; PYTHONPATH=src python3 -m utterbench deck30-ab --cases datasets/deck30_mini/deck30_cases.json --out results/runs/local-deck30-ab</code>
+        <div class="quickstart-actions">
           <button type="button" id="copy-quickstart-btn" class="copy-btn" aria-live="polite">Copy command</button>
+          <a class="quickstart-link" href="https://github.com/belliedmonkey/utterbench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Add adapter in 5 min →</a>
         </div>
-        <pre id="quickstart-cmd" class="quickstart-cmd">git clone https://github.com/belliedmonkey/utterbench &amp;&amp; cd utterbench &amp;&amp; PYTHONPATH=src python3 -m utterbench deck30-ab --cases datasets/deck30_mini/deck30_cases.json --out results/runs/local-deck30-ab</pre>
-        <div class="quickstart-meta">
-          <span>No npm · No Docker · Zero GPL/AGPL deps</span>
-          <a href="https://github.com/belliedmonkey/utterbench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Add adapter in 5 min →</a>
-        </div>
-      </aside>
-    </section>
-
-    <section class="kpi-strip" aria-label="Leaderboard summary">
-      <div class="kpi-tile">
-        <div class="kpi-label">Verified Scorecards</div>
-        <div class="kpi-val" id="kpi-runs">—</div>
-        <div class="kpi-note">Pinned manifest SHA-256</div>
-      </div>
-      <div class="kpi-tile">
-        <div class="kpi-label">Evaluation Tracks</div>
-        <div class="kpi-val">5 + GSR</div>
-        <div class="kpi-note">Latency · CS · Deck-30 · Flicker · HW</div>
-      </div>
-      <div class="kpi-tile">
-        <div class="kpi-label">Vendor PR Slots</div>
-        <div class="kpi-val" id="kpi-vendor-prs">3</div>
-        <div class="kpi-note">Deepgram · Soniox · AssemblyAI</div>
-      </div>
-      <div class="kpi-tile">
-        <div class="kpi-label">Snapshot Updated</div>
-        <div class="kpi-val" id="kpi-updated" style="font-size:0.9rem;">Loading…</div>
-        <div class="kpi-note">Source: <code id="kpi-source">leaderboard.json</code></div>
       </div>
     </section>
 
@@ -139,7 +150,7 @@
         <div>
           <h2 id="pareto-title">Latency vs. Accuracy Pareto Frontier</h2>
           <p class="panel-desc">
-            Hover or focus any point for exact metrics, transport, and license status. Click a point to inspect its full 5-track audit drawer below.
+            Hover or Tab-focus any point for metrics, transport, and license status. Select a point to open its 5-track audit drawer below.
           </p>
         </div>
         <div class="pareto-controls">
@@ -172,7 +183,7 @@
             <span class="legend-item"><span class="legend-dot dot-proxy"></span><code>openrouter-proxy</code> / ref-only</span>
             <span class="legend-item"><span class="legend-dot dot-warn"></span><code>FP &gt; 2</code> prompt echo</span>
           </div>
-          <span class="mono" style="font-size:0.74rem;color:var(--muted);">Left = lower P95 latency · Up = higher accuracy</span>
+          <span class="legend-note mono">Left = lower P95 latency · Up = higher accuracy</span>
         </div>
       </div>
     </section>
@@ -182,7 +193,7 @@
         <div>
           <h2 id="scorecards-title">Verified Scorecards</h2>
           <p class="panel-desc">
-            Every rankable engine enters regardless of commercial license, with explicit provenance, transport, and shipping tags. Click any row to expand all 5 tracks, hardware profile, manifest SHA-256, and per-case Deck-30 diffs.
+            Every rankable engine enters regardless of commercial license, with explicit provenance, transport, and shipping tags. Select any row to inspect all 5 tracks, hardware profile, manifest SHA-256, and per-case Deck-30 diffs.
           </p>
         </div>
       </div>
@@ -190,11 +201,11 @@
       <div class="controls-bar">
         <div class="track-tabs" role="tablist" aria-label="Evaluation tracks">
           <button type="button" class="track-tab" role="tab" data-track="overview" aria-selected="true">Overview</button>
-          <button type="button" class="track-tab" role="tab" data-track="track1" aria-selected="false">Track 1 · Latency &amp; EoT</button>
-          <button type="button" class="track-tab" role="tab" data-track="track2" aria-selected="false">Track 2 · Accents &amp; CS</button>
-          <button type="button" class="track-tab" role="tab" data-track="track3" aria-selected="false">Track 3 · Deck-30</button>
-          <button type="button" class="track-tab" role="tab" data-track="track4" aria-selected="false">Track 4 · Flicker</button>
-          <button type="button" class="track-tab" role="tab" data-track="track5" aria-selected="false">Track 5 · On-Device HW</button>
+          <button type="button" class="track-tab" role="tab" data-track="track1" aria-selected="false">Track 1: Latency &amp; EoT</button>
+          <button type="button" class="track-tab" role="tab" data-track="track2" aria-selected="false">Track 2: Accents &amp; CS</button>
+          <button type="button" class="track-tab" role="tab" data-track="track3" aria-selected="false">Track 3: Deck-30</button>
+          <button type="button" class="track-tab" role="tab" data-track="track4" aria-selected="false">Track 4: Flicker</button>
+          <button type="button" class="track-tab" role="tab" data-track="track5" aria-selected="false">Track 5: On-Device HW</button>
         </div>
 
         <div class="filter-row">
@@ -204,19 +215,21 @@
             <button type="button" class="mode-btn" data-mode="cloud" aria-pressed="false">Cloud <span class="mode-count"></span></button>
             <button type="button" class="mode-btn" data-mode="hybrid" aria-pressed="false">Hybrid <span class="mode-count"></span></button>
           </div>
-          <input
-            type="search"
-            id="lb-search"
-            class="search-input"
-            placeholder="Filter adapter, model, license…"
-            aria-label="Filter scorecards"
-          />
+          <label class="search-field">
+            <span class="sr-only">Filter scorecards by adapter, model, or license</span>
+            <input
+              type="search"
+              id="lb-search"
+              class="search-input"
+              placeholder="Filter adapter, model, license…"
+            />
+          </label>
         </div>
       </div>
 
       <div id="track-callout" class="track-callout"></div>
 
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="scorecards-title">
         <table class="scorecard-table" id="lb-table">
           <thead id="lb-head">
             <tr>
@@ -246,7 +259,7 @@
         <div>
           <h2 id="vendor-pr-title">Ready for Vendor / Community PR</h2>
           <p class="panel-desc">
-            Streaming adapter stubs are pre-wired in <code>src/utterbench/adapters/vendor_stubs.py</code>. Model providers and runtime teams can implement a <code>StreamingAdapter</code> and submit a verifiable <code>Pass^5</code> scorecard PR in ~5 minutes.
+            Streaming adapter stubs are pre-wired in <code>src/utterbench/adapters/vendor_stubs.py</code>. Model providers and runtime teams can implement a <code>StreamingAdapter</code> and submit a verifiable <code>Pass^5</code> scorecard PR in roughly 5 minutes.
           </p>
         </div>
       </div>
@@ -254,11 +267,11 @@
       <div class="vendor-grid" id="vendor-pr-grid">
         <article class="vendor-card">
           <div class="vendor-card-head">
-            <span class="vendor-name">Deepgram Nova-3 / Flux</span>
+            <h3 class="vendor-name">Deepgram Nova-3 / Flux</h3>
             <span class="pill pill-warn">PR Ready</span>
           </div>
           <div class="vendor-meta"><code>vendor-deepgram</code> · <code>direct-ws</code> · <code>DEEPGRAM_API_KEY</code></div>
-          <div class="vendor-meta">Keyterm prompting + Flux end-of-turn detection over streaming WebSocket.</div>
+          <div class="vendor-meta">Keyterm prompting and Flux end-of-turn detection over streaming WebSocket.</div>
           <div class="vendor-caps">
             <span class="pill pill-muted">partials</span>
             <span class="pill pill-muted">hotwords</span>
@@ -268,11 +281,11 @@
 
         <article class="vendor-card">
           <div class="vendor-card-head">
-            <span class="vendor-name">Soniox stt-rt-v6</span>
+            <h3 class="vendor-name">Soniox stt-rt-v6</h3>
             <span class="pill pill-warn">PR Ready</span>
           </div>
           <div class="vendor-meta"><code>vendor-soniox</code> · <code>direct-ws</code> · <code>SONIOX_API_KEY</code></div>
-          <div class="vendor-meta">Multilingual real-time speech &amp; streaming translation with custom context terms.</div>
+          <div class="vendor-meta">Multilingual real-time speech and streaming translation with custom context terms.</div>
           <div class="vendor-caps">
             <span class="pill pill-muted">partials</span>
             <span class="pill pill-muted">hotwords</span>
@@ -283,7 +296,7 @@
 
         <article class="vendor-card">
           <div class="vendor-card-head">
-            <span class="vendor-name">AssemblyAI Streaming</span>
+            <h3 class="vendor-name">AssemblyAI Streaming</h3>
             <span class="pill pill-warn">PR Ready</span>
           </div>
           <div class="vendor-meta"><code>vendor-assemblyai</code> · <code>direct-ws</code> · <code>ASSEMBLYAI_API_KEY</code></div>
@@ -298,7 +311,7 @@
 
       <div class="vendor-cta-row">
         <span>
-          Open-source runtimes (<code>mlx-audio</code>, <code>whisper.cpp</code>, <code>sherpa-onnx</code>) and commercial APIs follow the exact same pinned manifests and schema contract.
+          Open-source runtimes (<code>mlx-audio</code>, <code>whisper.cpp</code>, <code>sherpa-onnx</code>) and commercial APIs run against the exact same pinned manifests and schema contract.
         </span>
         <a
           class="cta-btn"
