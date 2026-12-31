@@ -18,6 +18,7 @@ from utterbench.adapters.local_cli import (
 from utterbench.adapters.mock_streaming import MockStreamingAdapter
 from utterbench.adapters.openrouter_realtime import OpenRouterRealtimeAdapter
 from utterbench.adapters.qwen_realtime import QwenRealtimeAdapter
+from utterbench.adapters.tinyasr import TinyASRAdapter
 from utterbench.adapters.vendor_stubs import (
     AssemblyAIVendorStub,
     DeepgramVendorStub,
@@ -36,6 +37,7 @@ BUILTIN_ADAPTERS: dict[str, type[StreamingAdapter]] = {
     "local-parakeet-tdt": ParakeetLocalAdapter,
     "local-whisper-turbo": WhisperTurboLocalAdapter,
     "local-quickasr": QuickASRLocalAdapter,
+    "local-tinyasr": TinyASRAdapter,
     "vendor-deepgram": DeepgramVendorStub,
     "vendor-soniox": SonioxVendorStub,
     "vendor-assemblyai": AssemblyAIVendorStub,

@@ -60,6 +60,7 @@ Issues = "https://github.com/belliedmonkey/utterbench/issues"
 utterbench = "utterbench.cli:main"
 
 [project.entry-points."utterbench.adapters"]
+local-tinyasr = "utterbench.adapters.tinyasr:TinyASRAdapter"
 mock-streaming = "utterbench.adapters.mock_streaming:MockStreamingAdapter"
 deepgram-flux = "utterbench.adapters.deepgram_flux:DeepgramFluxAdapter"
 gemini-live = "utterbench.adapters.gemini_live:GeminiLiveAdapter"
