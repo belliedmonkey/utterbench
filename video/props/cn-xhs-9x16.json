@@ -1,0 +1,10 @@
+{
+  "theme": "glass",
+  "kicker": "UTTERBENCH · 开源实时语音物理评测",
+  "headline": "静态 WER 测不出真实会议怎么崩。",
+  "subline": "9 大本地与云端流式语音引擎实测：尾延迟、Deck-30 专业热词、字幕闪烁与 M2 Pro 硬件极限。",
+  "scene2Title": "Deck-30 专业热词命中率实测跃升",
+  "scene2Subtitle": "纯 CPU 音素重排：6.8–14 ms P95 · 0 提示词复读幻觉",
+  "scene3Title": "苹果 M2 Pro 端侧，正面逼近云端第一。",
+  "ctaUrl": "开源榜单：belliedmonkey.github.io/utterbench"
+}

@@ -1,0 +1,10 @@
+{
+  "theme": "monograph",
+  "kicker": "UTTERBENCH · APACHE-2.0",
+  "headline": "Static WER hides how speech breaks.",
+  "subline": "9 real local & cloud engines benchmarked on P95 latency, Deck-30 hotwords, and caption flicker.",
+  "scene2Title": "Deck-30 Hotword Lift",
+  "scene2Subtitle": "Pure-CPU phonetic reranking: +19% to +48% recall in 6.8–14 ms P95 · 0 FP",
+  "scene3Title": "On-device rivals cloud #1.",
+  "ctaUrl": "belliedmonkey.github.io/utterbench"
+}

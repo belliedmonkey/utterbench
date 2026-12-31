@@ -1,0 +1,10 @@
+{
+  "theme": "monograph",
+  "kicker": "UTTERBENCH · APACHE-2.0 实时语音物理基准",
+  "headline": "静态 WER 掩盖了实时语音崩溃点。",
+  "subline": "5 大物理赛道实测 9 款本地与云端引擎：尾延迟、多口音混说、Deck-30 热词与字幕闪烁。",
+  "scene2Title": "Deck-30 专业热词实测跃升",
+  "scene2Subtitle": "纯 CPU 音素重排：+19% 至 +48% 召回提升 · 6.8–14 ms P95 · 0 误触发",
+  "scene3Title": "M2 Pro 端侧实测，正面逼近云端第一。",
+  "ctaUrl": "开源可复现榜单：belliedmonkey.github.io/utterbench"
+}

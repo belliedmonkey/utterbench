@@ -1,0 +1,39 @@
+{
+  "name": "utterbench-video",
+  "version": "0.1.0",
+  "description": "Data-driven Remotion SNS video templates for UtterBench (9:16 Atmospheric Glass & 16:9 Acoustic Monograph, EN & ZH batch rendering)",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.553",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.553",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "typecheck": "tsc --noEmit",
+    "render:cn:9x16": "remotion render UtterBenchShortCN9x16 out/utterbench-cn-short-9x16.mp4 --props=./props/cn-xhs-9x16.json --is-production=false",
+    "render:cn:16x9": "remotion render UtterBenchPromoCN16x9 out/utterbench-cn-promo-16x9.mp4 --props=./props/cn-bili-16x9.json --is-production=false",
+    "render:en:9x16": "remotion render UtterBenchShort9x16 out/utterbench-en-short-9x16.mp4 --is-production=false",
+    "render:en:16x9": "remotion render UtterBenchPromo16x9 out/utterbench-en-promo-16x9.mp4 --props=./props/en-x-16x9.json --is-production=false",
+    "render:cn": "npm run render:cn:9x16 && npm run render:cn:16x9",
+    "render:all": "npm run render:cn && npm run render:en:9x16 && npm run render:en:16x9",
+    "lint": "eslint src && tsc --noEmit"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

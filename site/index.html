@@ -25,6 +25,18 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(window.location.search).get("theme");
+        var saved = window.localStorage.getItem("utterbench_theme");
+        var theme = q === "glass" || q === "paper" ? q : (saved === "glass" ? "glass" : "paper");
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = "paper";
+      }
+    })();
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -73,6 +85,12 @@
   </script>
 </head>
 <body>
+  <div class="glass-ambient" aria-hidden="true">
+    <div class="ambient-orb orb-blue"></div>
+    <div class="ambient-orb orb-purple"></div>
+    <div class="ambient-orb orb-pink"></div>
+    <div class="ambient-grain"></div>
+  </div>
   <a class="skip-link" href="#main-content">Skip to benchmark leaderboard</a>
 
   <header class="topbar">
@@ -85,13 +103,19 @@
         </span>
         <span class="brand-wordmark">UtterBench</span>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#pareto-section">Pareto</a>
-        <a href="#scorecards-section">Scorecards</a>
-        <a href="#vendor-pr-section">Vendor PRs</a>
-        <a href="./llms.txt">llms.txt</a>
-        <a class="nav-cta" href="https://github.com/belliedmonkey/utterbench" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      </nav>
+      <div class="topbar-right">
+        <div class="theme-switch" role="group" aria-label="Visual theme">
+          <button type="button" class="theme-btn" data-theme-choice="paper" aria-pressed="true">Paper</button>
+          <button type="button" class="theme-btn" data-theme-choice="glass" aria-pressed="false">Glass</button>
+        </div>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#pareto-section">Pareto</a>
+          <a href="#scorecards-section">Scorecards</a>
+          <a href="#vendor-pr-section">Vendor PRs</a>
+          <a href="./llms.txt">llms.txt</a>
+          <a class="nav-cta" href="https://github.com/belliedmonkey/utterbench" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+      </div>
     </div>
   </header>
 

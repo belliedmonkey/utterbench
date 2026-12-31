@@ -24,6 +24,8 @@ tmp/
 probes/apple-speech-probe/.build/
 probes/apple-speech-probe/.swiftpm/
 
-# Leaderboard build outputs
+# Leaderboard & Remotion video build outputs
 site/dist/
 site/node_modules/
+video/node_modules/
+video/out/

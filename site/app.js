@@ -10,11 +10,83 @@ const DATA_SOURCES = [
   { url: "./leaderboard.json", label: "leaderboard.json" },
 ];
 
-const MODE_COLORS = {
+const MODE_COLORS_PAPER = {
   local: "#0b6e4f",
   cloud: "#0b57d0",
   hybrid: "#c2410c",
 };
+
+const MODE_COLORS_GLASS = {
+  local: "#6ee7b7",
+  cloud: "#7dd3fc",
+  hybrid: "#f472b6",
+};
+
+function getThemePalette() {
+  const isGlass = document.documentElement.dataset.theme === "glass";
+  if (isGlass) {
+    return {
+      isGlass: true,
+      modeColors: MODE_COLORS_GLASS,
+      canvasBg: "rgba(11, 19, 38, 0.72)",
+      canvasStroke: "rgba(255, 255, 255, 0.22)",
+      gridStroke: "rgba(255, 255, 255, 0.12)",
+      axisStroke: "rgba(255, 255, 255, 0.55)",
+      tickText: "#e2e8f0",
+      axisTitle: "#ffffff",
+      idealFill: "rgba(110, 231, 183, 0.10)",
+      idealText: "#6ee7b7",
+      frontierStroke: "rgba(110, 231, 183, 0.85)",
+      liftStroke: "rgba(244, 114, 182, 0.52)",
+      gateStroke: "rgba(253, 230, 138, 0.65)",
+      gateText: "#fde68a",
+      leaderNormal: "rgba(226, 232, 240, 0.52)",
+      leaderWarn: "rgba(252, 165, 165, 0.78)",
+      dotStroke: "#0b1326",
+      warnStroke: "#fca5a5",
+      proxyStroke: "#fde68a",
+      pillNormalBg: "rgba(11, 19, 38, 0.90)",
+      pillNormalBorder: "rgba(255, 255, 255, 0.28)",
+      pillNormalText: "#f8fafc",
+      pillFrontierBg: "rgba(6, 78, 59, 0.90)",
+      pillFrontierBorder: "#6ee7b7",
+      pillFrontierText: "#ecfdf5",
+      pillWarnBg: "rgba(127, 29, 29, 0.92)",
+      pillWarnBorder: "#fca5a5",
+      pillWarnText: "#fee2e2",
+    };
+  }
+  return {
+    isGlass: false,
+    modeColors: MODE_COLORS_PAPER,
+    canvasBg: "#ffffff",
+    canvasStroke: "#d5d2c8",
+    gridStroke: "#e5e3dc",
+    axisStroke: "#111317",
+    tickText: "#434955",
+    axisTitle: "#111317",
+    idealFill: "rgba(11, 110, 79, 0.06)",
+    idealText: "#0b6e4f",
+    frontierStroke: "rgba(11, 110, 79, 0.78)",
+    liftStroke: "rgba(194, 65, 12, 0.36)",
+    gateStroke: "rgba(154, 91, 0, 0.55)",
+    gateText: "#9a5b00",
+    leaderNormal: "rgba(89, 96, 110, 0.45)",
+    leaderWarn: "rgba(185, 28, 28, 0.65)",
+    dotStroke: "#ffffff",
+    warnStroke: "#b91c1c",
+    proxyStroke: "#9a5b00",
+    pillNormalBg: "#ffffff",
+    pillNormalBorder: "#d5d2c8",
+    pillNormalText: "#111317",
+    pillFrontierBg: "#ecfdf5",
+    pillFrontierBorder: "#0b6e4f",
+    pillFrontierText: "#065f46",
+    pillWarnBg: "#fef2f2",
+    pillWarnBorder: "#b91c1c",
+    pillWarnText: "#991b1b",
+  };
+}
 
 const TRACK_DESCRIPTIONS = {
   overview:
@@ -870,6 +942,7 @@ function renderParetoPlot(entries) {
   const tooltip = document.getElementById("plot-tooltip");
   const wrap = document.getElementById("pareto-wrap");
   if (!svg || !tooltip || !wrap) return;
+  const pal = getThemePalette();
 
   const width = 920;
   const height = 430;
@@ -923,8 +996,8 @@ function renderParetoPlot(entries) {
 
   if (points.length === 0) {
     svg.innerHTML = `
-      <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="6" fill="#ffffff" stroke="#d5d2c8" />
-      <text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="#59606e" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13">
+      <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="6" fill="${pal.canvasBg}" stroke="${pal.canvasStroke}" />
+      <text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="${pal.tickText}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13">
         No matching entries with both Latency P95 and ${escapeHtml(state.paretoY === "track2" ? "Track 2" : "Deck-30")} metrics for current filter.
       </text>
     `;
@@ -1033,8 +1106,8 @@ function renderParetoPlot(entries) {
   for (const val of xTickValues) {
     const cx = scaleX(val);
     gridSvg += `
-      <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="#e5e3dc" stroke-dasharray="3 4" />
-      <text x="${cx.toFixed(1)}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="#434955" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">${escapeHtml(fmtAxisMs(val))}</text>
+      <line x1="${cx.toFixed(1)}" y1="${pad.top}" x2="${cx.toFixed(1)}" y2="${pad.top + plotH}" stroke="${pal.gridStroke}" stroke-dasharray="3 4" />
+      <text x="${cx.toFixed(1)}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="${pal.tickText}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">${escapeHtml(fmtAxisMs(val))}</text>
     `;
   }
 
@@ -1044,8 +1117,8 @@ function renderParetoPlot(entries) {
     const cy = scaleY(val);
     const valTxt = Number.isInteger(val) ? String(val) : val.toFixed(1);
     gridSvg += `
-      <line x1="${pad.left}" y1="${cy.toFixed(1)}" x2="${pad.left + plotW}" y2="${cy.toFixed(1)}" stroke="#e5e3dc" stroke-dasharray="3 4" />
-      <text x="${pad.left - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="#434955" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">${valTxt}${state.paretoY === "deck30" ? "%" : ""}</text>
+      <line x1="${pad.left}" y1="${cy.toFixed(1)}" x2="${pad.left + plotW}" y2="${cy.toFixed(1)}" stroke="${pal.gridStroke}" stroke-dasharray="3 4" />
+      <text x="${pad.left - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="${pal.tickText}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">${valTxt}${state.paretoY === "deck30" ? "%" : ""}</text>
     `;
   }
 
@@ -1054,8 +1127,8 @@ function renderParetoPlot(entries) {
   if (state.paretoY === "deck30" && !useLogX && xMaxLinear <= 500 && 80 <= xMaxLinear) {
     const gx = scaleX(80);
     gateLineSvg = `
-      <line x1="${gx}" y1="${pad.top}" x2="${gx}" y2="${pad.top + plotH}" stroke="rgba(154,91,0,0.55)" stroke-width="1.4" stroke-dasharray="5 4" />
-      <text x="${gx + 7}" y="${pad.top + plotH - 10}" text-anchor="start" fill="#9a5b00" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
+      <line x1="${gx}" y1="${pad.top}" x2="${gx}" y2="${pad.top + plotH}" stroke="${pal.gateStroke}" stroke-width="1.4" stroke-dasharray="5 4" />
+      <text x="${gx + 7}" y="${pad.top + plotH - 10}" text-anchor="start" fill="${pal.gateText}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Deck-30 ΔLat Gate (80 ms)</text>
     `;
   }
 
@@ -1074,7 +1147,7 @@ function renderParetoPlot(entries) {
       if (!bPt || phPt.yVal <= bPt.yVal) continue;
       liftLinesSvg += `
         <line x1="${bPt.cx.toFixed(1)}" y1="${(bPt.cy - 7).toFixed(1)}" x2="${phPt.cx.toFixed(1)}" y2="${(phPt.cy + 8).toFixed(1)}"
-              stroke="rgba(194, 65, 12, 0.36)" stroke-width="1.5" stroke-dasharray="2 3" />
+              stroke="${pal.liftStroke}" stroke-width="1.5" stroke-dasharray="2 3" />
       `;
     }
   }
@@ -1084,11 +1157,11 @@ function renderParetoPlot(entries) {
       ? "↖ PARETO IDEAL (FAST + ACCURATE · FP ≤ 2)"
       : "↖ PARETO IDEAL (FAST + ACCURATE)";
   const idealSvg = `
-    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.30, 100)}" fill="rgba(11, 110, 79, 0.06)" rx="4" />
-    <text x="${pad.left}" y="${pad.top - 11}" fill="#0b6e4f" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">${idealLabel}</text>
+    <rect x="${pad.left}" y="${pad.top}" width="${Math.min(plotW * 0.28, 220)}" height="${Math.min(plotH * 0.30, 100)}" fill="${pal.idealFill}" rx="4" />
+    <text x="${pad.left}" y="${pad.top - 11}" fill="${pal.idealText}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">${idealLabel}</text>
     ${
       dedupNote
-        ? `<text x="${pad.left + plotW}" y="${pad.top - 11}" text-anchor="end" fill="#59606e" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">${escapeHtml(dedupNote)}</text>`
+        ? `<text x="${pad.left + plotW}" y="${pad.top - 11}" text-anchor="end" fill="${pal.tickText}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">${escapeHtml(dedupNote)}</text>`
         : ""
     }
   `;
@@ -1096,7 +1169,7 @@ function renderParetoPlot(entries) {
   let frontierSvg = "";
   if (frontier.length >= 2) {
     const polyPts = frontier.map((p) => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
-    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="rgba(11, 110, 79, 0.78)" stroke-width="2" stroke-dasharray="6 4" />`;
+    frontierSvg = `<polyline points="${polyPts}" fill="none" stroke="${pal.frontierStroke}" stroke-width="2" stroke-dasharray="6 4" />`;
   }
 
   // Leader lines layer (drawn under dots and labels)
@@ -1108,14 +1181,14 @@ function renderParetoPlot(entries) {
     const nearY = Math.max(box.y1, Math.min(pt.cy, box.y2));
     const dist = Math.hypot(nearX - pt.cx, nearY - pt.cy);
     if (dist > 14) {
-      leadersSvg += `<line x1="${pt.cx.toFixed(1)}" y1="${pt.cy.toFixed(1)}" x2="${nearX.toFixed(1)}" y2="${nearY.toFixed(1)}" stroke="${pt.isEchoWarning ? "rgba(185,28,28,0.65)" : "rgba(89,96,110,0.45)"}" stroke-width="1" stroke-dasharray="2 2" />`;
+      leadersSvg += `<line x1="${pt.cx.toFixed(1)}" y1="${pt.cy.toFixed(1)}" x2="${nearX.toFixed(1)}" y2="${nearY.toFixed(1)}" stroke="${pt.isEchoWarning ? pal.leaderWarn : pal.leaderNormal}" stroke-width="1" stroke-dasharray="2 2" />`;
     }
   }
 
   // Dots layer
   const pointsSvg = points
     .map((pt, idx) => {
-      const color = MODE_COLORS[pt.entry.mode] || "#59606e";
+      const color = pal.modeColors[pt.entry.mode] || pal.tickText;
       const isProxy = pt.entry.transport === "openrouter-proxy";
       const isRefOnly = pt.entry.shipping_status === "benchmark-reference-only";
       const isExpanded = state.expandedRunId === pt.entry.run_id;
@@ -1124,20 +1197,20 @@ function renderParetoPlot(entries) {
       return `
         <g class="plot-point" tabindex="0" role="button" data-point-idx="${idx}"
            aria-label="${escapeHtml(pt.entry.adapter_id)}: latency ${pt.xVal} ms, ${escapeHtml(pt.yLabel)} ${pt.yVal}${pt.yUnit}">
-          <circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isExpanded ? 14 : isFrontier ? 11.5 : 9.5}" fill="${color}" fill-opacity="${isExpanded ? 0.24 : isFrontier ? 0.16 : 0.10}" />
+          <circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isExpanded ? 14 : isFrontier ? 11.5 : 9.5}" fill="${color}" fill-opacity="${isExpanded ? 0.26 : isFrontier ? 0.18 : 0.12}" />
           ${
             pt.isEchoWarning
-              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="3 2" />`
+              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="${pal.warnStroke}" stroke-width="1.8" stroke-dasharray="3 2" />`
               : isProxy
-              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="3 2" />`
+              ? `<circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="10.5" fill="none" stroke="${pal.proxyStroke}" stroke-width="1.6" stroke-dasharray="3 2" />`
               : ""
           }
           ${
             isRefOnly
-              ? `<rect x="${(pt.cx - 9).toFixed(1)}" y="${(pt.cy - 9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)})" fill="none" stroke="#9a5b00" stroke-width="1.4" />`
+              ? `<rect x="${(pt.cx - 9).toFixed(1)}" y="${(pt.cy - 9).toFixed(1)}" width="18" height="18" transform="rotate(45 ${pt.cx.toFixed(1)} ${pt.cy.toFixed(1)})" fill="none" stroke="${pal.proxyStroke}" stroke-width="1.4" />`
               : ""
           }
-          <circle class="point-core" cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isFrontier ? 6.2 : 5.4}" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
+          <circle class="point-core" cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="${isFrontier ? 6.2 : 5.4}" fill="${color}" stroke="${pal.dotStroke}" stroke-width="1.8" />
         </g>
       `;
     })
@@ -1150,16 +1223,16 @@ function renderParetoPlot(entries) {
       if (!box || !pt.labelText) return "";
       const isFrontier = frontierKeys.has(pt.key);
       const borderCol = pt.isEchoWarning
-        ? "#b91c1c"
+        ? pal.pillWarnBorder
         : isFrontier
-        ? "#0b6e4f"
-        : "#d5d2c8";
-      const fillCol = pt.isEchoWarning ? "#fef2f2" : isFrontier ? "#ecfdf5" : "#ffffff";
-      const textCol = pt.isEchoWarning ? "#991b1b" : isFrontier ? "#065f46" : "#111317";
+        ? pal.pillFrontierBorder
+        : pal.pillNormalBorder;
+      const fillCol = pt.isEchoWarning ? pal.pillWarnBg : isFrontier ? pal.pillFrontierBg : pal.pillNormalBg;
+      const textCol = pt.isEchoWarning ? pal.pillWarnText : isFrontier ? pal.pillFrontierText : pal.pillNormalText;
 
       return `
         <g class="plot-point" data-point-idx="${idx}">
-          <rect x="${box.x1.toFixed(1)}" y="${box.y1.toFixed(1)}" width="${(box.x2 - box.x1).toFixed(1)}" height="${(box.y2 - box.y1).toFixed(1)}" rx="3"
+          <rect x="${box.x1.toFixed(1)}" y="${box.y1.toFixed(1)}" width="${(box.x2 - box.x1).toFixed(1)}" height="${(box.y2 - box.y1).toFixed(1)}" rx="${pal.isGlass ? "6" : "3"}"
                 fill="${fillCol}" fill-opacity="0.96" stroke="${borderCol}" stroke-width="1" />
           <text x="${box.cx.toFixed(1)}" y="${(box.cy + 3.6).toFixed(1)}" text-anchor="middle" fill="${textCol}"
                 font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="${isFrontier || pt.isEchoWarning ? "600" : "500"}">
@@ -1171,19 +1244,19 @@ function renderParetoPlot(entries) {
     .join("");
 
   svg.innerHTML = `
-    <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#d5d2c8" />
+    <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="${pal.isGlass ? "8" : "0"}" fill="${pal.canvasBg}" stroke="${pal.canvasStroke}" />
     ${idealSvg}
     ${gridSvg}
     ${gateLineSvg}
     ${liftLinesSvg}
     ${frontierSvg}
     ${leadersSvg}
-    <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="#111317" stroke-width="1.2" />
-    <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#111317" stroke-width="1.2" />
-    <text x="${pad.left + plotW / 2}" y="${height - 12}" text-anchor="middle" fill="#111317" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="500">
+    <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="${pal.axisStroke}" stroke-width="1.2" />
+    <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="${pal.axisStroke}" stroke-width="1.2" />
+    <text x="${pad.left + plotW / 2}" y="${height - 12}" text-anchor="middle" fill="${pal.axisTitle}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="500">
       ${escapeHtml(xAxisTitle)}
     </text>
-    <text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" fill="#111317" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="500" transform="rotate(-90 18 ${pad.top + plotH / 2})">
+    <text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" fill="${pal.axisTitle}" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="500" transform="rotate(-90 18 ${pad.top + plotH / 2})">
       ${escapeHtml(yTitle)}
     </text>
     ${pointsSvg}
@@ -1528,6 +1601,32 @@ function bindControls() {
       renderAll();
     });
   }
+
+  // Live theme switcher (Paper / Atmospheric Glass)
+  document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("data-theme-choice") === "glass" ? "glass" : "paper";
+      applyTheme(next);
+    });
+  });
+}
+
+function syncThemeButtons() {
+  const current = document.documentElement.dataset.theme === "glass" ? "glass" : "paper";
+  document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-theme-choice") === current));
+  });
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try {
+    window.localStorage.setItem("utterbench_theme", theme);
+  } catch {
+    // ignore storage failures
+  }
+  syncThemeButtons();
+  if (state.data) renderParetoPlot(getFilteredEntries());
 }
 
 function syncParetoButtons() {
@@ -1573,6 +1672,7 @@ async function init() {
     state.paretoScale = params.get("scale");
   }
   syncParetoButtons();
+  syncThemeButtons();
   bindControls();
   const tbody = document.getElementById("lb-body");
   try {
