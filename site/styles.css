@@ -1460,6 +1460,20 @@ table.cmm-table tbody tr:last-child td {
   overflow-wrap: anywhere;
 }
 
+.ov-ref-strip {
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ov-ref-tag {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text);
+}
+
 .findings-block {
   margin-top: 18px;
   padding-top: 16px;

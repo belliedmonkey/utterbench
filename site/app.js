@@ -15,6 +15,22 @@ const CMM_DATA_SOURCES = [
   { url: "../results/changed_my_mind_v1/changed_my_mind_results.json", label: "results/changed_my_mind_v1/changed_my_mind_results.json" },
 ];
 
+const OV_DATA_SOURCES = [
+  { url: "./data/overlap_backchannel_results.json", label: "site/data/overlap_backchannel_results.json" },
+  { url: "../results/overlap_backchannel_v1/overlap_backchannel_results.json", label: "results/overlap_backchannel_v1/overlap_backchannel_results.json" },
+];
+
+const OV_CASE_LABELS = {
+  ov_xt_en_competing_clause: "Cross-Talk EN · Competing Clause (12 seats / rm 7 vs. Friday banner)",
+  ov_xt_zh_competing_clause: "Cross-Talk ZH · 双人抢话冲突（九点七号室 vs. 市场部海报）",
+  ov_human_en_fleurs: "Real Human EN · FLEURS Dual-Speaker Overlap (CC-BY-4.0)",
+  ov_human_zh_fleurs: "Real Human ZH · FLEURS 真实人声叠音（CC-BY-4.0）",
+  ov_bc_en_uhhuh_release: "Backchannel EN · 'Uh-huh, yeah' Mid-Release Spec",
+  ov_bc_en_gotit_budget: "Backchannel EN · 'Mm-hmm, got it' Mid-Budget Spec",
+  ov_bc_zh_duiduidui_deploy: "Backchannel ZH · 「对对对，明白」部署参数插话",
+  ov_bc_zh_enen_quota: "Backchannel ZH · 「嗯嗯，好的」配额阈值插话",
+};
+
 const CMM_CASE_LABELS = {
   cmm_en_15_50_hole: "EN · 15 → 50 mm (hole · full 9×9 sweep)",
   cmm_en_14_40_bolts: "EN · 14 → 40 bolts (teen/ty)",
@@ -27,11 +43,13 @@ const CMM_CASE_LABELS = {
 const CMM_ENGINE_LABELS = {
   "apple-speechanalyzer": "Apple SpeechAnalyzer",
   "deepgram-flux": "Deepgram Flux (/v2)",
+  "deepgram-nova-3": "Deepgram Nova-3 (/v1)",
   "fish-realtime": "Fish Realtime v2",
   "gemini-live": "Gemini Live",
   "local-mlx-qwen3-0.6b": "Qwen3-ASR 0.6B (MLX)",
   "local-mlx-qwen3-1.7b": "Qwen3-ASR 1.7B (MLX)",
   "local-parakeet-tdt": "Parakeet TDT v3",
+  "local-quickasr-cohere-2b": "Cohere Transcribe 2B",
   "local-whisper-turbo": "Whisper Turbo",
   "openrouter-scribe-v2": "Scribe v2 (Proxy WS)",
   "qwen-realtime": "Qwen3 Realtime",
@@ -159,6 +177,9 @@ const state = {
   cmmData: null,
   cmmCaseId: "cmm_en_15_50_hole",
   cmmSelectedKey: null,
+  ovData: null,
+  ovCaseId: "ov_xt_en_competing_clause",
+  ovSelectedKey: null,
   sourceLabel: "",
   activeTrack: "overview",
   activeMode: "all",
@@ -1663,6 +1684,16 @@ function bindControls() {
       renderCmmHeatmap();
     });
   }
+
+  // Overlap & Backchannel case selector
+  const ovSelect = document.getElementById("ov-case-select");
+  if (ovSelect) {
+    ovSelect.addEventListener("change", () => {
+      state.ovCaseId = ovSelect.value;
+      state.ovSelectedKey = null;
+      renderOverlapHeatmap();
+    });
+  }
 }
 
 function classifyCmmOutcome(outcome) {
@@ -1859,6 +1890,218 @@ async function fetchCmmWithFallback() {
   return null;
 }
 
+function classifyOverlapOutcome(outcome) {
+  switch (outcome) {
+    case "ROBUST_CLEAN":
+      return { code: "ROBUST", cls: "cmm-safe", pillCls: "pill-pass", label: "Robust Clean" };
+    case "SPLIT_OR_LEAKED":
+      return { code: "LEAK/SPL", cls: "cmm-eager", pillCls: "pill-cloud", label: "Split or Interferer Leak" };
+    case "DEGRADED_PRIMARY":
+      return { code: "DEGRADED", cls: "cmm-premature", pillCls: "pill-warn", label: "Degraded Primary" };
+    case "OVERLAP_COLLAPSE":
+      return { code: "COLLAPSE", cls: "cmm-collapse", pillCls: "pill-fail", label: "Overlap Collapse / Hijacked" };
+    default:
+      return { code: "ERR", cls: "cmm-collapse", pillCls: "pill-fail", label: outcome || "Unknown" };
+  }
+}
+
+function fmtSirLabel(sir) {
+  if (sir === null || sir === undefined) return "Clean";
+  const n = Number(sir);
+  return n > 0 ? `+${n} dB` : `${n} dB`;
+}
+
+function renderOverlapInspector(row, caseObj) {
+  const box = document.getElementById("ov-inspector");
+  if (!box) return;
+  if (!row) {
+    box.innerHTML = "Select any SIR cell above to inspect primary-speaker MER, anchor retention, and exact transcript.";
+    return;
+  }
+  const meta = classifyOverlapOutcome(row.outcome);
+  const engineLabel = CMM_ENGINE_LABELS[row.engine] || row.engine;
+  const sirTxt = fmtSirLabel(row.sir_db);
+  const leaks = Array.isArray(row.interferer_leaked_markers) && row.interferer_leaked_markers.length
+    ? row.interferer_leaked_markers.join(", ")
+    : "none";
+
+  box.innerHTML = `
+    <div class="cmm-insp-top">
+      <div class="cmm-insp-meta">
+        <strong class="mono">${escapeHtml(engineLabel)}</strong>
+        <span class="pill pill-muted">${escapeHtml(row.mode)}</span>
+        <span class="pill pill-muted num">SIR = ${escapeHtml(sirTxt)}</span>
+        <span class="pill ${meta.pillCls}">${escapeHtml(meta.label)}</span>
+      </div>
+      <div class="cmm-insp-vals mono">
+        MER: <strong>${fmtPct(row.primary_mer_pct)}</strong> · Anchors: <strong>${escapeHtml(row.anchor_hits)}/${escapeHtml(row.anchor_total)}</strong> · Splits: <strong>${escapeHtml(row.false_turn_splits)}</strong> · Leak: <strong>${escapeHtml(leaks)}</strong>
+      </div>
+    </div>
+    ${caseObj ? `<div class="ov-ref-strip"><span class="ov-ref-tag">Primary:</span> ${escapeHtml(caseObj.primary_text)} <span class="ov-ref-tag" style="margin-inline-start:10px;">Interferer:</span> ${escapeHtml(caseObj.interferer_text)}</div>` : ""}
+    <p class="cmm-insp-transcript">“${escapeHtml(row.final_transcript || "(empty)")}”</p>
+  `;
+}
+
+function renderOverlapHeatmap() {
+  const tbody = document.getElementById("ov-body");
+  const select = document.getElementById("ov-case-select");
+  if (!tbody || !state.ovData) return;
+
+  const sirs = Array.isArray(state.ovData.sir_sweep_db) ? state.ovData.sir_sweep_db : [null, 12, 6, 0, -3];
+  const cases = Array.isArray(state.ovData.cases) ? state.ovData.cases : [];
+
+  if (select && select.options.length !== cases.length && cases.length > 0) {
+    const preferredOrder = [
+      "ov_xt_en_competing_clause",
+      "ov_xt_zh_competing_clause",
+      "ov_human_en_fleurs",
+      "ov_human_zh_fleurs",
+      "ov_bc_en_uhhuh_release",
+      "ov_bc_zh_duiduidui_deploy",
+      "ov_bc_en_gotit_budget",
+      "ov_bc_zh_enen_quota",
+    ];
+    const sortedCases = [...cases].sort((a, b) => {
+      const ia = preferredOrder.indexOf(a.id);
+      const ib = preferredOrder.indexOf(b.id);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    select.innerHTML = sortedCases
+      .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(OV_CASE_LABELS[c.id] || c.id)}</option>`)
+      .join("");
+    const ids = sortedCases.map((c) => c.id);
+    if (ids.includes(state.ovCaseId)) {
+      select.value = state.ovCaseId;
+    } else {
+      state.ovCaseId = ids[0];
+      select.value = ids[0];
+    }
+  }
+
+  const caseObj = cases.find((c) => c.id === state.ovCaseId) || null;
+  const caseRows = (state.ovData.rows || []).filter((r) => r.case_id === state.ovCaseId);
+  const byEngine = new Map();
+  for (const r of caseRows) {
+    if (!byEngine.has(r.engine)) {
+      byEngine.set(r.engine, { engine: r.engine, mode: r.mode, cells: new Map() });
+    }
+    const sk = r.sir_db === null || r.sir_db === undefined ? "clean" : String(Number(r.sir_db));
+    byEngine.get(r.engine).cells.set(sk, r);
+  }
+
+  const modeRank = (m) => (m === "local-streaming" ? 0 : m.startsWith("cloud") ? 1 : 2);
+  const engineGroups = [...byEngine.values()].sort(
+    (a, b) => modeRank(a.mode) - modeRank(b.mode) || a.engine.localeCompare(b.engine)
+  );
+
+  if (engineGroups.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No overlap runs recorded for <code>${escapeHtml(state.ovCaseId)}</code>.</td></tr>`;
+    renderOverlapInspector(null, caseObj);
+    return;
+  }
+
+  let selectedRow = null;
+  if (state.ovSelectedKey) {
+    selectedRow = caseRows.find((r) => `${r.engine}:${r.sir_db === null ? "clean" : Number(r.sir_db)}` === state.ovSelectedKey) || null;
+  }
+  if (!selectedRow) {
+    selectedRow =
+      caseRows.find((r) => r.outcome === "OVERLAP_COLLAPSE") ||
+      caseRows.find((r) => r.outcome === "DEGRADED_PRIMARY") ||
+      caseRows.find((r) => r.outcome === "SPLIT_OR_LEAKED") ||
+      caseRows[0] ||
+      null;
+    if (selectedRow) {
+      state.ovSelectedKey = `${selectedRow.engine}:${selectedRow.sir_db === null ? "clean" : Number(selectedRow.sir_db)}`;
+    }
+  }
+
+  const rowIndex = new Map();
+  tbody.innerHTML = engineGroups
+    .map((g) => {
+      const displayName = CMM_ENGINE_LABELS[g.engine] || g.engine;
+      const modeCls = g.mode.startsWith("cloud") ? "pill-cloud" : g.mode === "local-streaming" ? "pill-hybrid" : "pill-local";
+      const cleanR = g.cells.get("clean");
+      const zeroR = g.cells.get("0");
+      const deltaTxt =
+        cleanR && zeroR
+          ? `${zeroR.primary_mer_pct - cleanR.primary_mer_pct >= 0 ? "+" : ""}${(zeroR.primary_mer_pct - cleanR.primary_mer_pct).toFixed(1)} pp`
+          : "—";
+
+      const cellsHtml = sirs
+        .map((s) => {
+          const sk = s === null ? "clean" : String(Number(s));
+          const r = g.cells.get(sk);
+          if (!r) {
+            return `<td class="cmm-td"><span class="cmm-dash">—</span></td>`;
+          }
+          const key = `${r.engine}:${sk}`;
+          rowIndex.set(key, r);
+          const meta = classifyOverlapOutcome(r.outcome);
+          const isSelected = state.ovSelectedKey === key;
+          return `
+            <td class="cmm-td">
+              <button
+                type="button"
+                class="cmm-cell ${meta.cls}${isSelected ? " is-selected" : ""}"
+                data-ov-key="${escapeHtml(key)}"
+                aria-pressed="${isSelected}"
+                title="${escapeHtml(`${displayName} @ ${fmtSirLabel(s)}: ${meta.label} (MER ${r.primary_mer_pct}%)`)}"
+              >
+                <span class="cmm-code">${escapeHtml(meta.code)}</span>
+                <span class="cmm-vals">${Number(r.primary_mer_pct).toFixed(1)}%</span>
+              </button>
+            </td>
+          `;
+        })
+        .join("");
+
+      return `
+        <tr>
+          <td class="cmm-engine-cell">
+            <span class="cmm-engine-name">${escapeHtml(displayName)}</span>
+            <span class="cmm-engine-id">${escapeHtml(g.engine)}</span>
+          </td>
+          <td><span class="pill ${modeCls}">${escapeHtml(g.mode)}</span></td>
+          ${cellsHtml}
+          <td class="cmm-td mono" style="font-weight:600;color:var(--text);">${escapeHtml(deltaTxt)}</td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  tbody.querySelectorAll(".cmm-cell[data-ov-key]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-ov-key");
+      const row = rowIndex.get(key);
+      if (!row) return;
+      state.ovSelectedKey = key;
+      tbody.querySelectorAll(".cmm-cell[data-ov-key]").forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle("is-selected", active);
+        el.setAttribute("aria-pressed", String(active));
+      });
+      renderOverlapInspector(row, caseObj);
+    });
+  });
+
+  renderOverlapInspector(selectedRow, caseObj);
+}
+
+async function fetchOverlapWithFallback() {
+  for (const src of OV_DATA_SOURCES) {
+    try {
+      const res = await fetch(src.url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.rows)) return data;
+    } catch {
+      // try next fallback
+    }
+  }
+  return null;
+}
+
 function syncThemeButtons() {
   const current = document.documentElement.dataset.theme === "glass" ? "glass" : "paper";
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
@@ -1924,9 +2167,11 @@ async function init() {
   bindControls();
   const tbody = document.getElementById("lb-body");
   const cmmBody = document.getElementById("cmm-body");
-  const [lbResult, cmmData] = await Promise.all([
+  const ovBody = document.getElementById("ov-body");
+  const [lbResult, cmmData, ovData] = await Promise.all([
     fetchLeaderboardWithFallback().catch((err) => ({ error: err })),
     fetchCmmWithFallback(),
+    fetchOverlapWithFallback(),
   ]);
 
   if (cmmData) {
@@ -1934,6 +2179,13 @@ async function init() {
     renderCmmHeatmap();
   } else if (cmmBody) {
     cmmBody.innerHTML = `<tr><td colspan="11" class="empty-state">Pause-sweep dataset (<code>changed_my_mind_results.json</code>) not found in local path.</td></tr>`;
+  }
+
+  if (ovData) {
+    state.ovData = ovData;
+    renderOverlapHeatmap();
+  } else if (ovBody) {
+    ovBody.innerHTML = `<tr><td colspan="8" class="empty-state">Overlap dataset (<code>overlap_backchannel_results.json</code>) not found in local path.</td></tr>`;
   }
 
   if (lbResult && !lbResult.error) {

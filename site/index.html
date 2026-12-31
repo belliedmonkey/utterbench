@@ -111,6 +111,7 @@
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#pareto-section">Pareto</a>
           <a href="#cmm-section">Sweep</a>
+          <a href="#overlap-section">Overlap</a>
           <a href="#scorecards-section">Scorecards</a>
           <a href="#vendor-pr-section">Vendor PRs</a>
           <a href="./llms.txt">llms.txt</a>
@@ -295,6 +296,58 @@
             </p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="panel" id="overlap-section" aria-labelledby="overlap-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="overlap-title">Wave 1 · Overlap &amp; Backchannel SIR Sweep (Clean → −3 dB)</h2>
+          <p class="panel-desc">
+            Multi-talker barge-in physics across 12 engines: calibrated RMS Signal-to-Interference Ratio (<code>Clean, +12, +6, 0, −3 dB</code>) spanning conversational backchannels (<code>"uh-huh, yeah"</code> / <code>"对对对"</code>), competing dual-speaker cross-talk, and real human <code>google/fleurs</code> overlap. Select any cell to inspect primary MER, anchor retention, false splits, and verbatim transcript.
+          </p>
+        </div>
+        <div class="cmm-controls">
+          <label class="cmm-select-wrap" for="ov-case-select">
+            <span class="sr-only">Select overlap or backchannel scenario</span>
+            <select id="ov-case-select" class="cmm-select">
+              <option value="ov_xt_en_competing_clause">Cross-Talk EN · Dual-Speaker Competing Clause</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="overlap-title">
+        <table class="cmm-table" id="ov-table">
+          <thead id="ov-head">
+            <tr>
+              <th>Engine</th>
+              <th>Mode</th>
+              <th class="num cmm-th-ms">Clean</th>
+              <th class="num cmm-th-ms">+12 dB</th>
+              <th class="num cmm-th-ms">+6 dB</th>
+              <th class="num cmm-th-ms">0 dB</th>
+              <th class="num cmm-th-ms">−3 dB</th>
+              <th class="num cmm-th-ms">ΔMER @ 0dB</th>
+            </tr>
+          </thead>
+          <tbody id="ov-body">
+            <tr>
+              <td colspan="8" class="empty-state">Loading <code>overlap_backchannel_results.json</code>…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cmm-legend" aria-label="Overlap SIR outcome legend">
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-safe"></span><code>ROBUST</code> Primary MER ≤ 20%, anchors intact, 0 splits/leaks</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-eager"></span><code>LEAK/SPLIT</code> Primary intact, but leaked interferer or split EoT</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-premature"></span><code>DEGRADED</code> Garbled primary speech or dropped anchor digits</span>
+        <span class="cmm-leg-item"><span class="cmm-swatch swatch-collapse"></span><code>COLLAPSE</code> Total acoustic breakdown or hijacked by interferer</span>
+      </div>
+
+      <div id="ov-inspector" class="cmm-inspector" aria-live="polite">
+        Select any SIR cell above to inspect primary-speaker MER, anchor retention, and exact transcript.
       </div>
     </section>
 
