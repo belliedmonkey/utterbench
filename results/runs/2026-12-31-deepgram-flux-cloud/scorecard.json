@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-31-deepgram-flux-bare",
+  "timestamp_utc": "2026-12-31T12:20:44Z",
+  "adapter_id": "deepgram-flux",
+  "model_version": "flux-general-en",
+  "mode": "cloud",
+  "transport": "direct-ws",
+  "license_tag": "proprietary",
+  "shipping_status": "proprietary-api",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "e962245",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "deepgram-global-ws"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttft_ms": {
+        "count": 10,
+        "min_ms": 450.93,
+        "p50_ms": 784.44,
+        "p95_ms": 1173.39,
+        "p99_ms": 1173.44,
+        "max_ms": 1173.45,
+        "mean_ms": 850.87
+      },
+      "ttfs_ms": {
+        "count": 10,
+        "min_ms": 5082.42,
+        "p50_ms": 8217.86,
+        "p95_ms": 13711.33,
+        "p99_ms": 15511.23,
+        "max_ms": 15961.2,
+        "mean_ms": 8824.77
+      },
+      "eot": {
+        "eager_eot_events": 9,
+        "turn_resumed_false_cutoffs": 0,
+        "false_cutoff_rate_pct": 0.0
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 10,
+      "languages": [
+        "en"
+      ],
+      "per_language_mer_pct": {
+        "en": 11.63
+      },
+      "mer_pct": 11.63,
+      "chrf_pp": 89.86,
+      "layer1_pass_rate_pct": 100.0,
+      "scope_note": "English-only Track 2/3 slice (flux-general-en); flux-general-multi does not currently support Mandarin."
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 7,
+      "target_total": 70,
+      "bare_recall_pct": 27.14,
+      "biased_recall_pct": 27.14,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 28.21,
+      "normalized_edit_churn": 0.45
+    },
+    "track5_hardware": {
+      "device": "Cloud WebSocket Deepgram /v2/listen (client: Apple M2 Pro)",
+      "audio_duration_sec": 106.28,
+      "peak_rss_mb": 0.0,
+      "rtf": 0.8303,
+      "rtfx": 1.2
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}

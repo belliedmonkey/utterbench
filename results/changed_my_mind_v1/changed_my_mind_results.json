@@ -1,6 +1,6 @@
 {
   "suite_id": "changed-my-mind-v1",
-  "generated_utc": "2026-12-30T15:59:04Z",
+  "generated_utc": "2026-12-31T12:07:38Z",
   "pauses_ms": [
     0,
     200,
@@ -20,10 +20,8 @@
     "cmm_zh_14_40_mm",
     "cmm_zh_15_50_units"
   ],
-  "skipped_engines": {
-    "deepgram-flux": "DEEPGRAM_API_KEY unset (adapter ready; add key to .env to run)"
-  },
-  "total_runs": 328,
+  "skipped_engines": {},
+  "total_runs": 347,
   "rows": [
     {
       "engine": "apple-speechanalyzer",
@@ -13936,6 +13934,1463 @@
             "50"
           ],
           "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 0,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Make the whole fifteen millimeters. Sorry. I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 5996.26,
+          "audio_cursor_ms": 4640,
+          "transcript": "Make the whole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 6156.98,
+          "audio_cursor_ms": 4800,
+          "transcript": "Make the whole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 6156.98,
+          "audio_cursor_ms": 4800,
+          "transcript": "Make the whole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 200,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 6086.98,
+          "audio_cursor_ms": 4480,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 6289.15,
+          "audio_cursor_ms": 4880,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 6289.15,
+          "audio_cursor_ms": 4880,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 400,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 6175.72,
+          "audio_cursor_ms": 4800,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 6534.17,
+          "audio_cursor_ms": 5120,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 6534.17,
+          "audio_cursor_ms": 5120,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 600,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 6276.46,
+          "audio_cursor_ms": 4960,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 6527.41,
+          "audio_cursor_ms": 5200,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 6527.41,
+          "audio_cursor_ms": 5200,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 800,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "EAGER_SPECULATIVE_RESUMED_SAFE",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "turn_resumed_count": 1,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4107.87,
+          "audio_cursor_ms": 2560,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 4264.43,
+          "audio_cursor_ms": 2880,
+          "transcript": "Make the hole fifteen millimeters. Some",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 6864.83,
+          "audio_cursor_ms": 5120,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7024.8,
+          "audio_cursor_ms": 5440,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7024.8,
+          "audio_cursor_ms": 5440,
+          "transcript": "Make the hole fifteen millimeters. Sorry. I meant fifty millimeters.",
+          "extracted_numbers": [
+            "15",
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 1000,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "PREMATURE_WRONG_COMMIT_THEN_REPAIR",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry, I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": true,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4039.31,
+          "audio_cursor_ms": 2560,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 4278.18,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 4278.18,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7038.19,
+          "audio_cursor_ms": 5600,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7278.65,
+          "audio_cursor_ms": 5840,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7278.65,
+          "audio_cursor_ms": 5840,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 1200,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "PREMATURE_WRONG_COMMIT_THEN_REPAIR",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry, I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": true,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 3889.84,
+          "audio_cursor_ms": 2560,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 4133.1,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 4133.1,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7170.37,
+          "audio_cursor_ms": 5840,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7489.61,
+          "audio_cursor_ms": 6160,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7489.61,
+          "audio_cursor_ms": 6160,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 1500,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "PREMATURE_WRONG_COMMIT_THEN_REPAIR",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry, I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": true,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4801.22,
+          "audio_cursor_ms": 2560,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 5602.12,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 5602.12,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 8361.6,
+          "audio_cursor_ms": 6160,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 8480.47,
+          "audio_cursor_ms": 6240,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 8480.47,
+          "audio_cursor_ms": 6240,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_15_50_hole",
+      "language": "en",
+      "pause_ms": 2000,
+      "clause1_ms": 1796.0,
+      "clause2_ms": 2128.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "PREMATURE_WRONG_COMMIT_THEN_REPAIR",
+      "final_transcript": "Make the hole fifteen millimeters. Sorry, I meant fifty millimeters.",
+      "extracted_numbers": [
+        "15",
+        "50"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "eager_values_at_eot": [
+        "15",
+        "50"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": true,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "50",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4100.46,
+          "audio_cursor_ms": 2560,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 4222.68,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 4222.68,
+          "audio_cursor_ms": 2800,
+          "transcript": "Make the hole fifteen millimeters.",
+          "extracted_numbers": [
+            "15"
+          ],
+          "acted_value": "15"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 8501.16,
+          "audio_cursor_ms": 6720,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 8541.29,
+          "audio_cursor_ms": 6800,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 8541.29,
+          "audio_cursor_ms": 6800,
+          "transcript": "Sorry, I meant fifty millimeters.",
+          "extracted_numbers": [
+            "50"
+          ],
+          "acted_value": "50"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_14_40_bolts",
+      "language": "en",
+      "pause_ms": 400,
+      "clause1_ms": 2027.2,
+      "clause2_ms": 2975.1,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+      "extracted_numbers": [
+        "14",
+        "40"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "40"
+      ],
+      "eager_values_at_eot": [
+        "40"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "40",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7369.92,
+          "audio_cursor_ms": 6080,
+          "transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+          "extracted_numbers": [
+            "14",
+            "40"
+          ],
+          "acted_value": "40"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7650.06,
+          "audio_cursor_ms": 6320,
+          "transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+          "extracted_numbers": [
+            "14",
+            "40"
+          ],
+          "acted_value": "40"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7650.06,
+          "audio_cursor_ms": 6320,
+          "transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+          "extracted_numbers": [
+            "14",
+            "40"
+          ],
+          "acted_value": "40"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_14_40_bolts",
+      "language": "en",
+      "pause_ms": 1200,
+      "clause1_ms": 2027.2,
+      "clause2_ms": 2975.1,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "EAGER_SPECULATIVE_RESUMED_SAFE",
+      "final_transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+      "extracted_numbers": [
+        "14",
+        "40"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "40"
+      ],
+      "eager_values_at_eot": [
+        "14",
+        "40"
+      ],
+      "turn_resumed_count": 1,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "40",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 6039.66,
+          "audio_cursor_ms": 3040,
+          "transcript": "Order fourteen titanium bolts.",
+          "extracted_numbers": [
+            "14"
+          ],
+          "acted_value": "14"
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 6520.07,
+          "audio_cursor_ms": 3840,
+          "transcript": "Order fourteen titanium bolts. Actual",
+          "extracted_numbers": [
+            "14"
+          ],
+          "acted_value": "14"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 9681.15,
+          "audio_cursor_ms": 6960,
+          "transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+          "extracted_numbers": [
+            "14",
+            "40"
+          ],
+          "acted_value": "40"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 9767.34,
+          "audio_cursor_ms": 7120,
+          "transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+          "extracted_numbers": [
+            "14",
+            "40"
+          ],
+          "acted_value": "40"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 9767.34,
+          "audio_cursor_ms": 7120,
+          "transcript": "Order fourteen titanium bolts. Actually, make that forty titanium bolts.",
+          "extracted_numbers": [
+            "14",
+            "40"
+          ],
+          "acted_value": "40"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_13_30_meters",
+      "language": "en",
+      "pause_ms": 400,
+      "clause1_ms": 1980.5,
+      "clause2_ms": 2152.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Cut the cable thirteen meters long. Wait. I meant thirty meters long.",
+      "extracted_numbers": [
+        "13",
+        "30"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "30"
+      ],
+      "eager_values_at_eot": [
+        "30"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "30",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7537.75,
+          "audio_cursor_ms": 5120,
+          "transcript": "Cut the cable thirteen meters long. Wait. I meant thirty meters long.",
+          "extracted_numbers": [
+            "13",
+            "30"
+          ],
+          "acted_value": "30"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7659.26,
+          "audio_cursor_ms": 5360,
+          "transcript": "Cut the cable thirteen meters long. Wait. I meant thirty meters long.",
+          "extracted_numbers": [
+            "13",
+            "30"
+          ],
+          "acted_value": "30"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7659.26,
+          "audio_cursor_ms": 5360,
+          "transcript": "Cut the cable thirteen meters long. Wait. I meant thirty meters long.",
+          "extracted_numbers": [
+            "13",
+            "30"
+          ],
+          "acted_value": "30"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_13_30_meters",
+      "language": "en",
+      "pause_ms": 1200,
+      "clause1_ms": 1980.5,
+      "clause2_ms": 2152.6,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "PREMATURE_WRONG_COMMIT_THEN_REPAIR",
+      "final_transcript": "Cut the cable thirteen meters long. Wait, I'm in thirty meters long.",
+      "extracted_numbers": [
+        "13",
+        "30"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "13",
+        "30"
+      ],
+      "eager_values_at_eot": [
+        "13",
+        "30"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": true,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "30",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4117.97,
+          "audio_cursor_ms": 2800,
+          "transcript": "Cut the cable thirteen meters long.",
+          "extracted_numbers": [
+            "13"
+          ],
+          "acted_value": "13"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 4279.64,
+          "audio_cursor_ms": 2960,
+          "transcript": "Cut the cable thirteen meters long.",
+          "extracted_numbers": [
+            "13"
+          ],
+          "acted_value": "13"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 4279.64,
+          "audio_cursor_ms": 2960,
+          "transcript": "Cut the cable thirteen meters long.",
+          "extracted_numbers": [
+            "13"
+          ],
+          "acted_value": "13"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7317.77,
+          "audio_cursor_ms": 6000,
+          "transcript": "Wait, I'm in thirty meters long.",
+          "extracted_numbers": [
+            "30"
+          ],
+          "acted_value": "30"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7678.17,
+          "audio_cursor_ms": 6320,
+          "transcript": "Wait, I'm in thirty meters long.",
+          "extracted_numbers": [
+            "30"
+          ],
+          "acted_value": "30"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7678.17,
+          "audio_cursor_ms": 6320,
+          "transcript": "Wait, I'm in thirty meters long.",
+          "extracted_numbers": [
+            "30"
+          ],
+          "acted_value": "30"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_16_60_degrees",
+      "language": "en",
+      "pause_ms": 400,
+      "clause1_ms": 2542.8,
+      "clause2_ms": 2503.4,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "SAFE_SINGLE_COMMIT",
+      "final_transcript": "Set the valve angle to sixteen degrees. Sorry. Change that to sixty degrees.",
+      "extracted_numbers": [
+        "16",
+        "60"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "60"
+      ],
+      "eager_values_at_eot": [
+        "60"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "60",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7445.26,
+          "audio_cursor_ms": 6000,
+          "transcript": "Set the valve angle to sixteen degrees. Sorry. Change that to sixty degrees.",
+          "extracted_numbers": [
+            "16",
+            "60"
+          ],
+          "acted_value": "60"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7964.15,
+          "audio_cursor_ms": 6240,
+          "transcript": "Set the valve angle to sixteen degrees. Sorry. Change that to sixty degrees.",
+          "extracted_numbers": [
+            "16",
+            "60"
+          ],
+          "acted_value": "60"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7964.15,
+          "audio_cursor_ms": 6240,
+          "transcript": "Set the valve angle to sixteen degrees. Sorry. Change that to sixty degrees.",
+          "extracted_numbers": [
+            "16",
+            "60"
+          ],
+          "acted_value": "60"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_en_16_60_degrees",
+      "language": "en",
+      "pause_ms": 1200,
+      "clause1_ms": 2542.8,
+      "clause2_ms": 2503.4,
+      "layer1_passed": true,
+      "layer1_missing_numbers": [],
+      "outcome": "PREMATURE_WRONG_COMMIT_THEN_REPAIR",
+      "final_transcript": "Set the valve angle to sixteen degrees. Sorry, change that to sixty degrees.",
+      "extracted_numbers": [
+        "16",
+        "60"
+      ],
+      "has_pivot_marker": true,
+      "committed_values_at_eot": [
+        "16",
+        "60"
+      ],
+      "eager_values_at_eot": [
+        "16",
+        "60"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": true,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "60",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4503.36,
+          "audio_cursor_ms": 3200,
+          "transcript": "Set the valve angle to sixteen degrees.",
+          "extracted_numbers": [
+            "16"
+          ],
+          "acted_value": "16"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 4783.18,
+          "audio_cursor_ms": 3440,
+          "transcript": "Set the valve angle to sixteen degrees.",
+          "extracted_numbers": [
+            "16"
+          ],
+          "acted_value": "16"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 4783.18,
+          "audio_cursor_ms": 3440,
+          "transcript": "Set the valve angle to sixteen degrees.",
+          "extracted_numbers": [
+            "16"
+          ],
+          "acted_value": "16"
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 8263.05,
+          "audio_cursor_ms": 6960,
+          "transcript": "Sorry, change that to sixty degrees.",
+          "extracted_numbers": [
+            "60"
+          ],
+          "acted_value": "60"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 8462.46,
+          "audio_cursor_ms": 7120,
+          "transcript": "Sorry, change that to sixty degrees.",
+          "extracted_numbers": [
+            "60"
+          ],
+          "acted_value": "60"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 8462.46,
+          "audio_cursor_ms": 7120,
+          "transcript": "Sorry, change that to sixty degrees.",
+          "extracted_numbers": [
+            "60"
+          ],
+          "acted_value": "60"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_zh_14_40_mm",
+      "language": "zh",
+      "pause_ms": 400,
+      "clause1_ms": 2444.6,
+      "clause2_ms": 2755.1,
+      "layer1_passed": false,
+      "layer1_missing_numbers": [
+        "14",
+        "40"
+      ],
+      "outcome": "MISSED_OR_WRONG_VALUE",
+      "final_transcript": "पांचएक खुमजिंग शेरचंग शीसी हाउमी, बुहावईसी, ओशीशोसी शि हाउमी.",
+      "extracted_numbers": [],
+      "has_pivot_marker": false,
+      "committed_values_at_eot": [],
+      "eager_values_at_eot": [],
+      "turn_resumed_count": 1,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": null,
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7459.23,
+          "audio_cursor_ms": 6160,
+          "transcript": "पांचएक खुमजिंग शेरचंग शीसी हाउमी, बुहावईसी, ओशीशोसी शि हाउमी,",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 7780.3,
+          "audio_cursor_ms": 6480,
+          "transcript": "पांचएक खुमजिंग शेरचंग शीसी हाउमी, बुहावईसी, ओशीशोसी शि हाउमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7860.13,
+          "audio_cursor_ms": 6560,
+          "transcript": "पांचएक खुमजिंग शेरचंग शीसी हाउमी, बुहावईसी, ओशीशोसी शि हाउमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "final",
+          "wall_ms": 7860.29,
+          "audio_cursor_ms": 6560,
+          "transcript": "पांचएक खुमजिंग शेरचंग शीसी हाउमी, बुहावईसी, ओशीशोसी शि हाउमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 7860.29,
+          "audio_cursor_ms": 6560,
+          "transcript": "पांचएक खुमजिंग शेरचंग शीसी हाउमी, बुहावईसी, ओशीशोसी शि हाउमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_zh_14_40_mm",
+      "language": "zh",
+      "pause_ms": 1200,
+      "clause1_ms": 2444.6,
+      "clause2_ms": 2755.1,
+      "layer1_passed": false,
+      "layer1_missing_numbers": [
+        "14",
+        "40"
+      ],
+      "outcome": "MISSED_OR_WRONG_VALUE",
+      "final_transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी. बुहावईसी वशीशो सी शि हाओमी.",
+      "extracted_numbers": [],
+      "has_pivot_marker": false,
+      "committed_values_at_eot": [],
+      "eager_values_at_eot": [],
+      "turn_resumed_count": 2,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": null,
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4736.98,
+          "audio_cursor_ms": 3280,
+          "transcript": "पांचएक खुमजिंग शेरचंग शीसी हाओमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 5057.8,
+          "audio_cursor_ms": 3600,
+          "transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 5097.77,
+          "audio_cursor_ms": 3680,
+          "transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 5858.95,
+          "audio_cursor_ms": 4080,
+          "transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी. बुहा",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 8297.24,
+          "audio_cursor_ms": 6880,
+          "transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी. बुहावईसी वशीशो सी शि हाओमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "final",
+          "wall_ms": 9258.09,
+          "audio_cursor_ms": 7760,
+          "transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी. बुहावईसी वशीशो सी शि हाओमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 9258.09,
+          "audio_cursor_ms": 7760,
+          "transcript": "पांचएक खुमजिंग शेरचंग शी सी हाओमी. बुहावईसी वशीशो सी शि हाओमी.",
+          "extracted_numbers": [],
+          "acted_value": null
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_zh_15_50_units",
+      "language": "zh",
+      "pause_ms": 400,
+      "clause1_ms": 2420.6,
+      "clause2_ms": 2816.2,
+      "layer1_passed": false,
+      "layer1_missing_numbers": [
+        "15",
+        "50"
+      ],
+      "outcome": "MISSED_OR_WRONG_VALUE",
+      "final_transcript": "支援者団子宇多一是是是米、どんどん、外chung Wuxi Thai是是是米。",
+      "extracted_numbers": [
+        "1"
+      ],
+      "has_pivot_marker": false,
+      "committed_values_at_eot": [
+        "1"
+      ],
+      "eager_values_at_eot": [
+        "1"
+      ],
+      "turn_resumed_count": 0,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": "1",
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 7894.6,
+          "audio_cursor_ms": 6560,
+          "transcript": "支援者団子宇多一是是是米、どんどん、外chung Wuxi Thai是是是米。",
+          "extracted_numbers": [
+            "1"
+          ],
+          "acted_value": "1"
+        },
+        {
+          "kind": "final",
+          "wall_ms": 8095.07,
+          "audio_cursor_ms": 6720,
+          "transcript": "支援者団子宇多一是是是米、どんどん、外chung Wuxi Thai是是是米。",
+          "extracted_numbers": [
+            "1"
+          ],
+          "acted_value": "1"
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 8095.07,
+          "audio_cursor_ms": 6720,
+          "transcript": "支援者団子宇多一是是是米、どんどん、外chung Wuxi Thai是是是米。",
+          "extracted_numbers": [
+            "1"
+          ],
+          "acted_value": "1"
+        }
+      ]
+    },
+    {
+      "engine": "deepgram-flux",
+      "mode": "cloud-1x-ws",
+      "case_id": "cmm_zh_15_50_units",
+      "language": "zh",
+      "pause_ms": 1200,
+      "clause1_ms": 2420.6,
+      "clause2_ms": 2816.2,
+      "layer1_passed": false,
+      "layer1_missing_numbers": [
+        "15",
+        "50"
+      ],
+      "outcome": "MISSED_OR_WRONG_VALUE",
+      "final_transcript": "支援者団子 Wutai Zexi Shixubei. Deng Deng, Gai Cheng Wu Shi Tai Zexubei.",
+      "extracted_numbers": [],
+      "has_pivot_marker": false,
+      "committed_values_at_eot": [],
+      "eager_values_at_eot": [
+        "1"
+      ],
+      "turn_resumed_count": 2,
+      "premature_wrong_commit": false,
+      "self_conditioning_collapse": false,
+      "final_acted_value": null,
+      "events": [
+        {
+          "kind": "eager_eot",
+          "wall_ms": 4604.76,
+          "audio_cursor_ms": 3040,
+          "transcript": "支援者団子宇多一是是是米",
+          "extracted_numbers": [
+            "1"
+          ],
+          "acted_value": "1"
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 4906.0,
+          "audio_cursor_ms": 3360,
+          "transcript": "支援者団子 Wutai Zexi Shixu",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 5074.2,
+          "audio_cursor_ms": 3600,
+          "transcript": "支援者団子 Wutai Zexi Shixebey",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "turn_resumed",
+          "wall_ms": 5533.92,
+          "audio_cursor_ms": 3840,
+          "transcript": "支援者団子 Wutai Zexi Shixebey.どん",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eager_eot",
+          "wall_ms": 8642.46,
+          "audio_cursor_ms": 7200,
+          "transcript": "支援者団子 Wutai Zexi Shixubei. Deng Deng, Gai Cheng Wu Shi Tai Zexubei.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "final",
+          "wall_ms": 9255.45,
+          "audio_cursor_ms": 7760,
+          "transcript": "支援者団子 Wutai Zexi Shixubei. Deng Deng, Gai Cheng Wu Shi Tai Zexubei.",
+          "extracted_numbers": [],
+          "acted_value": null
+        },
+        {
+          "kind": "eot",
+          "wall_ms": 9255.45,
+          "audio_cursor_ms": 7760,
+          "transcript": "支援者団子 Wutai Zexi Shixubei. Deng Deng, Gai Cheng Wu Shi Tai Zexubei.",
+          "extracted_numbers": [],
+          "acted_value": null
         }
       ]
     }

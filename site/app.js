@@ -26,6 +26,7 @@ const CMM_CASE_LABELS = {
 
 const CMM_ENGINE_LABELS = {
   "apple-speechanalyzer": "Apple SpeechAnalyzer",
+  "deepgram-flux": "Deepgram Flux (/v2)",
   "fish-realtime": "Fish Realtime v2",
   "gemini-live": "Gemini Live",
   "local-mlx-qwen3-0.6b": "Qwen3-ASR 0.6B (MLX)",
@@ -200,6 +201,12 @@ const SHORT_LABEL_MAP = {
   "gemini-live+phonetic-deck30": "Gemini Live +Ph",
   "fish-realtime": "Fish v2",
   "fish-realtime+phonetic-deck30": "Fish v2 +Ph",
+  "deepgram-nova-3": "Nova-3",
+  "deepgram-nova-3+native-hotwords": "Nova-3 +Keyterm",
+  "deepgram-nova-3+phonetic-deck30": "Nova-3 +Ph",
+  "deepgram-flux": "DG Flux (EN)",
+  "deepgram-flux+native-hotwords": "DG Flux +Keyterm",
+  "deepgram-flux+phonetic-deck30": "DG Flux +Ph",
 };
 
 function shortLabel(entry) {
@@ -1668,6 +1675,8 @@ function classifyCmmOutcome(outcome) {
       return { code: "EARLY", cls: "cmm-premature", pillCls: "pill-warn", label: "Premature Wrong Commit → Repair" };
     case "SELF_CONDITIONING_COLLAPSE":
       return { code: "CLPS", cls: "cmm-collapse", pillCls: "pill-fail", label: "Self-Conditioning Collapse" };
+    case "MISSED_OR_WRONG_VALUE":
+      return { code: "MISS", cls: "cmm-miss", pillCls: "pill-fail", label: "Missed / Unsupported Language" };
     default:
       return { code: "ERR", cls: "cmm-collapse", pillCls: "pill-fail", label: outcome || "Unknown" };
   }

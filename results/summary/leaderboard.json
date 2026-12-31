@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
-  "generated_at_utc": "2026-12-30T15:53:41Z",
-  "entry_count": 30,
+  "generated_at_utc": "2026-12-31T12:22:19Z",
+  "entry_count": 36,
   "vendor_pr_ready": [
     {
       "adapter_id": "vendor-deepgram",
@@ -4191,6 +4191,969 @@
           "peak_rss_mb": 0.0,
           "rtf": 0.1891,
           "rtfx": 5.29
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-31-deepgram-flux-bare",
+      "timestamp_utc": "2026-12-31T12:20:44Z",
+      "adapter_id": "deepgram-flux",
+      "model_version": "flux-general-en",
+      "mode": "cloud",
+      "transport": "direct-ws",
+      "license_tag": "proprietary",
+      "shipping_status": "proprietary-api",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "e962245",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "deepgram-global-ws"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttft_ms": {
+            "count": 10,
+            "min_ms": 450.93,
+            "p50_ms": 784.44,
+            "p95_ms": 1173.39,
+            "p99_ms": 1173.44,
+            "max_ms": 1173.45,
+            "mean_ms": 850.87
+          },
+          "ttfs_ms": {
+            "count": 10,
+            "min_ms": 5082.42,
+            "p50_ms": 8217.86,
+            "p95_ms": 13711.33,
+            "p99_ms": 15511.23,
+            "max_ms": 15961.2,
+            "mean_ms": 8824.77
+          },
+          "eot": {
+            "eager_eot_events": 9,
+            "turn_resumed_false_cutoffs": 0,
+            "false_cutoff_rate_pct": 0.0
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 10,
+          "languages": [
+            "en"
+          ],
+          "per_language_mer_pct": {
+            "en": 11.63
+          },
+          "mer_pct": 11.63,
+          "chrf_pp": 89.86,
+          "layer1_pass_rate_pct": 100.0,
+          "scope_note": "English-only Track 2/3 slice (flux-general-en); flux-general-multi does not currently support Mandarin."
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 7,
+          "target_total": 70,
+          "bare_recall_pct": 27.14,
+          "biased_recall_pct": 27.14,
+          "delta_recall_pct": 0.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "meets_hypothesis_gate": false
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 28.21,
+          "normalized_edit_churn": 0.45
+        },
+        "track5_hardware": {
+          "device": "Cloud WebSocket Deepgram /v2/listen (client: Apple M2 Pro)",
+          "audio_duration_sec": 106.28,
+          "peak_rss_mb": 0.0,
+          "rtf": 0.8303,
+          "rtfx": 1.2
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-31-deepgram-flux-native-hw",
+      "timestamp_utc": "2026-12-31T12:20:44Z",
+      "adapter_id": "deepgram-flux+native-hotwords",
+      "model_version": "flux-general-en+keyterm-30",
+      "mode": "cloud",
+      "transport": "direct-ws",
+      "license_tag": "proprietary",
+      "shipping_status": "proprietary-api",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "e962245",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "deepgram-global-ws"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttft_ms": {
+            "count": 10,
+            "min_ms": 450.93,
+            "p50_ms": 784.44,
+            "p95_ms": 1173.39,
+            "p99_ms": 1173.44,
+            "max_ms": 1173.45,
+            "mean_ms": 850.87
+          },
+          "ttfs_ms": {
+            "count": 7,
+            "min_ms": 6291.31,
+            "p50_ms": 12983.48,
+            "p95_ms": 13272.3,
+            "p99_ms": 13328.95,
+            "max_ms": 13343.11,
+            "mean_ms": 11758.04
+          },
+          "eot": {
+            "eager_eot_events": 9,
+            "turn_resumed_false_cutoffs": 0,
+            "false_cutoff_rate_pct": 0.0
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 10,
+          "languages": [
+            "en"
+          ],
+          "per_language_mer_pct": {
+            "en": 11.63
+          },
+          "mer_pct": 11.63,
+          "chrf_pp": 89.86,
+          "layer1_pass_rate_pct": 100.0,
+          "scope_note": "English-only Track 2/3 slice (flux-general-en); flux-general-multi does not currently support Mandarin."
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 7,
+          "target_total": 70,
+          "bare_hits": 19,
+          "biased_hits": 49,
+          "bare_recall_pct": 27.14,
+          "biased_recall_pct": 70.0,
+          "delta_recall_pct": 42.86,
+          "delta_latency_ms": 10.27,
+          "false_positives": 0,
+          "stacked_native_plus_phonetic_recall_pct": 80.0,
+          "stacked_false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 70.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 10.0,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 10.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 70.0,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 10.0,
+              "biased_recall_pct": 30.0,
+              "delta_recall_pct": 20.0,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 60.0,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 70.0,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 70.0,
+              "delta_recall_pct": 50.0,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 60.0,
+              "delta_recall_pct": 20.0,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 28.21,
+          "normalized_edit_churn": 0.45
+        },
+        "track5_hardware": {
+          "device": "Cloud WebSocket Deepgram /v2/listen (client: Apple M2 Pro)",
+          "audio_duration_sec": 106.28,
+          "peak_rss_mb": 0.0,
+          "rtf": 0.8303,
+          "rtfx": 1.2
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-31-deepgram-flux-phonetic",
+      "timestamp_utc": "2026-12-31T12:20:44Z",
+      "adapter_id": "deepgram-flux+phonetic-deck30",
+      "model_version": "flux-general-en+utterbench-phonetic-v0.1",
+      "mode": "hybrid",
+      "transport": "direct-ws",
+      "license_tag": "proprietary+Apache-2.0",
+      "shipping_status": "proprietary-api",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "e962245",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "deepgram-global-ws"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttft_ms": {
+            "count": 10,
+            "min_ms": 450.93,
+            "p50_ms": 784.44,
+            "p95_ms": 1173.39,
+            "p99_ms": 1173.44,
+            "max_ms": 1173.45,
+            "mean_ms": 850.87
+          },
+          "ttfs_ms": {
+            "count": 10,
+            "min_ms": 5088.81,
+            "p50_ms": 8224.25,
+            "p95_ms": 13717.72,
+            "p99_ms": 15517.62,
+            "max_ms": 15967.59,
+            "mean_ms": 8831.16
+          },
+          "eot": {
+            "eager_eot_events": 9,
+            "turn_resumed_false_cutoffs": 0,
+            "false_cutoff_rate_pct": 0.0
+          },
+          "added_rerank_ms": {
+            "count": 7,
+            "min_ms": 4.68,
+            "p50_ms": 6.39,
+            "p95_ms": 11.6,
+            "p99_ms": 13.12,
+            "max_ms": 13.49,
+            "mean_ms": 7.23
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 10,
+          "languages": [
+            "en"
+          ],
+          "per_language_mer_pct": {
+            "en": 11.63
+          },
+          "mer_pct": 11.63,
+          "chrf_pp": 89.86,
+          "layer1_pass_rate_pct": 100.0,
+          "scope_note": "English-only Track 2/3 slice (flux-general-en); flux-general-multi does not currently support Mandarin."
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 7,
+          "target_total": 70,
+          "bare_hits": 19,
+          "biased_hits": 48,
+          "bare_recall_pct": 27.14,
+          "biased_recall_pct": 68.57,
+          "delta_recall_pct": 41.43,
+          "delta_latency_ms": 11.6,
+          "false_positives": 0,
+          "stacked_native_plus_phonetic_recall_pct": 80.0,
+          "stacked_false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 70.0,
+              "native_recall_pct": 80.0,
+              "biased_recall_pct": 90.0,
+              "stacked_recall_pct": 100.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 7.1921,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 10.0,
+              "native_recall_pct": 80.0,
+              "biased_recall_pct": 70.0,
+              "stacked_recall_pct": 80.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 13.4933,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 10.0,
+              "native_recall_pct": 30.0,
+              "biased_recall_pct": 20.0,
+              "stacked_recall_pct": 30.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 4.6756,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 80.0,
+              "biased_recall_pct": 90.0,
+              "stacked_recall_pct": 100.0,
+              "delta_recall_pct": 70.0,
+              "rerank_ms": 6.5172,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 90.0,
+              "biased_recall_pct": 60.0,
+              "stacked_recall_pct": 90.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 6.3255,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 70.0,
+              "biased_recall_pct": 90.0,
+              "stacked_recall_pct": 90.0,
+              "delta_recall_pct": 70.0,
+              "rerank_ms": 6.3853,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 40.0,
+              "native_recall_pct": 60.0,
+              "biased_recall_pct": 60.0,
+              "stacked_recall_pct": 70.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 6.0166,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 28.21,
+          "normalized_edit_churn": 0.45
+        },
+        "track5_hardware": {
+          "device": "Cloud WebSocket Deepgram /v2/listen (client: Apple M2 Pro)",
+          "audio_duration_sec": 106.28,
+          "peak_rss_mb": 0.0,
+          "rtf": 0.8303,
+          "rtfx": 1.2
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-31-deepgram-nova-3-bare",
+      "timestamp_utc": "2026-12-31T12:21:26Z",
+      "adapter_id": "deepgram-nova-3",
+      "model_version": "nova-3",
+      "mode": "cloud",
+      "transport": "direct-ws",
+      "license_tag": "proprietary",
+      "shipping_status": "proprietary-api",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "e962245",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "deepgram-global-ws"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttft_ms": {
+            "count": 25,
+            "min_ms": 644.17,
+            "p50_ms": 1340.53,
+            "p95_ms": 2802.91,
+            "p99_ms": 4225.02,
+            "max_ms": 4630.37,
+            "mean_ms": 1373.75
+          },
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 4671.18,
+            "p50_ms": 9463.26,
+            "p95_ms": 15205.6,
+            "p99_ms": 17493.24,
+            "max_ms": 18104.82,
+            "mean_ms": 9896.89
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 20.41,
+            "ja": 4.73,
+            "zh": 9.73
+          },
+          "mer_pct": 13.0,
+          "chrf_pp": 78.93,
+          "layer1_pass_rate_pct": 96.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_recall_pct": 31.0,
+          "biased_recall_pct": 31.0,
+          "delta_recall_pct": 0.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "meets_hypothesis_gate": false
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 30.0,
+          "normalized_edit_churn": 0.1
+        },
+        "track5_hardware": {
+          "device": "Cloud WebSocket Deepgram /v1/listen (client: Apple M2 Pro)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 0.0,
+          "rtf": 0.7949,
+          "rtfx": 1.26
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-31-deepgram-nova-3-native-hw",
+      "timestamp_utc": "2026-12-31T12:21:26Z",
+      "adapter_id": "deepgram-nova-3+native-hotwords",
+      "model_version": "nova-3+keyterm-30",
+      "mode": "cloud",
+      "transport": "direct-ws",
+      "license_tag": "proprietary",
+      "shipping_status": "proprietary-api",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "e962245",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "deepgram-global-ws"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttft_ms": {
+            "count": 25,
+            "min_ms": 644.17,
+            "p50_ms": 1340.53,
+            "p95_ms": 2802.91,
+            "p99_ms": 4225.02,
+            "max_ms": 4630.37,
+            "mean_ms": 1373.75
+          },
+          "ttfs_ms": {
+            "count": 10,
+            "min_ms": 5763.81,
+            "p50_ms": 12618.35,
+            "p95_ms": 17500.43,
+            "p99_ms": 17531.63,
+            "max_ms": 17539.43,
+            "mean_ms": 13109.24
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 20.41,
+            "ja": 4.73,
+            "zh": 9.73
+          },
+          "mer_pct": 13.0,
+          "chrf_pp": 78.93,
+          "layer1_pass_rate_pct": 96.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_hits": 31,
+          "biased_hits": 61,
+          "bare_recall_pct": 31.0,
+          "biased_recall_pct": 61.0,
+          "delta_recall_pct": 30.0,
+          "delta_latency_ms": 0.0,
+          "false_positives": 0,
+          "stacked_native_plus_phonetic_recall_pct": 70.0,
+          "stacked_false_positives": 0,
+          "meets_hypothesis_gate": true,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 20.0,
+              "delta_recall_pct": 0.0,
+              "false_positives": 0
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 90.0,
+              "biased_recall_pct": 100.0,
+              "delta_recall_pct": 10.0,
+              "false_positives": 0
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 10.0,
+              "delta_recall_pct": -10.0,
+              "false_positives": 0
+            },
+            {
+              "id": "ai_serving_zh_en_04",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 10.0,
+              "biased_recall_pct": 30.0,
+              "delta_recall_pct": 20.0,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 50.0,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 30.0,
+              "delta_recall_pct": 10.0,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 20.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 60.0,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 60.0,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 30.0,
+              "biased_recall_pct": 80.0,
+              "delta_recall_pct": 50.0,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 40.0,
+              "biased_recall_pct": 90.0,
+              "delta_recall_pct": 50.0,
+              "false_positives": 0
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 30.0,
+          "normalized_edit_churn": 0.1
+        },
+        "track5_hardware": {
+          "device": "Cloud WebSocket Deepgram /v1/listen (client: Apple M2 Pro)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 0.0,
+          "rtf": 0.7949,
+          "rtfx": 1.26
+        },
+        "gsr_non_speech": {
+          "clips": 3,
+          "hallucinated_clips": 0,
+          "htr_pct": 0.0,
+          "passed": true,
+          "probe_outputs": {
+            "pink_noise_3s.wav": "",
+            "room_tone_clicks_3s.wav": "",
+            "silence_3s.wav": ""
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "0.1.0",
+      "run_id": "2026-12-31-deepgram-nova-3-phonetic",
+      "timestamp_utc": "2026-12-31T12:21:26Z",
+      "adapter_id": "deepgram-nova-3+phonetic-deck30",
+      "model_version": "nova-3+utterbench-phonetic-v0.1",
+      "mode": "hybrid",
+      "transport": "direct-ws",
+      "license_tag": "proprietary+Apache-2.0",
+      "shipping_status": "proprietary-api",
+      "provenance": "self-measured",
+      "pass_k": 1,
+      "git_sha": "e962245",
+      "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+      "hardware_profile": {
+        "os": "Darwin 27.0.0",
+        "arch": "arm64",
+        "chip": "arm",
+        "network_region": "deepgram-global-ws"
+      },
+      "tracks": {
+        "track1_latency": {
+          "ttft_ms": {
+            "count": 25,
+            "min_ms": 644.17,
+            "p50_ms": 1340.53,
+            "p95_ms": 2802.91,
+            "p99_ms": 4225.02,
+            "max_ms": 4630.37,
+            "mean_ms": 1373.75
+          },
+          "ttfs_ms": {
+            "count": 25,
+            "min_ms": 4677.61,
+            "p50_ms": 9469.69,
+            "p95_ms": 15212.03,
+            "p99_ms": 17499.67,
+            "max_ms": 18111.25,
+            "mean_ms": 9903.32
+          },
+          "added_rerank_ms": {
+            "count": 10,
+            "min_ms": 0.52,
+            "p50_ms": 6.43,
+            "p95_ms": 11.09,
+            "p99_ms": 12.83,
+            "max_ms": 13.26,
+            "mean_ms": 5.51
+          }
+        },
+        "track2_accuracy": {
+          "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+          "clips": 25,
+          "languages": [
+            "en",
+            "ja",
+            "zh"
+          ],
+          "per_language_mer_pct": {
+            "en": 20.41,
+            "ja": 4.73,
+            "zh": 9.73
+          },
+          "mer_pct": 13.0,
+          "chrf_pp": 78.93,
+          "layer1_pass_rate_pct": 96.0
+        },
+        "track3_hotwords": {
+          "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+          "clips": 10,
+          "target_total": 100,
+          "bare_hits": 31,
+          "biased_hits": 60,
+          "bare_recall_pct": 31.0,
+          "biased_recall_pct": 60.0,
+          "delta_recall_pct": 29.0,
+          "delta_latency_ms": 11.09,
+          "false_positives": 1,
+          "stacked_native_plus_phonetic_recall_pct": 70.0,
+          "stacked_false_positives": 0,
+          "meets_hypothesis_gate": false,
+          "cases": [
+            {
+              "id": "tech_zh_en_01",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 20.0,
+              "biased_recall_pct": 40.0,
+              "stacked_recall_pct": 50.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 0.7405,
+              "false_positives": 0
+            },
+            {
+              "id": "biotech_accent_02",
+              "language": "en",
+              "voice": "Rishi (en_IN)",
+              "bare_recall_pct": 90.0,
+              "native_recall_pct": 100.0,
+              "biased_recall_pct": 100.0,
+              "stacked_recall_pct": 100.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 8.4259,
+              "false_positives": 0
+            },
+            {
+              "id": "systems_review_03",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 10.0,
+              "biased_recall_pct": 40.0,
+              "stacked_recall_pct": 30.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 0.6372,
+              "false_positives": 0
+            },
+            {
+              "id": "ai_serving_zh_en_04",
+              "language": "zh-en",
+              "voice": "Tingting (zh_CN)",
+              "bare_recall_pct": 10.0,
+              "native_recall_pct": 30.0,
+              "biased_recall_pct": 30.0,
+              "stacked_recall_pct": 40.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 0.5164,
+              "false_positives": 0
+            },
+            {
+              "id": "fintech_trading_05",
+              "language": "en",
+              "voice": "Daniel (en_GB)",
+              "bare_recall_pct": 30.0,
+              "native_recall_pct": 80.0,
+              "biased_recall_pct": 70.0,
+              "stacked_recall_pct": 80.0,
+              "delta_recall_pct": 40.0,
+              "rerank_ms": 13.264,
+              "false_positives": 0
+            },
+            {
+              "id": "cloud_security_06",
+              "language": "en",
+              "voice": "Aman (en_IN)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 30.0,
+              "biased_recall_pct": 30.0,
+              "stacked_recall_pct": 30.0,
+              "delta_recall_pct": 10.0,
+              "rerank_ms": 4.5222,
+              "false_positives": 0
+            },
+            {
+              "id": "semiconductor_eda_07",
+              "language": "en",
+              "voice": "Moira (en_IE)",
+              "bare_recall_pct": 20.0,
+              "native_recall_pct": 80.0,
+              "biased_recall_pct": 80.0,
+              "stacked_recall_pct": 100.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 7.1273,
+              "false_positives": 0
+            },
+            {
+              "id": "robotics_ros2_08",
+              "language": "en",
+              "voice": "Karen (en_AU)",
+              "bare_recall_pct": 30.0,
+              "native_recall_pct": 90.0,
+              "biased_recall_pct": 60.0,
+              "stacked_recall_pct": 90.0,
+              "delta_recall_pct": 30.0,
+              "rerank_ms": 6.3312,
+              "false_positives": 0
+            },
+            {
+              "id": "k8s_observability_09",
+              "language": "en",
+              "voice": "Tessa (en_ZA)",
+              "bare_recall_pct": 30.0,
+              "native_recall_pct": 80.0,
+              "biased_recall_pct": 90.0,
+              "stacked_recall_pct": 90.0,
+              "delta_recall_pct": 60.0,
+              "rerank_ms": 6.5348,
+              "false_positives": 0
+            },
+            {
+              "id": "healthcare_fhir_10",
+              "language": "en",
+              "voice": "Samantha (en_US)",
+              "bare_recall_pct": 40.0,
+              "native_recall_pct": 90.0,
+              "biased_recall_pct": 60.0,
+              "stacked_recall_pct": 90.0,
+              "delta_recall_pct": 20.0,
+              "rerank_ms": 6.966,
+              "false_positives": 1
+            }
+          ]
+        },
+        "track4_flicker": {
+          "flicker_rate_pct": 30.0,
+          "normalized_edit_churn": 0.1
+        },
+        "track5_hardware": {
+          "device": "Cloud WebSocket Deepgram /v1/listen (client: Apple M2 Pro)",
+          "audio_duration_sec": 311.26,
+          "peak_rss_mb": 0.0,
+          "rtf": 0.7949,
+          "rtfx": 1.26
         },
         "gsr_non_speech": {
           "clips": 3,

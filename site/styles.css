@@ -1380,6 +1380,12 @@ table.cmm-table tbody tr:last-child td {
   color: #881414;
 }
 
+.cmm-miss {
+  background: #f3eff5;
+  border-color: #c5b4cf;
+  color: #5b2166;
+}
+
 .cmm-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2021,6 +2027,12 @@ html[data-theme="glass"] .cmm-collapse {
   background: rgba(127, 29, 29, 0.84);
   border-color: rgba(252, 165, 165, 0.65);
   color: #fee2e2;
+}
+
+html[data-theme="glass"] .cmm-miss {
+  background: rgba(88, 28, 135, 0.72);
+  border-color: rgba(216, 180, 254, 0.55);
+  color: #f3e8ff;
 }
 
 html[data-theme="glass"] .swatch-safe { background: rgba(6, 78, 59, 0.85); border-color: #6ee7b7; }

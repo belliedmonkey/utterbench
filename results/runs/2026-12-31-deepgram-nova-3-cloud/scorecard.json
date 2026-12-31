@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "2026-12-31-deepgram-nova-3-bare",
+  "timestamp_utc": "2026-12-31T12:21:26Z",
+  "adapter_id": "deepgram-nova-3",
+  "model_version": "nova-3",
+  "mode": "cloud",
+  "transport": "direct-ws",
+  "license_tag": "proprietary",
+  "shipping_status": "proprietary-api",
+  "provenance": "self-measured",
+  "pass_k": 1,
+  "git_sha": "e962245",
+  "manifest_sha256": "4f1bd195c00add4f91ce644b6078a7b20a68d5f9bb7fc1287155385567401179",
+  "hardware_profile": {
+    "os": "Darwin 27.0.0",
+    "arch": "arm64",
+    "chip": "arm",
+    "network_region": "deepgram-global-ws"
+  },
+  "tracks": {
+    "track1_latency": {
+      "ttft_ms": {
+        "count": 25,
+        "min_ms": 644.17,
+        "p50_ms": 1340.53,
+        "p95_ms": 2802.91,
+        "p99_ms": 4225.02,
+        "max_ms": 4630.37,
+        "mean_ms": 1373.75
+      },
+      "ttfs_ms": {
+        "count": 25,
+        "min_ms": 4671.18,
+        "p50_ms": 9463.26,
+        "p95_ms": 15205.6,
+        "p99_ms": 17493.24,
+        "max_ms": 18104.82,
+        "mean_ms": 9896.89
+      }
+    },
+    "track2_accuracy": {
+      "corpus": "google/fleurs (CC-BY-4.0 human speech)",
+      "clips": 25,
+      "languages": [
+        "en",
+        "ja",
+        "zh"
+      ],
+      "per_language_mer_pct": {
+        "en": 20.41,
+        "ja": 4.73,
+        "zh": 9.73
+      },
+      "mer_pct": 13.0,
+      "chrf_pp": 78.93,
+      "layer1_pass_rate_pct": 96.0
+    },
+    "track3_hotwords": {
+      "audio_source": "macos-say-multi-accent-16khz (Deck-30 v1)",
+      "clips": 10,
+      "target_total": 100,
+      "bare_recall_pct": 31.0,
+      "biased_recall_pct": 31.0,
+      "delta_recall_pct": 0.0,
+      "delta_latency_ms": 0.0,
+      "false_positives": 0,
+      "meets_hypothesis_gate": false
+    },
+    "track4_flicker": {
+      "flicker_rate_pct": 30.0,
+      "normalized_edit_churn": 0.1
+    },
+    "track5_hardware": {
+      "device": "Cloud WebSocket Deepgram /v1/listen (client: Apple M2 Pro)",
+      "audio_duration_sec": 311.26,
+      "peak_rss_mb": 0.0,
+      "rtf": 0.7949,
+      "rtfx": 1.26
+    },
+    "gsr_non_speech": {
+      "clips": 3,
+      "hallucinated_clips": 0,
+      "htr_pct": 0.0,
+      "passed": true,
+      "probe_outputs": {
+        "pink_noise_3s.wav": "",
+        "room_tone_clicks_3s.wav": "",
+        "silence_3s.wav": ""
+      }
+    }
+  }
+}
