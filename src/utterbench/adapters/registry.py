@@ -21,6 +21,8 @@ from utterbench.adapters.qwen_realtime import QwenRealtimeAdapter
 from utterbench.adapters.vendor_stubs import (
     AssemblyAIVendorStub,
     DeepgramVendorStub,
+    GeminiTranslateLiveVendorStub,
+    OpenAIRealtimeVendorStub,
     SonioxVendorStub,
 )
 
@@ -39,6 +41,8 @@ BUILTIN_ADAPTERS: dict[str, type[StreamingAdapter]] = {
     "vendor-deepgram": DeepgramVendorStub,
     "vendor-soniox": SonioxVendorStub,
     "vendor-assemblyai": AssemblyAIVendorStub,
+    "vendor-gemini-translate-live": GeminiTranslateLiveVendorStub,
+    "vendor-openai-realtime": OpenAIRealtimeVendorStub,
 }
 
 

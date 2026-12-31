@@ -8,8 +8,20 @@
   "properties": {
     "kind": {
       "type": "string",
-      "enum": ["partial", "final", "eot", "eager_eot", "turn_resumed", "translation", "meta"]
+      "enum": [
+        "partial",
+        "final",
+        "eot",
+        "eager_eot",
+        "turn_resumed",
+        "translation",
+        "meta",
+        "session_paused",
+        "session_resumed",
+        "session_ended"
+      ]
     },
+    "sequence_number": { "type": ["integer", "null"], "minimum": 0 },
     "utterance_id": { "type": "string" },
     "text": { "type": "string" },
     "recv_monotonic_ns": { "type": "integer", "minimum": 0 },

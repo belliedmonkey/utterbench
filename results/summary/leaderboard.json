@@ -1,7 +1,8 @@
 {
   "schema_version": "0.1.0",
-  "generated_at_utc": "2026-12-31T12:22:19Z",
+  "generated_at_utc": "2026-12-31T14:11:31Z",
   "entry_count": 36,
+  "quarantined_count": 0,
   "vendor_pr_ready": [
     {
       "adapter_id": "vendor-deepgram",
@@ -14,6 +15,14 @@
     {
       "adapter_id": "vendor-assemblyai",
       "name": "AssemblyAI Streaming"
+    },
+    {
+      "adapter_id": "vendor-gemini-translate-live",
+      "name": "Gemini 3.5 Live Translate / 3.8 Live (S2S Radar)"
+    },
+    {
+      "adapter_id": "vendor-openai-realtime",
+      "name": "OpenAI GPT-Realtime-2.1 / GPT-Live-1.2 (S2S Radar)"
     }
   ],
   "entries": [
@@ -5168,5 +5177,6 @@
         }
       }
     }
-  ]
+  ],
+  "findings_quarantine": []
 }

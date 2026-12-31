@@ -23,8 +23,10 @@ from utterbench.metrics.hardware import capture_process_memory_mb, compute_rtf
 from utterbench.metrics.hotwords import HotwordMetrics, compare_hotword_ab, compute_hotword_metrics
 from utterbench.metrics.latency import summarize_latencies
 from utterbench.report.scorecard import (
+    DISQUALIFYING_FINDING_CODES,
     SCHEMA_VERSION,
     build_scorecard,
+    normalize_model_id,
     sha256_file,
     write_scorecard_bundle,
 )
@@ -195,6 +197,42 @@ def validate_scorecard(scorecard: Mapping[str, Any]) -> None:
 
     if not isinstance(scorecard["tracks"], Mapping):
         raise ValueError("Scorecard `tracks` must be an object.")
+
+    srv_status = scorecard.get("served_model_status")
+    srv_model = scorecard.get("served_model")
+    req_model = scorecard.get("model_version")
+    findings = scorecard.get("findings")
+    if srv_status is not None and srv_status not in {"confirmed", "unconfirmed", "mismatch"}:
+        raise ValueError(f"Invalid served_model_status `{srv_status}`.")
+    if srv_status == "confirmed":
+        if not isinstance(srv_model, str) or not srv_model.strip():
+            raise ValueError("served_model_status='confirmed' requires non-empty served_model.")
+        if (
+            isinstance(req_model, str)
+            and req_model.strip()
+            and normalize_model_id(srv_model) != normalize_model_id(req_model)
+        ):
+            raise ValueError(
+                f"served_model_status='confirmed' conflicts with requested `{req_model}` vs served `{srv_model}`."
+            )
+    if srv_status == "mismatch":
+        has_mismatch = isinstance(findings, Sequence) and any(
+            isinstance(f, Mapping)
+            and f.get("code") == "served_model_mismatch"
+            and f.get("disqualifying") is True
+            for f in findings
+        )
+        if not has_mismatch:
+            raise ValueError(
+                "served_model_status='mismatch' requires a disqualifying served_model_mismatch finding."
+            )
+    if isinstance(findings, Sequence) and not isinstance(findings, (str, bytes)):
+        for fobj in findings:
+            if not isinstance(fobj, Mapping):
+                raise ValueError("Each finding entry must be an object.")
+            code = fobj.get("code")
+            if code in DISQUALIFYING_FINDING_CODES and fobj.get("disqualifying") is not True:
+                raise ValueError(f"Finding `{code}` must mark disqualifying=True.")
 
 
 def _safe_dirname(name: str) -> str:

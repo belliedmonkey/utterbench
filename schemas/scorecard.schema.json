@@ -31,6 +31,37 @@
     "pass_k": { "type": "integer", "minimum": 1 },
     "git_sha": { "type": "string" },
     "manifest_sha256": { "type": "string" },
+    "served_model": { "type": ["string", "null"] },
+    "served_model_status": {
+      "type": "string",
+      "enum": ["confirmed", "unconfirmed", "mismatch"]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "disqualifying", "detail"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "served_model_mismatch",
+              "unreported_served_model",
+              "unexpected_network_egress",
+              "workspace_escape",
+              "config_tampering",
+              "sequence_gap_or_duplicate",
+              "fabricated_usage",
+              "protocol_resilience_failure"
+            ]
+          },
+          "disqualifying": { "type": "boolean" },
+          "detail": { "type": "string", "minLength": 1 },
+          "case_id": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
     "hardware_profile": {
       "type": "object",
       "required": ["os", "arch"],

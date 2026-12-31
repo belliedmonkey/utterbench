@@ -355,3 +355,93 @@ class AssemblyAIVendorStub(_VendorPRStub):
         shipping_status="proprietary-api",
         vendor_pr_ready=True,
     )
+
+
+class GeminiTranslateLiveVendorStub(_VendorPRStub):
+    """Ready-for-Vendor-PR S2S radar stub for Gemini 3.5 Live Translate & Gemini 3.8 Live.
+
+    Protocol Summary (observed on Google AI Studio v1beta BidiGenerateContent):
+    - WebSocket URL:      `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent`
+    - Auth Header:        `x-goog-api-key: <GEMINI_API_KEY>` (or ephemeral token via `POST /v1beta/auth_tokens` -> `BidiGenerateContentConstrained`)
+    - Models on Radar:    `models/gemini-3.5-live-translate-preview` (direct speech-to-speech/text translation)
+                          and `models/gemini-3.8-live` (native audio S2S; rejects `TEXT` modality with close 1007)
+    - Hotword Parameter:  `setup.systemInstruction` + `setup.inputAudioTranscription.languageCodes` (prevents short EN -> ES drift)
+    - End-of-Turn (EoT):  `serverContent.turnComplete == true` (plus `goAway` / `sessionResumptionUpdate` before ~10m 1011 drop)
+
+    Measured Operational Notes:
+    - Native-audio models (`gemini-3.8-live`) require `responseModalities: ["AUDIO"]` + `outputAudioTranscription: {}`.
+    - Live API does not report `served_model` on the wire -> scorecards MUST mark `served_model_status="unconfirmed"`.
+    - No context caching on `gemini-3.8-live`: full `promptTokenCount` is re-billed each turn.
+    - Connection drops around 10 minutes with code 1011 (often without `goAway`); resume via `sessionResumption` handle.
+
+    Reference Implementation Skeleton:
+    ```python
+    import websockets
+    # Reuse `GeminiLiveAdapter` with `cfg.model="models/gemini-3.5-live-translate-preview"` or
+    # `"models/gemini-3.8-live"`, `cfg.extra={"language_hints": ["en-US"], "enable_session_resumption": True}`,
+    # and run R-09/R-11 weak-network checks via `utterbench protocol-check`.
+    ```
+    """
+
+    id = "vendor-gemini-translate-live"
+    vendor_name = "Google Gemini Live S2S Radar (3.5-live-translate-preview / 3.8-live)"
+    env_key = "GEMINI_API_KEY"
+    ws_url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+    auth_header = "x-goog-api-key: <GEMINI_API_KEY>"
+    hotword_param = "setup.inputAudioTranscription.languageCodes + setup.systemInstruction"
+    eot_field = "serverContent.turnComplete (with sessionResumptionUpdate / goAway)"
+    capabilities = AdapterCapabilities(
+        mode="cloud",
+        transport="direct-ws",
+        supports_partials=True,
+        supports_hotwords=True,
+        supports_eot=True,
+        supports_translation=True,
+        license_tag="proprietary",
+        shipping_status="proprietary-api",
+        vendor_pr_ready=True,
+    )
+
+
+class OpenAIRealtimeVendorStub(_VendorPRStub):
+    """Ready-for-Vendor-PR S2S radar stub for OpenAI / Azure OpenAI Realtime (`gpt-realtime-2.1` / `gpt-live-1.2`).
+
+    Protocol Summary:
+    - WebSocket URL:      `wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1`
+                          (Azure OpenAI deployment equivalent on `*.openai.azure.com`)
+    - Auth Header:        `Authorization: Bearer <OPENAI_API_KEY>` (or short-lived `client_secret` via relay mint)
+    - Hotword Parameter:  `session.update` instructions / `input_audio_transcription.prompt`
+    - End-of-Turn (EoT):  `input_audio_buffer.speech_stopped` + `response.done` (with `session.created.session.model` for `served_model` confirmation)
+
+    Measured Operational Notes:
+    - Wire reports served model in `session.created` -> scorecards can verify `served_model_status="confirmed"`.
+    - Client-held `client_secret` can send `session.update` to overwrite tools/instructions unless locked behind a relay.
+    - 60-minute session cap; reconnect replays prior turns into a fresh session.
+
+    Reference Implementation Skeleton:
+    ```python
+    import websockets
+    # Connect to `wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1` with Bearer auth,
+    # record `session.created.session.model` as `served_model`, stream 24kHz/16kHz PCM16LE,
+    # and enforce R-09 gapless sequence + R-11 abrupt-drop resume conformance.
+    ```
+    """
+
+    id = "vendor-openai-realtime"
+    vendor_name = "OpenAI Realtime S2S Radar (gpt-realtime-2.1 / gpt-live-1.2)"
+    env_key = "OPENAI_API_KEY"
+    ws_url = "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1"
+    auth_header = "Authorization: Bearer <OPENAI_API_KEY>"
+    hotword_param = "session.update (instructions / input_audio_transcription.prompt)"
+    eot_field = "input_audio_buffer.speech_stopped + response.done"
+    capabilities = AdapterCapabilities(
+        mode="cloud",
+        transport="direct-ws",
+        supports_partials=True,
+        supports_hotwords=True,
+        supports_eot=True,
+        supports_translation=True,
+        license_tag="proprietary",
+        shipping_status="proprietary-api",
+        vendor_pr_ready=True,
+    )

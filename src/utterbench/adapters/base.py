@@ -59,6 +59,9 @@ class TranscriptEvent:
         "turn_resumed",
         "translation",
         "meta",
+        "session_paused",
+        "session_resumed",
+        "session_ended",
     ]
     text: str
     recv_monotonic_ns: int
@@ -67,6 +70,7 @@ class TranscriptEvent:
     confidence: float | None = None
     language: str | None = None
     hotword_matches: tuple[str, ...] = ()
+    sequence_number: int | None = None
 
 
 @dataclass(frozen=True)

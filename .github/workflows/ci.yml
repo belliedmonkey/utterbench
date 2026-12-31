@@ -19,6 +19,8 @@ jobs:
         run: PYTHONPATH=src python3 -m utterbench verify-manifests --repo-root .
       - name: Validate mock-streaming adapter contract
         run: PYTHONPATH=src python3 -m utterbench validate --adapter mock-streaming
+      - name: Run R-09/R-11 weak-network protocol resilience check
+        run: PYTHONPATH=src python3 -m utterbench protocol-check --adapter mock-streaming
       - name: Run Deck-30 10-case A/B hypothesis check
         run: |
           PYTHONPATH=src python3 -m utterbench deck30-ab \

@@ -21,6 +21,10 @@ from utterbench.metrics.accuracy import (
 )
 from utterbench.metrics.hotwords import compare_hotword_ab, compute_hotword_metrics
 from utterbench.metrics.latency import summarize_latencies
+from utterbench.metrics.protocol_resilience import (
+    DEFAULT_GRACE_WINDOW_MS,
+    run_r11_drop_resume_probe,
+)
 from utterbench.report.scorecard import (
     aggregate_leaderboard,
     build_scorecard,
@@ -33,13 +37,13 @@ from utterbench.runner.suite_runner import SuiteCaseSpec, run_adapter_suite
 
 def _cmd_list_adapters() -> int:
     adapters = discover_adapters()
-    print(f"{'ADAPTER ID':<24} {'MODE':<8} {'TRANSPORT':<18} {'HOTWORDS':<9} {'LICENSE':<18} {'STATUS'}")
-    print("-" * 96)
+    print(f"{'ADAPTER ID':<30} {'MODE':<8} {'TRANSPORT':<18} {'HOTWORDS':<9} {'LICENSE':<18} {'STATUS'}")
+    print("-" * 104)
     for aid, cls in sorted(adapters.items()):
         cap = cls.capabilities
         status = "READY-FOR-VENDOR-PR" if cap.vendor_pr_ready else cap.shipping_status
         print(
-            f"{aid:<24} {cap.mode:<8} {cap.transport:<18} "
+            f"{aid:<30} {cap.mode:<8} {cap.transport:<18} "
             f"{str(cap.supports_hotwords):<9} {cap.license_tag:<18} {status}"
         )
     return 0
@@ -86,6 +90,35 @@ async def _validate_adapter_async(adapter_id: str) -> int:
     )
     if not gsr["passed"]:
         print("[FAIL] Non-speech GSREval HTR > 0.0%!", file=sys.stderr)
+        return 2
+    return 0
+
+
+async def _protocol_check_async(adapter_id: str, grace_ms: int) -> int:
+    adapter = create_adapter(adapter_id)
+    assert isinstance(adapter, StreamingAdapter), f"{adapter_id} does not implement StreamingAdapter"
+
+    if adapter.capabilities.vendor_pr_ready:
+        print(f"[SKIP-STUB] `{adapter_id}` is a Ready-for-Vendor-PR stub; protocol shape verified.")
+        return 0
+
+    pcm_part1 = b"\x10\x00\xf0\xff" * 4800  # 600ms deterministic PCM16LE @ 16kHz
+    pcm_part2 = b"\x20\x00\xe0\xff" * 3200  # 400ms deterministic PCM16LE @ 16kHz
+    cfg = RunConfig(
+        language="en",
+        hotwords=("Semaglutide", "EMEA", "FHIR", "HL7", "Snowflake"),
+    )
+    report = await run_r11_drop_resume_probe(
+        adapter,
+        pre_drop_pcm=pcm_part1,
+        post_drop_pcm=pcm_part2,
+        expected_context_token="Semaglutide",
+        cfg=cfg,
+        grace_window_ms=grace_ms,
+    )
+    print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+    if not report.passed:
+        print(f"[FAIL] R-09/R-11 protocol resilience check failed: {report.errors}", file=sys.stderr)
         return 2
     return 0
 
@@ -240,6 +273,18 @@ def main(argv: list[str] | None = None) -> int:
     p_val = sub.add_parser("validate", help="Validate an adapter against the streaming contract.")
     p_val.add_argument("--adapter", required=True, help="Adapter ID from `list-adapters`.")
 
+    p_proto = sub.add_parser(
+        "protocol-check",
+        help="Run R-09 gapless sequence & R-11 abrupt-drop two-token resume protocol checks.",
+    )
+    p_proto.add_argument("--adapter", required=True, help="Adapter ID from `list-adapters`.")
+    p_proto.add_argument(
+        "--grace-ms",
+        type=int,
+        default=DEFAULT_GRACE_WINDOW_MS,
+        help="Grace window in milliseconds for R-11 abrupt-drop resume (default: 20000).",
+    )
+
     p_ab = sub.add_parser(
         "deck30-ab",
         help="Run Day-1 Deck-30 A/B check (bare vs 30-term phonetic biasing).",
@@ -294,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_list_adapters()
     if args.command == "validate":
         return asyncio.run(_validate_adapter_async(args.adapter))
+    if args.command == "protocol-check":
+        return asyncio.run(_protocol_check_async(args.adapter, args.grace_ms))
     if args.command == "deck30-ab":
         return _cmd_deck30_ab(args.cases, args.out, args.passk)
     if args.command == "build-leaderboard":

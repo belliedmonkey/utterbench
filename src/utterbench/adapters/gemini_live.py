@@ -23,6 +23,13 @@ class GeminiLiveAdapter:
     Defaults to `models/gemini-3.5-transcribe-live` (verified live on v1beta),
     emitting real-time `partial` events from `interimInputTranscription`, `final`
     events from `inputTranscription`, and `eot` on turn completion.
+
+    Also supports native-audio S2S models (`models/gemini-3.8-live`,
+    `models/gemini-3.5-live-translate-preview`) by switching to
+    `responseModalities: ["AUDIO"]` + `outputAudioTranscription: {}` when required,
+    passing optional `inputAudioTranscription.languageCodes` hints to prevent
+    short-utterance language drift, and emitting `meta` events on `goAway` /
+    `sessionResumptionUpdate` frames.
     """
 
     id = "gemini-live"
@@ -40,6 +47,16 @@ class GeminiLiveAdapter:
     def __init__(self, model: str = "models/gemini-3.5-transcribe-live") -> None:
         self._default_model = model
         self._api_key: str | None = None
+
+    @staticmethod
+    def _requires_audio_modality(model: str, cfg: RunConfig) -> bool:
+        explicit = str(cfg.extra.get("response_modality") or "").upper()
+        if explicit == "AUDIO":
+            return True
+        if explicit == "TEXT":
+            return False
+        lower = model.lower()
+        return any(tag in lower for tag in ("3.8-live", "native-audio", "live-translate"))
 
     async def warmup(self, cfg: RunConfig) -> None:
         self._api_key = os.environ.get("GEMINI_API_KEY")
@@ -64,11 +81,26 @@ class GeminiLiveAdapter:
             f"?key={self._api_key}"
         )
 
+        audio_only = self._requires_audio_modality(model, cfg)
+        in_tx_cfg: dict[str, object] = {}
+        raw_hints = cfg.extra.get("language_hints")
+        if isinstance(raw_hints, (list, tuple)):
+            clean_hints = [str(code).strip() for code in raw_hints if str(code).strip()][:32]
+            if clean_hints:
+                in_tx_cfg["languageCodes"] = clean_hints
+
         setup_body: dict[str, object] = {
             "model": model,
-            "generationConfig": {"responseModalities": ["TEXT"]},
-            "inputAudioTranscription": {},
+            "generationConfig": {"responseModalities": ["AUDIO" if audio_only else "TEXT"]},
+            "inputAudioTranscription": in_tx_cfg,
         }
+        if audio_only:
+            setup_body["outputAudioTranscription"] = {}
+        if cfg.extra.get("enable_session_resumption"):
+            resumption_cfg: dict[str, object] = {}
+            if cfg.extra.get("resumption_handle"):
+                resumption_cfg["handle"] = str(cfg.extra["resumption_handle"])
+            setup_body["sessionResumption"] = resumption_cfg
         if cfg.hotwords or cfg.target_language:
             instruction = "Transcribe the incoming audio verbatim with exact technical spelling."
             if cfg.hotwords:
@@ -107,6 +139,22 @@ class GeminiLiveAdapter:
             try:
                 async for raw in ws:
                     msg = json.loads(raw)
+                    go_away = msg.get("goAway")
+                    if isinstance(go_away, dict):
+                        yield TranscriptEvent(
+                            kind="meta",
+                            text=f"goAway:timeLeft={go_away.get('timeLeft', 'unknown')}",
+                            recv_monotonic_ns=time.perf_counter_ns(),
+                            audio_cursor_ms=cursor_ms,
+                        )
+                    resumption = msg.get("sessionResumptionUpdate")
+                    if isinstance(resumption, dict) and resumption.get("newHandle"):
+                        yield TranscriptEvent(
+                            kind="meta",
+                            text=f"sessionResumption:resumable={bool(resumption.get('resumable', True))}",
+                            recv_monotonic_ns=time.perf_counter_ns(),
+                            audio_cursor_ms=cursor_ms,
+                        )
                     server_content = msg.get("serverContent") or {}
                     interim_tx = server_content.get("interimInputTranscription") or {}
                     if interim_tx.get("text"):
@@ -122,6 +170,15 @@ class GeminiLiveAdapter:
                         yield TranscriptEvent(
                             kind="final" if saw_interim else "partial",
                             text=in_tx["text"],
+                            recv_monotonic_ns=time.perf_counter_ns(),
+                            audio_cursor_ms=cursor_ms,
+                        )
+                    out_tx = server_content.get("outputTranscription") or {}
+                    if out_tx.get("text"):
+                        out_kind = "translation" if cfg.target_language else "final"
+                        yield TranscriptEvent(
+                            kind=out_kind,
+                            text=out_tx["text"],
                             recv_monotonic_ns=time.perf_counter_ns(),
                             audio_cursor_ms=cursor_ms,
                         )

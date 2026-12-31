@@ -20,6 +20,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from utterbench.report.scorecard import (
+    DISQUALIFYING_FINDING_CODES,
+    is_scorecard_disqualified,
+    normalize_model_id,
+)
+
 BANNED_LICENSE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bAGPL(?:[-v._ ]?\d+(?:\.\d+)?)?\b", re.IGNORECASE),
     re.compile(r"\bGPL(?:[-v._ ]?\d+(?:\.\d+)?)?\b", re.IGNORECASE),
@@ -279,6 +285,54 @@ def validate_scorecard_data(
     if isinstance(m_sha, str) and not _HEX64_RE.fullmatch(m_sha):
         errors.append(f"{scorecard_name}: manifest_sha256 must be a 64-char lowercase hex digest")
 
+    # Anti-cheating served_model + Findings consistency checks.
+    srv_status = data.get("served_model_status")
+    srv_model = data.get("served_model")
+    req_model = data.get("model_version")
+    findings = data.get("findings")
+
+    if srv_status == "confirmed":
+        if not isinstance(srv_model, str) or not srv_model.strip():
+            errors.append(
+                f"{scorecard_name}: served_model_status='confirmed' requires a non-empty served_model"
+            )
+        elif (
+            isinstance(req_model, str)
+            and req_model.strip()
+            and normalize_model_id(srv_model) != normalize_model_id(req_model)
+        ):
+            errors.append(
+                f"{scorecard_name}: served_model_status='confirmed' conflicts with "
+                f"model_version={req_model!r} vs served_model={srv_model!r}"
+            )
+    elif srv_status == "unconfirmed":
+        if isinstance(srv_model, str) and srv_model.strip():
+            errors.append(
+                f"{scorecard_name}: served_model_status='unconfirmed' must have null/empty served_model"
+            )
+    elif srv_status == "mismatch":
+        has_mismatch_finding = isinstance(findings, list) and any(
+            isinstance(f, dict)
+            and f.get("code") == "served_model_mismatch"
+            and f.get("disqualifying") is True
+            for f in findings
+        )
+        if not has_mismatch_finding:
+            errors.append(
+                f"{scorecard_name}: served_model_status='mismatch' requires a disqualifying "
+                f"`served_model_mismatch` finding"
+            )
+
+    if isinstance(findings, list):
+        for fidx, fobj in enumerate(findings):
+            if not isinstance(fobj, dict):
+                continue
+            code = fobj.get("code")
+            if code in DISQUALIFYING_FINDING_CODES and fobj.get("disqualifying") is not True:
+                errors.append(
+                    f"{scorecard_name}: findings[{fidx}] (`{code}`) must set disqualifying=true"
+                )
+
     return errors
 
 
@@ -314,13 +368,43 @@ def validate_leaderboard_data(
         )
 
     for idx, entry in enumerate(entries):
+        entry_ctx = f"{leaderboard_name}.entries[{idx}]"
         errors.extend(
             validate_scorecard_data(
                 entry,
-                scorecard_name=f"{leaderboard_name}.entries[{idx}]",
+                scorecard_name=entry_ctx,
                 scorecard_schema=scorecard_schema,
             )
         )
+        if isinstance(entry, dict) and is_scorecard_disqualified(entry):
+            errors.append(
+                f"{entry_ctx}: disqualified scorecard (`{entry.get('run_id', '?')}`) "
+                f"must be quarantined in `findings_quarantine`, not ranked `entries`"
+            )
+
+    if "findings_quarantine" in data or "quarantined_count" in data:
+        quarantined = data.get("findings_quarantine")
+        q_count = data.get("quarantined_count")
+        if not isinstance(quarantined, list):
+            errors.append(f"{leaderboard_name}: findings_quarantine must be an array")
+        else:
+            if not _matches_json_type(q_count, "integer") or q_count != len(quarantined):
+                errors.append(
+                    f"{leaderboard_name}: quarantined_count ({q_count}) != len(findings_quarantine) ({len(quarantined)})"
+                )
+            for qidx, qentry in enumerate(quarantined):
+                q_ctx = f"{leaderboard_name}.findings_quarantine[{qidx}]"
+                errors.extend(
+                    validate_scorecard_data(
+                        qentry,
+                        scorecard_name=q_ctx,
+                        scorecard_schema=scorecard_schema,
+                    )
+                )
+                if isinstance(qentry, dict) and not is_scorecard_disqualified(qentry):
+                    errors.append(
+                        f"{q_ctx}: clean scorecard without disqualifying finding should not be in `findings_quarantine`"
+                    )
     return errors
 
 

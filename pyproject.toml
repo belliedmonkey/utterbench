@@ -73,6 +73,8 @@ local-whisper-turbo = "utterbench.adapters.local_cli:WhisperTurboLocalAdapter"
 vendor-deepgram = "utterbench.adapters.vendor_stubs:DeepgramVendorStub"
 vendor-soniox = "utterbench.adapters.vendor_stubs:SonioxVendorStub"
 vendor-assemblyai = "utterbench.adapters.vendor_stubs:AssemblyAIVendorStub"
+vendor-gemini-translate-live = "utterbench.adapters.vendor_stubs:GeminiTranslateLiveVendorStub"
+vendor-openai-realtime = "utterbench.adapters.vendor_stubs:OpenAIRealtimeVendorStub"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/utterbench"]
